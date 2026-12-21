@@ -3,12 +3,15 @@
 page_title: "traceable_malicious_email_domain Resource - terraform-provider-traceable"
 subcategory: ""
 description: |-
-  Traceable Malicious Email Domain Resource
+  Traceable Malicious Email Domain Resource.
+  At least one condition must be set: email_domains_list, email_regexes_list, min_email_fraud_score_level, or apply_rule_to_data_leaked_email / apply_rule_to_disposable_email_domains set to true. Setting only the two booleans to false is rejected.
 ---
 
 # traceable_malicious_email_domain (Resource)
 
-Traceable Malicious Email Domain Resource
+Traceable Malicious Email Domain Resource.
+
+At least one condition must be set: `email_domains_list`, `email_regexes_list`, `min_email_fraud_score_level`, or `apply_rule_to_data_leaked_email` / `apply_rule_to_disposable_email_domains` set to `true`. Setting only the two booleans to `false` is rejected.
 
 ## Example Usage
 
@@ -34,21 +37,21 @@ resource "traceable_malicious_email_domain" "test" {
 
 ### Required
 
-- `action` (String) Action to take when the rule is triggered (ALERT,BLOCK)
-- `enabled` (Boolean) Enable the Malicious Email Domain Rule
-- `name` (String) Name of the Malicious Email Domain Rule.
+- `action` (String) Action to take when the rule is triggered: `ALERT` or `BLOCK`.
+- `enabled` (Boolean) Whether the Malicious Email Domain Rule is enabled. Must be `true` when the rule is created; set it to `false` afterwards to disable the rule.
+- `name` (String) Name of the Malicious Email Domain Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
 
 ### Optional
 
 - `apply_rule_to_data_leaked_email` (Boolean) Apply the rule to data leaked email
 - `apply_rule_to_disposable_email_domains` (Boolean) Apply the rule to disposable email domains
 - `description` (String) Description of the Malicious Email Domain Rule
-- `duration` (String) Duration of the rule
-- `email_domains_list` (Set of String) Enter a list of email domains
-- `email_regexes_list` (Set of String) Enter a list of email regexes
-- `environments` (Set of String) Environments the rule is applicable to
+- `duration` (String) Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
+- `email_domains_list` (Set of String) List of email domains to match.
+- `email_regexes_list` (Set of String) List of regular expressions to match email addresses against.
+- `environments` (Set of String) Environments the rule applies to. Required and must not be empty.
 - `event_severity` (String) Event severity of the rule (LOW, MEDIUM, HIGH, CRITICAL)
-- `min_email_fraud_score_level` (String) Email Fraud Score of the rule (NONE, HIGH, CRITICAL)
+- `min_email_fraud_score_level` (String) Minimum email fraud score that triggers the rule: `HIGH` or `CRITICAL`.
 
 ### Read-Only
 

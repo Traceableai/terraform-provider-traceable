@@ -22,7 +22,7 @@ func MaliciousRegionResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the Malicious Region Rule.",
+				MarkdownDescription: "Name of the Malicious Region Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -34,11 +34,11 @@ func MaliciousRegionResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Malicious region rule",
+				MarkdownDescription: "Description of the Malicious Region Rule",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Enable the Malicious region rule",
+				MarkdownDescription: "Whether the Malicious Region Rule is enabled.",
 				Required:            true,
 			},
 
@@ -48,7 +48,7 @@ func MaliciousRegionResourceSchema() schema.Schema {
 			},
 
 			"duration": schema.StringAttribute{
-				MarkdownDescription: "Duration of the rule",
+				MarkdownDescription: "Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.",
 				Optional:            true,
 				Validators: []validator.String{
 					validators.ValidDurationFormat(),
@@ -58,12 +58,12 @@ func MaliciousRegionResourceSchema() schema.Schema {
 				},
 			},
 			"regions": schema.SetAttribute{
-				MarkdownDescription: "Regions to apply the rule to(Please check documentation for the valid regions)",
+				MarkdownDescription: "Regions the rule matches, as upper-case [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country codes (for example `US`, `IN`). Codes are case-sensitive. `BV`, `HM`, `UM`, `CW`, `SX` and `BQ` are not supported.",
 				Required:            true,
 				ElementType:         types.StringType,
 			},
 			"action": schema.StringAttribute{
-				MarkdownDescription: "Action to take when the rule is triggered(ALERT,BLOCK,BLOCK_ALL_EXCEPT)",
+				MarkdownDescription: "Action to take when the rule is triggered: `ALERT`, `BLOCK` or `BLOCK_ALL_EXCEPT`.",
 				Required:            true,
 			},
 		},

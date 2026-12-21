@@ -40,18 +40,22 @@ func (p *traceableProvider) Schema(ctx context.Context, req provider.SchemaReque
 	fmt.Println("schema intializattion")
 	resp.Schema = schema.Schema{
 		MarkdownDescription: `
-The  provider allows you to interact with Traceable Platform, managing resources on it.
-It supports creating and
+The Traceable provider lets you manage Traceable Platform configuration as code: rate limiting,
+enumeration and data loss prevention rules, custom signatures, malicious source rules (IP ranges,
+IP types, regions, email domains), WAAP rule configuration, data sets, API naming rules and agent tokens.
+
+` + "`platform_url`" + ` and ` + "`api_token`" + ` can also be set with the ` + "`PLATFORM_URL`" + ` and ` + "`API_TOKEN`" + `
+environment variables, which are used when the attributes are not set in the provider block.
 
 Refer to the official [Traceable Documentation](https://traceable.ai) for more details.
 		`,
 		Attributes: map[string]schema.Attribute{
 			"platform_url": schema.StringAttribute{
-				MarkdownDescription: "The Url to be used to connect to Traceable Platform.",
+				MarkdownDescription: "URL of the Traceable Platform API, for example `https://api.traceable.ai`. Falls back to the `PLATFORM_URL` environment variable.",
 				Optional:            true,
 			},
 			"api_token": schema.StringAttribute{
-				MarkdownDescription: "The API token to be used to connect to Traceable Platform.",
+				MarkdownDescription: "API token used to connect to the Traceable Platform. Falls back to the `API_TOKEN` environment variable.",
 				Optional:            true,
 			},
 		},

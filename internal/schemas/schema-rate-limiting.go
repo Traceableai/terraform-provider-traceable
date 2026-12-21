@@ -16,12 +16,25 @@ import (
 type RuleSchemaLabels struct {
 	ResourceDescription string // e.g. "Traceable Enumeration Resource"
 	RuleName            string // e.g. "Enumeration Rule"
+	ThresholdTypes      string // description of threshold_config_type for this resource
 }
 
 var (
-	RateLimitingLabels = RuleSchemaLabels{ResourceDescription: "Traceable Rate Limiting Resource", RuleName: "Rate Limiting Rule"}
-	EnumerationLabels  = RuleSchemaLabels{ResourceDescription: "Traceable Enumeration Resource", RuleName: "Enumeration Rule"}
-	DlpUserBasedLabels = RuleSchemaLabels{ResourceDescription: "Traceable DLP User Based", RuleName: "DLP User Based Rule"}
+	RateLimitingLabels = RuleSchemaLabels{
+		ResourceDescription: "Traceable Rate Limiting Resource",
+		RuleName:            "Rate Limiting Rule",
+		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW` (uses the `rolling_window_*` fields) or `DYNAMIC` (uses the `dynamic_*` fields). `VALUE_BASED` is not supported for rate limiting.",
+	}
+	EnumerationLabels = RuleSchemaLabels{
+		ResourceDescription: "Traceable Enumeration Resource",
+		RuleName:            "Enumeration Rule",
+		ThresholdTypes:      "Threshold config type. Enumeration supports only `VALUE_BASED` (uses `value_type`, `unique_values_allowed`, `sensitive_params_evaluation_type` and `duration`); the `rolling_window_*` and `dynamic_*` fields do not apply.",
+	}
+	DlpUserBasedLabels = RuleSchemaLabels{
+		ResourceDescription: "Traceable DLP User Based",
+		RuleName:            "DLP User Based Rule",
+		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.",
+	}
 )
 
 func RateLimitingResourceSchema() schema.Schema {
@@ -40,7 +53,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the " + l.RuleName + ".",
+				MarkdownDescription: "Name of the " + l.RuleName + ". Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -60,7 +73,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				Required:            true,
 			},
 			"threshold_configs": schema.SetNestedAttribute{
-				MarkdownDescription: "Threshold configs for the rule",
+				MarkdownDescription: "Threshold configs for the rule. Required: at least one threshold config must be set.",
 				Optional:            true,
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -77,7 +90,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 							Optional:            true,
 						},
 						"rolling_window_duration": schema.StringAttribute{
-							MarkdownDescription: "Rolling window duration (PT60S/PT1M)",
+							MarkdownDescription: "Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 							Optional:            true,
 							Validators: []validator.String{
 								validators.ValidDurationFormat(),
@@ -87,11 +100,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 							},
 						},
 						"threshold_config_type": schema.StringAttribute{
-							MarkdownDescription: "Threshold config type(ROLLING_WINDOW,VALUE_BASED,DYNAMIC)",
+							MarkdownDescription: l.ThresholdTypes,
 							Required:            true,
 						},
 						"dynamic_mean_calculation_duration": schema.StringAttribute{
-							MarkdownDescription: "Dynamic mean calculation duration (PT60S/PT1M)",
+							MarkdownDescription: "Dynamic mean calculation duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 							Optional:            true,
 							Validators: []validator.String{
 								validators.ValidDurationFormat(),
@@ -101,7 +114,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 							},
 						},
 						"dynamic_duration": schema.StringAttribute{
-							MarkdownDescription: "Dynamic duration (PT60S/PT1M)",
+							MarkdownDescription: "Dynamic duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 							Optional:            true,
 							Validators: []validator.String{
 								validators.ValidDurationFormat(),
@@ -127,7 +140,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 							Optional:            true,
 						},
 						"duration": schema.StringAttribute{
-							MarkdownDescription: "Duration for the rule (PT60S/PT1M)",
+							MarkdownDescription: "Duration for the rule. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 							Optional:            true,
 							Validators: []validator.String{
 								validators.ValidDurationFormat(),
@@ -143,11 +156,14 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				Required: true,
 				Attributes: map[string]schema.Attribute{
 					"action_type": schema.StringAttribute{
-						MarkdownDescription: "ALERT,BLOCK,MARK FOR TESTING",
+						MarkdownDescription: "One of `ALERT`, `BLOCK`, `MARK_FOR_TESTING` (with underscores). " +
+							"`ALERT`: `event_severity` required, `duration` not allowed. `BLOCK`: `event_severity` required, `duration` optional. " +
+							"`MARK_FOR_TESTING`: `event_severity` required. " +
+							"`ALLOW` (`duration` required, `event_severity` not allowed) is not supported by every rule type.",
 						Required:            true,
 					},
 					"duration": schema.StringAttribute{
-						MarkdownDescription: "Duration for the action (PT60S/PT1M)",
+						MarkdownDescription: "Duration for the action. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 						Optional:            true,
 						Validators: []validator.String{
 							validators.ValidDurationFormat(),
@@ -157,7 +173,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"event_severity": schema.StringAttribute{
-						MarkdownDescription: "LOW,MEDIUM,HIGH,CRITICAL",
+						MarkdownDescription: "One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.",
 						Optional:            true,
 					},
 					"header_injections": schema.SetNestedAttribute{
@@ -183,16 +199,16 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				Attributes: map[string]schema.Attribute{
 
 					"scanner": schema.SingleNestedAttribute{
-						MarkdownDescription: "Scanner as source, It will be a list of scanner type",
+						MarkdownDescription: "Scanner types as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"scanner_types_list": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of scanner types(Traceable AST,Qualys,Rapid7 InsightAppSec,Invicti,Tenable)",
+								MarkdownDescription: "List of scanner types: `Traceable AST`, `Qualys`, `Rapid7 InsightAppSec`, `Invicti`, `Tenable`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
 							"exclude": schema.BoolAttribute{
-								MarkdownDescription: "Set it to true to exclude given scaner types",
+								MarkdownDescription: "Set to `true` to exclude the given scanner types.",
 								Required:            true,
 							},
 						},
@@ -201,7 +217,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						Optional: true,
 						Attributes: map[string]schema.Attribute{
 							"ip_asn_regexes": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of IP ASNs",
+								MarkdownDescription: "List of IP ASN regexes.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -212,11 +228,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"ip_connection_type": schema.SingleNestedAttribute{
-						MarkdownDescription: "Ip connection type as source, It will be a list of ip connection type",
+						MarkdownDescription: "IP connection types as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"ip_connection_type_list": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of IP connection types(RESIDENTIAL,MOBILE,CORPORATE,DATA_CENTER,EDUCATION)",
+								MarkdownDescription: "List of IP connection types: `RESIDENTIAL`, `MOBILE`, `CORPORATE`, `DATA_CENTER`, `EDUCATION`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -231,7 +247,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"user_id_regexes": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of user id regexes",
+								MarkdownDescription: "List of user ID regexes.",
 								Optional:            true,
 								ElementType:         types.StringType,
 							},
@@ -247,12 +263,12 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"endpoint_labels": schema.SetAttribute{
-						MarkdownDescription: "Filter endpoints by labels you want to apply this rule",
+						MarkdownDescription: "Endpoint label IDs to apply the rule to. Use the `traceable_endpoint_labels` data source to look up IDs. Cannot be combined with `endpoints`.",
 						Optional:            true,
 						ElementType:         types.StringType,
 					},
 					"endpoints": schema.SetAttribute{
-						MarkdownDescription: "List of endpoint ids",
+						MarkdownDescription: "List of endpoint IDs. Use the `traceable_endpoints` data source to look up IDs. Cannot be combined with `endpoint_labels`.",
 						Optional:            true,
 						ElementType:         types.StringType,
 					},
@@ -266,7 +282,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"ip_location_types": schema.SetAttribute{
-								MarkdownDescription: "Ip location type as source ([BOT,ANONYMOUS_VPN,HOSTING_PROVIDER,TOR_EXIT_NODE, PUBLIC_PROXY,SCANNER])",
+								MarkdownDescription: "List of IP location types: `BOT`, `ANONYMOUS_VPN`, `HOSTING_PROVIDER`, `TOR_EXIT_NODE`, `PUBLIC_PROXY`, `SCANNER`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -281,30 +297,30 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						Optional:            true,
 					},
 					"ip_address": schema.SingleNestedAttribute{
-						MarkdownDescription: "Ip address as source (LIST_OF_IP's/ALL_EXTERNAL)",
+						MarkdownDescription: "IP addresses as a source. Set either `ip_address_list` (with `exclude`) or `ip_address_type` (without `exclude`), not both.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"ip_address_list": schema.SetAttribute{
-								MarkdownDescription: "List of ip addresses",
+								MarkdownDescription: "List of IP addresses. Requires `exclude`.",
 								Optional:            true,
 								ElementType:         types.StringType,
 							},
 							"exclude": schema.BoolAttribute{
-								MarkdownDescription: "Set it to true to exclude given ip addresses",
+								MarkdownDescription: "Set to `true` to exclude the given IP addresses. Required with `ip_address_list`. Must be omitted (not set to `false`) when `ip_address_type` is used.",
 								Optional:            true,
 							},
 							"ip_address_type": schema.StringAttribute{
-								MarkdownDescription: "Accepts ALL_EXTERNAL,ALL_INTERNAL",
+								MarkdownDescription: "`ALL_EXTERNAL` or `ALL_INTERNAL`. Cannot be combined with `ip_address_list` or `exclude`.",
 								Optional:            true,
 							},
 						},
 					},
 					"email_domain": schema.SingleNestedAttribute{
-						MarkdownDescription: "Email domain as source, It will be a list of email domain regexes",
+						MarkdownDescription: "Email domains as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"email_domain_regexes": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of email domain regexes",
+								MarkdownDescription: "List of email domain regexes.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -315,11 +331,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"user_agents": schema.SingleNestedAttribute{
-						MarkdownDescription: "User agents as source, It will be a list of user agents",
+						MarkdownDescription: "User agents as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"user_agents_list": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of user agents",
+								MarkdownDescription: "List of user agents.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -330,11 +346,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"regions": schema.SingleNestedAttribute{
-						MarkdownDescription: "Regions as source, It will be a list region ids (AX,DZ)",
+						MarkdownDescription: "Regions as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"regions_ids": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of regions ids in countryIsoCode",
+								MarkdownDescription: "List of upper-case ISO 3166-1 alpha-2 country codes, for example `AX`, `DZ`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -345,11 +361,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"ip_organisation": schema.SingleNestedAttribute{
-						MarkdownDescription: "Ip organisation as source, It will be a list of ip organisation",
+						MarkdownDescription: "IP organisations as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"ip_organisation_regexes": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of ip organisations",
+								MarkdownDescription: "List of IP organisation regexes.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
@@ -365,39 +381,39 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"metadata_type": schema.StringAttribute{
-									MarkdownDescription: "Which Metadatype to include",
+									MarkdownDescription: "Metadata type to match: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`.",
 									Required:            true,
 								},
 								"key_operator": schema.StringAttribute{
-									MarkdownDescription: "Which operator to use",
+									MarkdownDescription: "Operator for the key match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.",
 									Optional:            true,
 								},
 								"key_value": schema.StringAttribute{
-									MarkdownDescription: "Value to match",
+									MarkdownDescription: "Key (for example the header or parameter name) to match. Set together with `key_operator`.",
 									Optional:            true,
 								},
 								"value_operator": schema.StringAttribute{
-									MarkdownDescription: "Which operator to use",
+									MarkdownDescription: "Operator for the value match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`, `GREATER_THAN`, `LESS_THAN`.",
 									Optional:            true,
 								},
 								"value": schema.StringAttribute{
-									MarkdownDescription: "Value to match",
+									MarkdownDescription: "Value to match.",
 									Optional:            true,
 								},
 							},
 						},
 					},
 					"data_set": schema.SetNestedAttribute{
-						MarkdownDescription: "Request/response attributes as source",
+						MarkdownDescription: "Data sets as a source. At least one `data_set` or `data_type` is required for DLP user-based rules.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"data_location": schema.StringAttribute{
-									MarkdownDescription: "Specifies which metadata type to include (`REQUEST`, `RESPONSE`). If not defined, applies on both",
+									MarkdownDescription: "Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.",
 									Optional:            true,
 								},
 								"data_sets_ids": schema.SetAttribute{
-									MarkdownDescription: "Which operator to use",
+									MarkdownDescription: "IDs of the data sets to match. Use the `traceable_datasets` data source to look up IDs.",
 									Optional:            true,
 									ElementType:         types.StringType,
 								},
@@ -405,16 +421,16 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"data_type": schema.SetNestedAttribute{
-						MarkdownDescription: "Request/response attributes as source",
+						MarkdownDescription: "Data types as a source. At least one `data_set` or `data_type` is required for DLP user-based rules.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"data_location": schema.StringAttribute{
-									MarkdownDescription: "Which Metadatype to include",
+									MarkdownDescription: "Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.",
 									Optional:            true,
 								},
 								"data_types_ids": schema.SetAttribute{
-									MarkdownDescription: "Which operator to use",
+									MarkdownDescription: "IDs of the data types to match. Use the `traceable_data_types` data source to look up IDs.",
 									Optional:            true,
 									ElementType:         types.StringType,
 								},

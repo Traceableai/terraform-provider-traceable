@@ -35,25 +35,25 @@ func (r *DataSetResource) Metadata(ctx context.Context, req resource.MetadataReq
 
 func (r *DataSetResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Traceable DataSet",
+		MarkdownDescription: "Manages a data set: a named group of data types used by DLP rules.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				MarkdownDescription: "Identifier of the Data Set",
+				MarkdownDescription: "Identifier of the data set.",
 				Computed:            true,
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the DataSet.",
+				MarkdownDescription: "Name of the data set. Must be unique; it is also the import ID. Changing it destroys and recreates the data set.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the DataSet",
+				MarkdownDescription: "Description of the data set.",
 				Optional:            true,
 			},
 			"icon_type": schema.StringAttribute{
-				MarkdownDescription: "Icon Type of the DataSet",
+				MarkdownDescription: "Icon shown for the data set in the UI, for example `Protect`. The value is case-sensitive; an unknown value (such as `DATABASE`) is accepted but no icon is shown.",
 				Optional:            true,
 			},
 		},

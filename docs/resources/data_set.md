@@ -3,12 +3,12 @@
 page_title: "traceable_data_set Resource - terraform-provider-traceable"
 subcategory: ""
 description: |-
-  Traceable DataSet
+  Manages a data set: a named group of data types used by DLP rules.
 ---
 
 # traceable_data_set (Resource)
 
-Traceable DataSet
+Manages a data set: a named group of data types used by DLP rules.
 
 ## Example Usage
 
@@ -16,7 +16,7 @@ Traceable DataSet
 resource "traceable_data_set" "test" {
   name        = "test-dataset"
   description = "Test dataset description"
-  icon_type   = "DATABASE"
+  icon_type   = "Protect"
 }
 ```
 
@@ -25,16 +25,16 @@ resource "traceable_data_set" "test" {
 
 ### Required
 
-- `name` (String) Name of the DataSet.
+- `name` (String) Name of the data set. Must be unique; it is also the import ID. Changing it destroys and recreates the data set.
 
 ### Optional
 
-- `description` (String) Description of the DataSet
-- `icon_type` (String) Icon Type of the DataSet
+- `description` (String) Description of the data set.
+- `icon_type` (String) Icon shown for the data set in the UI, for example `Protect`. The value is case-sensitive; an unknown value (such as `DATABASE`) is accepted but no icon is shown.
 
 ### Read-Only
 
-- `id` (String) Identifier of the Data Set
+- `id` (String) Identifier of the data set.
 
 ## Import
 

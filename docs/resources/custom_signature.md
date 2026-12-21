@@ -3,12 +3,31 @@
 page_title: "traceable_custom_signature Resource - terraform-provider-traceable"
 subcategory: ""
 description: |-
-  Manages a custom signature rule
+  Manages a custom signature rule.
+  Allowed action fields depend on action.action_type:
+  | action_type | duration | event_severity | payload_criteria.attributes |
+  |---|---|---|---|
+  | `TESTING_DETECTION` | not allowed | not allowed | allowed |
+  | `NORMAL_DETECTION` | not allowed | required | allowed |
+  | `DETECTION_AND_BLOCKING` | optional | required | not allowed |
+  | `ALLOW` | optional | not allowed | not allowed |
+  These rules are checked at apply time, not during plan.
 ---
 
 # traceable_custom_signature (Resource)
 
-Manages a custom signature rule
+Manages a custom signature rule.
+
+Allowed `action` fields depend on `action.action_type`:
+
+| action_type | duration | event_severity | payload_criteria.attributes |
+|---|---|---|---|
+| `TESTING_DETECTION` | not allowed | not allowed | allowed |
+| `NORMAL_DETECTION` | not allowed | required | allowed |
+| `DETECTION_AND_BLOCKING` | optional | required | not allowed |
+| `ALLOW` | optional | not allowed | not allowed |
+
+These rules are checked at apply time, not during plan.
 
 ## Example Usage
 
@@ -44,8 +63,8 @@ resource "traceable_custom_signature" "test" {
 ### Required
 
 - `action` (Attributes) (see [below for nested schema](#nestedatt--action))
-- `disabled` (Boolean) Enable the custom signature rule
-- `name` (String) Name of the custom signature
+- `disabled` (Boolean) Set to `true` to disable the rule, `false` to enable it.
+- `name` (String) Name of the custom signature. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
 - `payload_criteria` (Attributes) (see [below for nested schema](#nestedatt--payload_criteria))
 
 ### Optional
@@ -62,12 +81,12 @@ resource "traceable_custom_signature" "test" {
 
 Required:
 
-- `action_type` (String) ALERT , BLOCK , ALLOW ,MARK FOR TESTING
+- `action_type` (String) One of `TESTING_DETECTION`, `NORMAL_DETECTION`, `DETECTION_AND_BLOCKING`, `ALLOW`. See the table above for which other `action` fields each allows.
 
 Optional:
 
-- `duration` (String) how much time the action work (PT1M,PT5M)
-- `event_severity` (String) LOW,MEDIUM,HIGH,CRITICAL
+- `duration` (String) How long the action applies, as an ISO-8601 duration such as `PT1M` or `PT5M`. Only allowed with `DETECTION_AND_BLOCKING` and `ALLOW`.
+- `event_severity` (String) One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Required with `NORMAL_DETECTION` and `DETECTION_AND_BLOCKING`; not allowed with `TESTING_DETECTION` and `ALLOW`.
 
 
 <a id="nestedatt--payload_criteria"></a>
@@ -84,13 +103,13 @@ Optional:
 
 Required:
 
-- `key_condition_operator` (String) Which operator to include. Same operators as other feilds.
+- `key_condition_operator` (String) Operator for the key condition. Accepts the same operators as the other fields.
 - `key_condition_value` (String) Value for key operator match criteria
 
 Optional:
 
-- `value_condition_operator` (String) Value operator to use
-- `value_condition_value` (String) value to use
+- `value_condition_operator` (String) Operator for the value condition. Required whenever `value_condition_value` is set; omitting it is rejected with "Invalid valueOperator".
+- `value_condition_value` (String) Value for the value condition. Requires `value_condition_operator`.
 
 
 <a id="nestedatt--payload_criteria--request_response"></a>
@@ -105,8 +124,8 @@ Required:
 
 Optional:
 
-- `key_match_operator` (String) Operator to use for key match with key_value_tag (EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN). All operarots are not valid with certain metadeta type.
-- `key_value_tag` (String) Which multi valued api attribute to include it can be (HEADER/PARAMETER/COOKIE)
+- `key_match_operator` (String) Operator to use for key match with key_value_tag (EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN). Not every operator is valid for every metadata type. Must be set together with `key_value_tag`.
+- `key_value_tag` (String) Which multi-valued API attribute to match (HEADER/PARAMETER/COOKIE). `key_value_tag` and `key_match_operator` must be set together, or both omitted.
 
 ## Import
 

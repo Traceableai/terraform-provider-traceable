@@ -30,15 +30,15 @@ resource "traceable_malicious_region" "sample"{
 
 ### Required
 
-- `action` (String) Action to take when the rule is triggered(ALERT,BLOCK,BLOCK_ALL_EXCEPT)
-- `enabled` (Boolean) Enable the Malicious region rule
-- `name` (String) Name of the Malicious Region Rule.
-- `regions` (Set of String) Regions to apply the rule to(Please check documentation for the valid regions)
+- `action` (String) Action to take when the rule is triggered: `ALERT`, `BLOCK` or `BLOCK_ALL_EXCEPT`.
+- `enabled` (Boolean) Whether the Malicious Region Rule is enabled.
+- `name` (String) Name of the Malicious Region Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
+- `regions` (Set of String) Regions the rule matches, as upper-case [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country codes (for example `US`, `IN`). Codes are case-sensitive. `BV`, `HM`, `UM`, `CW`, `SX` and `BQ` are not supported.
 
 ### Optional
 
-- `description` (String) Description of the Malicious region rule
-- `duration` (String) Duration of the rule
+- `description` (String) Description of the Malicious Region Rule
+- `duration` (String) Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
 - `environments` (Set of String) Environments the rule is applicable to
 - `event_severity` (String) Event severity of the rule (LOW, MEDIUM, HIGH, CRITICAL)
 

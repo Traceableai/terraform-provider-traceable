@@ -12,7 +12,10 @@ import (
 
 func MaliciousEmailDomainResourceSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Traceable Malicious Email Domain Resource",
+		MarkdownDescription: "Traceable Malicious Email Domain Resource.\n\n" +
+			"At least one condition must be set: `email_domains_list`, `email_regexes_list`, `min_email_fraud_score_level`, " +
+			"or `apply_rule_to_data_leaked_email` / `apply_rule_to_disposable_email_domains` set to `true`. " +
+			"Setting only the two booleans to `false` is rejected.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Identifier of the Malicious Email Domain Rule",
@@ -22,14 +25,14 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the Malicious Email Domain Rule.",
+				MarkdownDescription: "Name of the Malicious Email Domain Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"environments": schema.SetAttribute{
-				MarkdownDescription: "Environments the rule is applicable to",
+				MarkdownDescription: "Environments the rule applies to. Required and must not be empty.",
 				Optional:            true,
 				ElementType:         types.StringType,
 			},
@@ -38,7 +41,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Enable the Malicious Email Domain Rule",
+				MarkdownDescription: "Whether the Malicious Email Domain Rule is enabled. Must be `true` when the rule is created; set it to `false` afterwards to disable the rule.",
 				Required:            true,
 			},
 			"apply_rule_to_data_leaked_email": schema.BoolAttribute{
@@ -50,17 +53,17 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				Optional:            true,
 			},
 			"email_domains_list": schema.SetAttribute{
-				MarkdownDescription: "Enter a list of email domains",
+				MarkdownDescription: "List of email domains to match.",
 				Optional:            true,
 				ElementType:         types.StringType,
 			},
 			"email_regexes_list": schema.SetAttribute{
-				MarkdownDescription: "Enter a list of email regexes",
+				MarkdownDescription: "List of regular expressions to match email addresses against.",
 				Optional:            true,
 				ElementType:         types.StringType,
 			},
 			"min_email_fraud_score_level": schema.StringAttribute{
-				MarkdownDescription: "Email Fraud Score of the rule (NONE, HIGH, CRITICAL)",
+				MarkdownDescription: "Minimum email fraud score that triggers the rule: `HIGH` or `CRITICAL`.",
 				Optional:            true,
 			},
 			"event_severity": schema.StringAttribute{
@@ -68,7 +71,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				Optional:            true,
 			},
 			"duration": schema.StringAttribute{
-				MarkdownDescription: "Duration of the rule",
+				MarkdownDescription: "Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.",
 				Optional:            true,
 				Validators: []validator.String{
 					validators.ValidDurationFormat(),
@@ -78,7 +81,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				},
 			},
 			"action": schema.StringAttribute{
-				MarkdownDescription: "Action to take when the rule is triggered (ALERT,BLOCK)",
+				MarkdownDescription: "Action to take when the rule is triggered: `ALERT` or `BLOCK`.",
 				Required:            true,
 			},
 		},

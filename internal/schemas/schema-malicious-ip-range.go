@@ -22,7 +22,7 @@ func MaliciousIPRangeResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the Malicious IP Range Rule.",
+				MarkdownDescription: "Name of the Malicious IP Range Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -34,11 +34,11 @@ func MaliciousIPRangeResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Malicious Ip range",
+				MarkdownDescription: "Description of the Malicious IP Range Rule",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Enable the Malicious Ip range",
+				MarkdownDescription: "Whether the Malicious IP Range Rule is enabled.",
 				Required:            true,
 			},
 
@@ -48,7 +48,7 @@ func MaliciousIPRangeResourceSchema() schema.Schema {
 			},
 
 			"duration": schema.StringAttribute{
-				MarkdownDescription: "Duration of the rule",
+				MarkdownDescription: "Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.",
 				Optional:            true,
 				Validators: []validator.String{
 					validators.ValidDurationFormat(),
@@ -58,12 +58,12 @@ func MaliciousIPRangeResourceSchema() schema.Schema {
 				},
 			},
 			"ip_range": schema.SetAttribute{
-				MarkdownDescription: "IP ranges to apply the rule to",
+				MarkdownDescription: "IP addresses or CIDR ranges the rule matches, for example `1.2.3.4` or `10.0.0.0/24`.",
 				Required:            true,
 				ElementType:         types.StringType,
 			},
 			"action": schema.StringAttribute{
-				MarkdownDescription: "Action to take when the rule is triggered(ALERT,BLOCK,ALLOW,BLOCK_ALL_EXCEPT)",
+				MarkdownDescription: "Action to take when the rule is triggered: `ALERT`, `BLOCK`, `ALLOW` or `BLOCK_ALL_EXCEPT`. Values are case-sensitive.",
 				Required:            true,
 			},
 		},

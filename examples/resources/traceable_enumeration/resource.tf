@@ -1,3 +1,7 @@
+data "traceable_endpoint_labels" "labels" {
+  labels = ["External", "Critical"]
+}
+
 resource "traceable_enumeration" "test"{
     name = "enumeration-test-rule"
     description = "rule-description"
@@ -49,7 +53,7 @@ resource "traceable_enumeration" "test"{
             user_ids = ["123"]
             exclude = true  
         }
-        endpoint_labels = ["External","Critical"]
+        endpoint_labels = data.traceable_endpoint_labels.labels.label_ids
        
         ip_reputation = "LOW"
         ip_location_type = {

@@ -2,7 +2,7 @@ terraform {
   required_providers {
     traceable = {
       source  = "Traceableai/traceable"
-      version = "1.0.12"
+      version = "~> 1.0"
     }
   }
 }

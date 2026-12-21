@@ -30,16 +30,16 @@ resource "traceable_malicious_ip_type" "sample"{
 
 ### Required
 
-- `action` (String) Action to take when the rule is triggered(ALERT,BLOCK)
-- `enabled` (Boolean) Enable the Rate Limiting Rule
-- `ip_type` (Set of String) IP ranges to apply the rule to(ANONYMOUS_VPN,BOT,PUBLIC_PROXY,TOR_EXIT_NODE,HOSTING_PROVIDER)
-- `name` (String) Name of the Malicious IP Range Rule.
+- `action` (String) Action to take when the rule is triggered: `ALERT` or `BLOCK`.
+- `enabled` (Boolean) Whether the Malicious IP Type Rule is enabled. Must be `true` when the rule is created; set it to `false` afterwards to disable the rule.
+- `ip_type` (Set of String) Types of IP address the rule matches: `ANONYMOUS_VPN`, `BOT`, `PUBLIC_PROXY`, `TOR_EXIT_NODE`, `HOSTING_PROVIDER`.
+- `name` (String) Name of the Malicious IP Type Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
 
 ### Optional
 
-- `description` (String) Description of the Rate Limiting Rule
-- `duration` (String) Duration of the rule
-- `environments` (Set of String) Environments the rule is applicable to
+- `description` (String) Description of the Malicious IP Type Rule
+- `duration` (String) Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
+- `environments` (Set of String) Environments the rule applies to. Required and must not be empty.
 - `event_severity` (String) Event severity of the rule (LOW, MEDIUM, HIGH, CRITICAL)
 
 ### Read-Only

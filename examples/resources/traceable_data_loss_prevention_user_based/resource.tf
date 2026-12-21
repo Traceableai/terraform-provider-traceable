@@ -1,3 +1,7 @@
+data "traceable_endpoint_labels" "labels" {
+  labels = ["External"]
+}
+
 resource "traceable_data_loss_prevention_user_based" "test" {
   name         = "sample-dlp-user-based-rule"
   description  = "Example DLP user-based rule"
@@ -47,7 +51,7 @@ resource "traceable_data_loss_prevention_user_based" "test" {
             user_ids = ["123"]
             exclude = true  
         }
-        endpoint_labels = ["External"]
+        endpoint_labels = data.traceable_endpoint_labels.labels.label_ids
        
         ip_reputation = "LOW"
         ip_location_type = {

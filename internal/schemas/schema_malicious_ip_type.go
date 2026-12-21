@@ -22,23 +22,23 @@ func MaliciousIPTypeResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the Malicious IP Range Rule.",
+				MarkdownDescription: "Name of the Malicious IP Type Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"environments": schema.SetAttribute{
-				MarkdownDescription: "Environments the rule is applicable to",
+				MarkdownDescription: "Environments the rule applies to. Required and must not be empty.",
 				Optional:            true,
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Rate Limiting Rule",
+				MarkdownDescription: "Description of the Malicious IP Type Rule",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Enable the Rate Limiting Rule",
+				MarkdownDescription: "Whether the Malicious IP Type Rule is enabled. Must be `true` when the rule is created; set it to `false` afterwards to disable the rule.",
 				Required:            true,
 			},
 
@@ -48,7 +48,7 @@ func MaliciousIPTypeResourceSchema() schema.Schema {
 			},
 
 			"duration": schema.StringAttribute{
-				MarkdownDescription: "Duration of the rule",
+				MarkdownDescription: "Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.",
 				Optional:            true,
 				Validators: []validator.String{
 					validators.ValidDurationFormat(),
@@ -58,12 +58,12 @@ func MaliciousIPTypeResourceSchema() schema.Schema {
 				},
 			},
 			"ip_type": schema.SetAttribute{
-				MarkdownDescription: "IP ranges to apply the rule to(ANONYMOUS_VPN,BOT,PUBLIC_PROXY,TOR_EXIT_NODE,HOSTING_PROVIDER)",
+				MarkdownDescription: "Types of IP address the rule matches: `ANONYMOUS_VPN`, `BOT`, `PUBLIC_PROXY`, `TOR_EXIT_NODE`, `HOSTING_PROVIDER`.",
 				Required:            true,
 				ElementType:         types.StringType,
 			},
 			"action": schema.StringAttribute{
-				MarkdownDescription: "Action to take when the rule is triggered(ALERT,BLOCK)",
+				MarkdownDescription: "Action to take when the rule is triggered: `ALERT` or `BLOCK`.",
 				Required:            true,
 			},
 		},
