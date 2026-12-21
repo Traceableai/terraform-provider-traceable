@@ -35,3 +35,10 @@ validate-examples:
 	./scripts/validate-examples.sh
 
 .PHONY: docs docs-check validate-examples
+
+# apply -> plan (no changes) -> destroy every example on a NON-PRODUCTION tenant.
+# Needs API_TOKEN and PLATFORM_URL with write access.
+live-test-examples:
+	./scripts/live-test-examples.sh
+
+.PHONY: live-test-examples
