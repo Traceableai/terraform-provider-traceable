@@ -17,7 +17,7 @@ const RATE_LIMIT_CREATE = `resource "traceable_rate_limiting" "test"{
     {
        
        dynamic_duration = "PT1M"
-       dynamic_percentage_exceding_mean_allowed = 10
+       dynamic_percentage_exceeding_mean_allowed = 10
        dynamic_mean_calculation_duration ="PT1M"
         threshold_config_type = "DYNAMIC"
     }
@@ -337,7 +337,7 @@ const DLP_USER_BASED = `resource "traceable_data_loss_prevention_user_based" "te
         threshold_config_type="DYNAMIC"
         dynamic_mean_calculation_duration = "PT1M"
         dynamic_duration = "PT1M"
-        dynamic_percentage_exceding_mean_allowed = 10   
+        dynamic_percentage_exceeding_mean_allowed = 10   
     }
     ]
   sources = {
@@ -472,8 +472,8 @@ const DLP_REQ_BASED = `resource "traceable_data_loss_prevention_request_based" "
       }
     ]
 
-    dateset_datatype_filter = {
-      dateset_datatype_id = {
+    dataset_datatype_filter = {
+      dataset_datatype_id = {
         data_sets_ids  = ["4c41bbe3-92a3-42c2-aa78-3d69cef1ef49"]
       }
 

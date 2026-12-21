@@ -15,7 +15,7 @@ resource "traceable_rate_limiting" "test"{
     {
        
        dynamic_duration = "PT1M"
-       dynamic_percentage_exceding_mean_allowed = 10
+       dynamic_percentage_exceeding_mean_allowed = 10
        dynamic_mean_calculation_duration ="PT1M"
         threshold_config_type = "DYNAMIC"
     }

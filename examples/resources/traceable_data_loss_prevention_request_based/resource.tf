@@ -46,8 +46,8 @@ resource "traceable_data_loss_prevention_request_based" "test" {
       }
     ]
 
-    dateset_datatype_filter = {
-      dateset_datatype_id = {
+    dataset_datatype_filter = {
+      dataset_datatype_id = {
         data_sets_ids  = ["4c41bbe3-92a3-42c2-aa78-3d69cef1ef49"]
       }
 

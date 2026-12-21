@@ -112,6 +112,7 @@ func (r *DataLossPreventionRequestBasedResource) Read(ctx context.Context, req r
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	keepLegacyDatasetSpelling(data, updatedData)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
 	if resp.Diagnostics.HasError() {
@@ -250,7 +251,7 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 						return nil, err
 					}
 
-					sources.ServiceScope = models.DlpRequestBasedServiceScope{
+					sources.ServiceScope = &models.DlpRequestBasedServiceScope{
 						ServiceIds: serviceIds,
 					}
 				}
@@ -259,7 +260,7 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 					if err != nil {
 						return nil, err
 					}
-					sources.UrlScope = models.DlpRequestBasedUrlScope{
+					sources.UrlScope = &models.DlpRequestBasedUrlScope{
 						UrlRegexes: urlRegexes,
 					}
 				}
@@ -296,9 +297,13 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 						dataTypeMatching.Value=types.StringValue(string(value))
 					}
 				}
-				sources.DataSetDataType = models.DlpRequestBasedDataSetDataTypeFilterSource{
-					DataSetDataTypeIds: dataSetDataTypeIds,
-					DataTypeMatching:   dataTypeMatching,
+				var matching *models.DlpReqBasedDataTypeMatching
+				if leafCondition.DatatypeCondition.GetDatatypeMatching() != nil {
+					matching = &dataTypeMatching
+				}
+				sources.DatasetDatatypeFilter = &models.DlpRequestBasedDatasetDatatypeFilterSource{
+					DatasetDatatypeIds: dataSetDataTypeIds,
+					DataTypeMatching:   matching,
 				}
 
 			case "IP_ADDRESS":
@@ -306,7 +311,7 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 				if err != nil {
 					return nil, err
 				}
-				sources.IpAddress = models.DlpRequestBasedIpAddressSource{
+				sources.IpAddress = &models.DlpRequestBasedIpAddressSource{
 					IpAddressList: ipAddressList,
 				}
 
@@ -316,7 +321,7 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 
 					return nil, fmt.Errorf("error converting ip location types to terraform list: %v", err)
 				}
-				sources.IpLocationType = models.DlpRequestBasedIpLocationTypeSource{
+				sources.IpLocationType = &models.DlpRequestBasedIpLocationTypeSource{
 					IpLocationTypes: iplocationtypes,
 				}
 
@@ -329,7 +334,7 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 				if err != nil {
 					return nil, err
 				}
-				sources.Regions = models.DlpRequestBasedRegionsSource{
+				sources.Regions = &models.DlpRequestBasedRegionsSource{
 					RegionIds: regionIds,
 				}
 
@@ -732,11 +737,15 @@ func convertToDlpRequestBasedCondition(ctx context.Context, data *models.DataLos
 		}
 	}
 
-	if HasValue(data.Sources.DataSetDataType) {
+	datasetFilter, dsErr := resolveDatasetDatatypeFilter(data.Sources)
+	if dsErr != nil {
+		return nil, dsErr
+	}
+	if datasetFilter != nil {
 		var input = generated.InputRateLimitingRuleCondition{}
 		dataSetIds := []*string{}
-		if HasValue(data.Sources.DataSetDataType.DataSetDataTypeIds.DataSetsIds) {
-			for _, dataSetId := range data.Sources.DataSetDataType.DataSetDataTypeIds.DataSetsIds.Elements() {
+		if HasValue(datasetFilter.DatasetDatatypeIds.DataSetsIds) {
+			for _, dataSetId := range datasetFilter.DatasetDatatypeIds.DataSetsIds.Elements() {
 				if dataSetId, ok := dataSetId.(types.String); ok {
 					dataSetIdStr := dataSetId.ValueString()
 					dataSetIds = append(dataSetIds, &dataSetIdStr)
@@ -744,8 +753,8 @@ func convertToDlpRequestBasedCondition(ctx context.Context, data *models.DataLos
 			}
 		}
 		dataTypeIds := []*string{}
-		if HasValue(data.Sources.DataSetDataType.DataSetDataTypeIds.DataTypesIds) {
-			for _, dataTypeId := range data.Sources.DataSetDataType.DataSetDataTypeIds.DataTypesIds.Elements() {
+		if HasValue(datasetFilter.DatasetDatatypeIds.DataTypesIds) {
+			for _, dataTypeId := range datasetFilter.DatasetDatatypeIds.DataTypesIds.Elements() {
 				if dataTypeId, ok := dataTypeId.(types.String); ok {
 					dataTypeIdStr := dataTypeId.ValueString()
 					dataTypeIds = append(dataTypeIds, &dataTypeIdStr)
@@ -757,26 +766,26 @@ func convertToDlpRequestBasedCondition(ctx context.Context, data *models.DataLos
 			return nil,utils.NewInvalidError("data_sets_ids or data_types_ids", " Must be present and not empty")
 		}
 		dataLocation := generated.RateLimitingRuleDataLocationRequest
-		if HasValue(data.Sources.DataSetDataType.DataTypeMatching) {
-			metadataType,ok := DlpRequestBasedDatatypeMatchingMetadataTypeMap[data.Sources.DataSetDataType.DataTypeMatching.MetadataType.ValueString()]
+		if HasValue(datasetFilter.DataTypeMatching) {
+			metadataType,ok := DlpRequestBasedDatatypeMatchingMetadataTypeMap[datasetFilter.DataTypeMatching.MetadataType.ValueString()]
 			if !ok {
-				return nil,utils.NewInvalidError("dateset_datatype_filter data_type_matching metadata_type",fmt.Sprintf("Invalid metadata_type %s", data.Sources.DataSetDataType.DataTypeMatching.MetadataType.ValueString()))
+				return nil,utils.NewInvalidError("dataset_datatype_filter data_type_matching metadata_type",fmt.Sprintf("Invalid metadata_type %s", datasetFilter.DataTypeMatching.MetadataType.ValueString()))
 			}
 			datatypeMatchingType := generated.RateLimitingRuleDatatypeMatchingTypeRegexBasedMatching
-			log.Printf("oppp %s val %s",data.Sources.DataSetDataType.DataTypeMatching.Operator.ValueString(),data.Sources.DataSetDataType.DataTypeMatching.Value.ValueString())
-			if metadataType == generated.RateLimitingRuleKeyValueConditionMetadataTypeRequestBody && (data.Sources.DataSetDataType.DataTypeMatching.Operator.ValueString()!="" || data.Sources.DataSetDataType.DataTypeMatching.Value.ValueString()!=""){
-				return nil,utils.NewInvalidError("dateset_datatype_filter data_type_matching operator value","Operator and Value not required for metadata_type REQUEST_BODY")
+			log.Printf("oppp %s val %s",datasetFilter.DataTypeMatching.Operator.ValueString(),datasetFilter.DataTypeMatching.Value.ValueString())
+			if metadataType == generated.RateLimitingRuleKeyValueConditionMetadataTypeRequestBody && (datasetFilter.DataTypeMatching.Operator.ValueString()!="" || datasetFilter.DataTypeMatching.Value.ValueString()!=""){
+				return nil,utils.NewInvalidError("dataset_datatype_filter data_type_matching operator value","Operator and Value not required for metadata_type REQUEST_BODY")
 			}
-			if metadataType != generated.RateLimitingRuleKeyValueConditionMetadataTypeRequestBody && (data.Sources.DataSetDataType.DataTypeMatching.Operator.ValueString()=="" || data.Sources.DataSetDataType.DataTypeMatching.Value.ValueString()==""){
-				return nil,utils.NewInvalidError("dateset_datatype_filter data_type_matching operator value",fmt.Sprintf("Operator and Value required for metadata_type %s", data.Sources.DataSetDataType.DataTypeMatching.MetadataType.ValueString()))
+			if metadataType != generated.RateLimitingRuleKeyValueConditionMetadataTypeRequestBody && (datasetFilter.DataTypeMatching.Operator.ValueString()=="" || datasetFilter.DataTypeMatching.Value.ValueString()==""){
+				return nil,utils.NewInvalidError("dataset_datatype_filter data_type_matching operator value",fmt.Sprintf("Operator and Value required for metadata_type %s", datasetFilter.DataTypeMatching.MetadataType.ValueString()))
 			}
-			if HasValue(data.Sources.DataSetDataType.DataTypeMatching.Operator) && HasValue(data.Sources.DataSetDataType.DataTypeMatching.Value) {
-				operator,ok := DlpRequestBasedDatatypeMatchingKeyOperatorMap[data.Sources.DataSetDataType.DataTypeMatching.Operator.ValueString()]
+			if HasValue(datasetFilter.DataTypeMatching.Operator) && HasValue(datasetFilter.DataTypeMatching.Value) {
+				operator,ok := DlpRequestBasedDatatypeMatchingKeyOperatorMap[datasetFilter.DataTypeMatching.Operator.ValueString()]
 				if !ok {
-					return nil,utils.NewInvalidError("dateset_datatype_filter data_type_matching operator",fmt.Sprintf("Invalid operator %s", data.Sources.DataSetDataType.DataTypeMatching.Operator.ValueString()))
+					return nil,utils.NewInvalidError("dataset_datatype_filter data_type_matching operator",fmt.Sprintf("Invalid operator %s", datasetFilter.DataTypeMatching.Operator.ValueString()))
 				}
 				
-				value := data.Sources.DataSetDataType.DataTypeMatching.Value.ValueString()
+				value := datasetFilter.DataTypeMatching.Value.ValueString()
 				input = generated.InputRateLimitingRuleCondition{
 					LeafCondition: &generated.InputRateLimitingRuleLeafCondition{
 						ConditionType: generated.RateLimitingRuleLeafConditionTypeDatatype,
@@ -887,4 +896,38 @@ func convertDLPRequestBasedModelToUpdateInput(ctx context.Context, data *models.
 	}
 
 	return &input, nil
+}
+// resolveDatasetDatatypeFilter returns the dataset_datatype_filter block,
+// accepting the deprecated, misspelled dateset_datatype_filter as well.
+func resolveDatasetDatatypeFilter(sources models.DlpRequestBasedSources) (*models.DlpRequestBasedDatasetDatatypeFilterSource, error) {
+	legacy := sources.DataSetDataType
+	current := sources.DatasetDatatypeFilter
+	if legacy != nil && current != nil {
+		return nil, utils.NewInvalidError("sources dataset_datatype_filter", "set only one of dataset_datatype_filter and the deprecated dateset_datatype_filter")
+	}
+	if legacy == nil && current == nil {
+		return nil, utils.NewInvalidError("sources dataset_datatype_filter", "dataset_datatype_filter is required")
+	}
+	if legacy != nil {
+		return &models.DlpRequestBasedDatasetDatatypeFilterSource{
+			DatasetDatatypeIds: legacy.DataSetDataTypeIds,
+			DataTypeMatching:   legacy.DataTypeMatching,
+		}, nil
+	}
+	return current, nil
+}
+
+// keepLegacyDatasetSpelling makes Read report the filter under the deprecated
+// attribute name when the prior state used it, so configs that still use the
+// old name do not show drift.
+func keepLegacyDatasetSpelling(prior *models.DataLossPreventionRequestBasedRuleModel, updated *models.DataLossPreventionRequestBasedRuleModel) {
+	if prior == nil || updated == nil || prior.Sources.DataSetDataType == nil || updated.Sources.DatasetDatatypeFilter == nil {
+		return
+	}
+	f := updated.Sources.DatasetDatatypeFilter
+	updated.Sources.DataSetDataType = &models.DlpRequestBasedDataSetDataTypeFilterSource{
+		DataSetDataTypeIds: f.DatasetDatatypeIds,
+		DataTypeMatching:   f.DataTypeMatching,
+	}
+	updated.Sources.DatasetDatatypeFilter = nil
 }

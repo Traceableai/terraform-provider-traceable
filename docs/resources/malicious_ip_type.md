@@ -38,8 +38,8 @@ resource "traceable_malicious_ip_type" "sample"{
 ### Optional
 
 - `description` (String) Description of the Malicious IP Type Rule
-- `duration` (String) Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
-- `environments` (Set of String) Environments the rule applies to. Required and must not be empty.
+- `duration` (String) How long the rule stays in effect. After this duration the rule stops taking effect. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S`, `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
+- `environments` (Set of String) Environments the rule applies to, as plain strings (environment names, for example `["production", "staging"]`). Required and must not be empty.
 - `event_severity` (String) Event severity of the rule (LOW, MEDIUM, HIGH, CRITICAL)
 
 ### Read-Only

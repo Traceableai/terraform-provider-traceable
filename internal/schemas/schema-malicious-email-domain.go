@@ -32,7 +32,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				},
 			},
 			"environments": schema.SetAttribute{
-				MarkdownDescription: "Environments the rule applies to. Required and must not be empty.",
+				MarkdownDescription: "Environments the rule applies to, as plain strings (environment names, for example `[\"production\", \"staging\"]`). Required and must not be empty.",
 				Optional:            true,
 				ElementType:         types.StringType,
 			},
@@ -71,7 +71,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				Optional:            true,
 			},
 			"duration": schema.StringAttribute{
-				MarkdownDescription: "Duration of the rule, as an upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.",
+				MarkdownDescription: "How long the rule stays in effect. After this duration the rule stops taking effect. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S`, `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.",
 				Optional:            true,
 				Validators: []validator.String{
 					validators.ValidDurationFormat(),

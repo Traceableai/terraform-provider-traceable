@@ -111,6 +111,10 @@ func (r *DataLossPreventionUserBasedResource) Read(ctx context.Context, req reso
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	if err := keepLegacyThresholdSpelling(ctx, data, updatedData); err != nil {
+		utils.AddError(ctx, &resp.Diagnostics, err)
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
 	if resp.Diagnostics.HasError() {

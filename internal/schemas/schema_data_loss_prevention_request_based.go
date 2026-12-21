@@ -13,10 +13,8 @@ import (
 func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: "Traceable Data Loss Prevention Request Based Resource.\n\n" +
-			"At least one of `sources.dateset_datatype_filter.dateset_datatype_id.data_sets_ids` or `data_types_ids` is required.\n\n" +
-			"~> **Known issue:** omitting any of the `sources` blocks `service_scope`, `regions`, `ip_location_type`, `ip_address` " +
-			"or `dateset_datatype_filter.data_type_matching` currently fails at apply, although they are shown as optional. " +
-			"Until this is fixed, set all of these blocks.",
+			"`sources.dataset_datatype_filter` is required; set exactly one of its `dataset_datatype_id.data_sets_ids` or `data_types_ids`. " +
+			"All other `sources` blocks are optional.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Identifier of the DLP request based rule",
@@ -154,46 +152,59 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 							},
 						},
 					},
-					"dateset_datatype_filter": schema.SingleNestedAttribute{
-						MarkdownDescription: "Data sets or data types to detect. (The `dateset_` spelling is the current attribute name.)",
-						Required:            true,
-						Attributes: map[string]schema.Attribute{
-							"dateset_datatype_id": schema.SingleNestedAttribute{
-								MarkdownDescription: "IDs of the data sets and/or data types to detect. At least one of `data_sets_ids` or `data_types_ids` is required.",
-								Required:            true,
-								Attributes: map[string]schema.Attribute{
-									"data_sets_ids": schema.SetAttribute{
-										MarkdownDescription: "IDs of data sets to match. Use the `traceable_datasets` data source to look up IDs.",
-										Optional:            true,
-										ElementType:         types.StringType,
-									},
-									"data_types_ids": schema.SetAttribute{
-										MarkdownDescription: "IDs of data types to match. Use the `traceable_data_types` data source to look up IDs.",
-										Optional:            true,
-										ElementType:         types.StringType,
-									},
-								},
-							},
-							"data_type_matching": schema.SingleNestedAttribute{
-								MarkdownDescription: "Where in the request to look for the data type, and how to match it.",
-								Optional:            true,
-								Attributes: map[string]schema.Attribute{
-									"metadata_type": schema.StringAttribute{
-										MarkdownDescription: "Where to look: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER` or `REQUEST_BODY`.",
-										Required:            true,
-									},
-									"operator": schema.StringAttribute{
-										MarkdownDescription: "`EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.",
-										Optional:            true,
-									},
-									"value": schema.StringAttribute{
-										MarkdownDescription: "Value to match",
-										Optional:            true,
-									},
-								},
-							},
-						},
+					"dataset_datatype_filter": schema.SingleNestedAttribute{
+						MarkdownDescription: "Data sets or data types to detect. Required (unless the deprecated `dateset_datatype_filter` is used).",
+						Optional:            true,
+						Attributes:          datasetDatatypeFilterAttributes("dataset_datatype_id"),
 					},
+					"dateset_datatype_filter": schema.SingleNestedAttribute{
+						MarkdownDescription: "**Deprecated:** misspelled; use `dataset_datatype_filter` (with `dataset_datatype_id` inside it). Setting both is an error.",
+						DeprecationMessage:  "Use dataset_datatype_filter (and dataset_datatype_id inside it) instead. The misspelled dateset_datatype_filter will be removed in a future major version.",
+						Optional:            true,
+						Attributes:          datasetDatatypeFilterAttributes("dateset_datatype_id"),
+					},
+				},
+			},
+		},
+	}
+}
+
+// datasetDatatypeFilterAttributes builds the data set / data type filter block.
+// idKey is the name of the nested ID block, which differs between the current
+// and the deprecated spelling.
+func datasetDatatypeFilterAttributes(idKey string) map[string]schema.Attribute {
+	return map[string]schema.Attribute{
+		idKey: schema.SingleNestedAttribute{
+			MarkdownDescription: "IDs of the data sets and/or data types to detect. Set exactly one of `data_sets_ids` or `data_types_ids`.",
+			Required:            true,
+			Attributes: map[string]schema.Attribute{
+				"data_sets_ids": schema.SetAttribute{
+					MarkdownDescription: "IDs of data sets to match. Use the `traceable_datasets` data source to look up IDs.",
+					Optional:            true,
+					ElementType:         types.StringType,
+				},
+				"data_types_ids": schema.SetAttribute{
+					MarkdownDescription: "IDs of data types to match. Use the `traceable_data_types` data source to look up IDs.",
+					Optional:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+		"data_type_matching": schema.SingleNestedAttribute{
+			MarkdownDescription: "Where in the request to look for the data type, and how to match it.",
+			Optional:            true,
+			Attributes: map[string]schema.Attribute{
+				"metadata_type": schema.StringAttribute{
+					MarkdownDescription: "Where to look: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER` or `REQUEST_BODY`.",
+					Required:            true,
+				},
+				"operator": schema.StringAttribute{
+					MarkdownDescription: "`EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.",
+					Optional:            true,
+				},
+				"value": schema.StringAttribute{
+					MarkdownDescription: "Value to match",
+					Optional:            true,
 				},
 			},
 		},

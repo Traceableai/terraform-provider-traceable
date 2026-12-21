@@ -123,8 +123,13 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 								modifiers.MatchStateIfDurationEqual(),
 							},
 						},
+						"dynamic_percentage_exceeding_mean_allowed": schema.Int64Attribute{
+							MarkdownDescription: "Percentage above the mean that is allowed before the rule triggers. Required when `threshold_config_type` is `DYNAMIC`.",
+							Optional:            true,
+						},
 						"dynamic_percentage_exceding_mean_allowed": schema.Int64Attribute{
-							MarkdownDescription: "Dynamic percentage exceeding mean allowed",
+							MarkdownDescription: "**Deprecated:** misspelled; use `dynamic_percentage_exceeding_mean_allowed`. Setting both is an error.",
+							DeprecationMessage:  "Use dynamic_percentage_exceeding_mean_allowed instead. The misspelled dynamic_percentage_exceding_mean_allowed will be removed in a future major version.",
 							Optional:            true,
 						},
 						"value_type": schema.StringAttribute{

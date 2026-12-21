@@ -30,7 +30,7 @@ resource "traceable_rate_limiting" "test"{
     {
        
        dynamic_duration = "PT1M"
-       dynamic_percentage_exceding_mean_allowed = 10
+       dynamic_percentage_exceeding_mean_allowed = 10
        dynamic_mean_calculation_duration ="PT1M"
         threshold_config_type = "DYNAMIC"
     }
@@ -319,7 +319,8 @@ Optional:
 - `duration` (String) Duration for the rule. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `dynamic_duration` (String) Dynamic duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `dynamic_mean_calculation_duration` (String) Dynamic mean calculation duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
-- `dynamic_percentage_exceding_mean_allowed` (Number) Dynamic percentage exceeding mean allowed
+- `dynamic_percentage_exceding_mean_allowed` (Number, Deprecated) **Deprecated:** misspelled; use `dynamic_percentage_exceeding_mean_allowed`. Setting both is an error.
+- `dynamic_percentage_exceeding_mean_allowed` (Number) Percentage above the mean that is allowed before the rule triggers. Required when `threshold_config_type` is `DYNAMIC`.
 - `rolling_window_count_allowed` (Number) Rolling window count allowed
 - `rolling_window_duration` (String) Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `sensitive_params_evaluation_type` (String) Sensitive params evaluation type (ALL/SELECTED_DATA_TYPES)

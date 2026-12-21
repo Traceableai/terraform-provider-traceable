@@ -4,17 +4,14 @@ page_title: "traceable_data_loss_prevention_request_based Resource - terraform-p
 subcategory: ""
 description: |-
   Traceable Data Loss Prevention Request Based Resource.
-  At least one of sources.dateset_datatype_filter.dateset_datatype_id.data_sets_ids or data_types_ids is required.
-  ~> Known issue: omitting any of the sources blocks service_scope, regions, ip_location_type, ip_address or dateset_datatype_filter.data_type_matching currently fails at apply, although they are shown as optional. Until this is fixed, set all of these blocks.
+  sources.dataset_datatype_filter is required; set exactly one of its dataset_datatype_id.data_sets_ids or data_types_ids. All other sources blocks are optional.
 ---
 
 # traceable_data_loss_prevention_request_based (Resource)
 
 Traceable Data Loss Prevention Request Based Resource.
 
-At least one of `sources.dateset_datatype_filter.dateset_datatype_id.data_sets_ids` or `data_types_ids` is required.
-
-~> **Known issue:** omitting any of the `sources` blocks `service_scope`, `regions`, `ip_location_type`, `ip_address` or `dateset_datatype_filter.data_type_matching` currently fails at apply, although they are shown as optional. Until this is fixed, set all of these blocks.
+`sources.dataset_datatype_filter` is required; set exactly one of its `dataset_datatype_id.data_sets_ids` or `data_types_ids`. All other `sources` blocks are optional.
 
 ## Example Usage
 
@@ -67,8 +64,8 @@ resource "traceable_data_loss_prevention_request_based" "test" {
       }
     ]
 
-    dateset_datatype_filter = {
-      dateset_datatype_id = {
+    dataset_datatype_filter = {
+      dataset_datatype_id = {
         data_sets_ids  = ["4c41bbe3-92a3-42c2-aa78-3d69cef1ef49"]
       }
 
@@ -118,23 +115,66 @@ Optional:
 
 Required:
 
-- `dateset_datatype_filter` (Attributes) Data sets or data types to detect. (The `dateset_` spelling is the current attribute name.) (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter))
 - `url_regex_scope` (Attributes) URLs the rule applies to. (see [below for nested schema](#nestedatt--sources--url_regex_scope))
 
 Optional:
 
+- `dataset_datatype_filter` (Attributes) Data sets or data types to detect. Required (unless the deprecated `dateset_datatype_filter` is used). (see [below for nested schema](#nestedatt--sources--dataset_datatype_filter))
+- `dateset_datatype_filter` (Attributes, Deprecated) **Deprecated:** misspelled; use `dataset_datatype_filter` (with `dataset_datatype_id` inside it). Setting both is an error. (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter))
 - `ip_address` (Attributes) IP addresses as a source. (see [below for nested schema](#nestedatt--sources--ip_address))
 - `ip_location_type` (Attributes) IP location types as a source. (see [below for nested schema](#nestedatt--sources--ip_location_type))
 - `regions` (Attributes) Regions as a source. (see [below for nested schema](#nestedatt--sources--regions))
 - `request_payload` (Attributes Set) Request attributes as a source. (see [below for nested schema](#nestedatt--sources--request_payload))
 - `service_scope` (Attributes) Services the rule applies to. (see [below for nested schema](#nestedatt--sources--service_scope))
 
+<a id="nestedatt--sources--url_regex_scope"></a>
+### Nested Schema for `sources.url_regex_scope`
+
+Required:
+
+- `url_regexes` (Set of String) List of URL regexes.
+
+
+<a id="nestedatt--sources--dataset_datatype_filter"></a>
+### Nested Schema for `sources.dataset_datatype_filter`
+
+Required:
+
+- `dataset_datatype_id` (Attributes) IDs of the data sets and/or data types to detect. Set exactly one of `data_sets_ids` or `data_types_ids`. (see [below for nested schema](#nestedatt--sources--dataset_datatype_filter--dataset_datatype_id))
+
+Optional:
+
+- `data_type_matching` (Attributes) Where in the request to look for the data type, and how to match it. (see [below for nested schema](#nestedatt--sources--dataset_datatype_filter--data_type_matching))
+
+<a id="nestedatt--sources--dataset_datatype_filter--dataset_datatype_id"></a>
+### Nested Schema for `sources.dataset_datatype_filter.dataset_datatype_id`
+
+Optional:
+
+- `data_sets_ids` (Set of String) IDs of data sets to match. Use the `traceable_datasets` data source to look up IDs.
+- `data_types_ids` (Set of String) IDs of data types to match. Use the `traceable_data_types` data source to look up IDs.
+
+
+<a id="nestedatt--sources--dataset_datatype_filter--data_type_matching"></a>
+### Nested Schema for `sources.dataset_datatype_filter.data_type_matching`
+
+Required:
+
+- `metadata_type` (String) Where to look: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER` or `REQUEST_BODY`.
+
+Optional:
+
+- `operator` (String) `EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.
+- `value` (String) Value to match
+
+
+
 <a id="nestedatt--sources--dateset_datatype_filter"></a>
 ### Nested Schema for `sources.dateset_datatype_filter`
 
 Required:
 
-- `dateset_datatype_id` (Attributes) IDs of the data sets and/or data types to detect. At least one of `data_sets_ids` or `data_types_ids` is required. (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter--dateset_datatype_id))
+- `dateset_datatype_id` (Attributes) IDs of the data sets and/or data types to detect. Set exactly one of `data_sets_ids` or `data_types_ids`. (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter--dateset_datatype_id))
 
 Optional:
 
@@ -161,14 +201,6 @@ Optional:
 - `operator` (String) `EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.
 - `value` (String) Value to match
 
-
-
-<a id="nestedatt--sources--url_regex_scope"></a>
-### Nested Schema for `sources.url_regex_scope`
-
-Required:
-
-- `url_regexes` (Set of String) List of URL regexes.
 
 
 <a id="nestedatt--sources--ip_address"></a>

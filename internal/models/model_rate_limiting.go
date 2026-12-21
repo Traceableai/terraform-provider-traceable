@@ -23,7 +23,8 @@ type RateLimitingThresholdConfig struct {
 	ThresholdConfigType                  types.String `tfsdk:"threshold_config_type"`
 	DynamicMeanCalculationDuration       types.String `tfsdk:"dynamic_mean_calculation_duration"`
 	DynamicDuration                      types.String `tfsdk:"dynamic_duration"`
-	DynamicPercentageExcedingMeanAllowed types.Int64  `tfsdk:"dynamic_percentage_exceding_mean_allowed"`
+	DynamicPercentageExcedingMeanAllowed types.Int64  `tfsdk:"dynamic_percentage_exceding_mean_allowed"` // Deprecated misspelling.
+	DynamicPercentageExceedingMeanAllowed types.Int64 `tfsdk:"dynamic_percentage_exceeding_mean_allowed"`
 	ValueType                            types.String `tfsdk:"value_type"`
 	UniqueValuesAllowed                  types.Int64  `tfsdk:"unique_values_allowed"`
 	Duration                             types.String `tfsdk:"duration"`
