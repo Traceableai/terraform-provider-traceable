@@ -108,6 +108,10 @@ func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadReques
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	if err := keepLegacyThresholdSpelling(ctx, data, updatedData); err != nil {
+		utils.AddError(ctx, &resp.Diagnostics, err)
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
 	if resp.Diagnostics.HasError() {
@@ -804,7 +808,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 
 					thresholdConfig.DynamicDuration = types.StringValue(threshold.GetDynamicThresholdConfig().GetDuration())
 					thresholdConfig.DynamicMeanCalculationDuration = types.StringValue(threshold.GetDynamicThresholdConfig().GetMeanCalculationDuration())
-					thresholdConfig.DynamicPercentageExcedingMeanAllowed = types.Int64Value(threshold.GetDynamicThresholdConfig().GetPercentageExceedingMeanAllowed())
+					thresholdConfig.DynamicPercentageExceedingMeanAllowed = types.Int64Value(threshold.GetDynamicThresholdConfig().GetPercentageExceedingMeanAllowed())
 				}
 				if threshold.GetValueBasedThresholdConfig() != nil {
 					thresholdConfig.ApiAggregateType = types.StringValue(string(threshold.GetApiAggregateType()))
@@ -830,6 +834,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 						"dynamic_mean_calculation_duration":        types.StringType,
 						"dynamic_duration":                         types.StringType,
 						"dynamic_percentage_exceding_mean_allowed": types.Int64Type,
+						"dynamic_percentage_exceeding_mean_allowed": types.Int64Type,
 						"value_type":                               types.StringType,
 						"unique_values_allowed":                    types.Int64Type,
 						"duration":                                 types.StringType,
@@ -982,6 +987,9 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 		if err != nil {
 			return nil, fmt.Errorf("failed to convert threshold configs: %v", err)
 		}
+		if err := normalizeThresholdSpelling(thresholdConfigsModel); err != nil {
+			return nil, err
+		}
 		for _, config := range thresholdConfigsModel {
 
 			switch config.ThresholdConfigType.ValueString() {
@@ -998,7 +1006,7 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if !HasValue(config.RollingWindowDuration) {
 					return nil, utils.NewInvalidError("threshold_configs rolling_window_duration", "RollingWindowDuration must be present")
 				}
-				if HasValue(config.DynamicDuration) || HasValue(config.DynamicMeanCalculationDuration) || HasValue(config.DynamicPercentageExcedingMeanAllowed) {
+				if HasValue(config.DynamicDuration) || HasValue(config.DynamicMeanCalculationDuration) || HasValue(config.DynamicPercentageExceedingMeanAllowed) {
 					return nil, utils.NewInvalidError("threshold_configs ", " No dynamic fields required when threshold config type is ROLLING_WINDOW")
 				}
 				if (HasValue(config.ValueType) || HasValue(config.UniqueValuesAllowed) || HasValue(config.SensitiveParamsEvaluationType)) || HasValue(config.Duration) {
@@ -1028,8 +1036,8 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if !HasValue(config.DynamicMeanCalculationDuration) {
 					return nil, utils.NewInvalidError("threshold_configs dynamic_mean_calculation_duration", "DynamicMeanCalculationDuration must be present and not empty")
 				}
-				if !HasValue(config.DynamicPercentageExcedingMeanAllowed) {
-					return nil, utils.NewInvalidError("threshold_configs dynamic_percentage_exceding_mean_allowed", "DynamicPercentageExcedingMeanAllowed must be present and not empty")
+				if !HasValue(config.DynamicPercentageExceedingMeanAllowed) {
+					return nil, utils.NewInvalidError("threshold_configs dynamic_percentage_exceeding_mean_allowed", "dynamic_percentage_exceeding_mean_allowed must be present when threshold_config_type is DYNAMIC")
 				}
 				if (HasValue(config.ValueType) || HasValue(config.UniqueValuesAllowed) || HasValue(config.SensitiveParamsEvaluationType)) || HasValue(config.Duration) {
 					return nil, utils.NewInvalidError("threshold_configs ", " No value type fields required when threshold config type is DYNAMIC")
@@ -1038,7 +1046,7 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 					return nil, utils.NewInvalidError("threshold_configs ", " No rolling window fields required when threshold config type is DYNAMIC")
 				}
 
-				percentageExceedingMeanAllowed := config.DynamicPercentageExcedingMeanAllowed.ValueInt64()
+				percentageExceedingMeanAllowed := config.DynamicPercentageExceedingMeanAllowed.ValueInt64()
 				meanCalculationDuration := config.DynamicMeanCalculationDuration.ValueString()
 				duration := config.DynamicDuration.ValueString()
 
@@ -1069,7 +1077,7 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if HasValue(config.RollingWindowCountAllowed) || HasValue(config.RollingWindowDuration) {
 					return nil, utils.NewInvalidError("threshold_configs ", " No rolling window fields required when threshold config type is VALUE_BASED")
 				}
-				if HasValue(config.DynamicDuration) || HasValue(config.DynamicMeanCalculationDuration) || HasValue(config.DynamicPercentageExcedingMeanAllowed) {
+				if HasValue(config.DynamicDuration) || HasValue(config.DynamicMeanCalculationDuration) || HasValue(config.DynamicPercentageExceedingMeanAllowed) {
 					return nil, utils.NewInvalidError("threshold_configs ", " No dynamic fields required when threshold config type is VALUE_BASED")
 				}
 				apiAggregateType, exists := RateLimitingApiAggregateMap[config.ApiAggregateType.ValueString()]
@@ -1843,5 +1851,58 @@ func checkRateLimitingInputCondition(ctx context.Context, data *models.RateLimit
 			}
 		}
 	}
+	return nil
+}
+
+// normalizeThresholdSpelling folds the deprecated, misspelled
+// dynamic_percentage_exceding_mean_allowed into
+// dynamic_percentage_exceeding_mean_allowed.
+func normalizeThresholdSpelling(configs []models.RateLimitingThresholdConfig) error {
+	for i := range configs {
+		if !HasValue(configs[i].DynamicPercentageExcedingMeanAllowed) {
+			continue
+		}
+		if HasValue(configs[i].DynamicPercentageExceedingMeanAllowed) {
+			return utils.NewInvalidError("threshold_configs dynamic_percentage_exceeding_mean_allowed", "set only one of dynamic_percentage_exceeding_mean_allowed and the deprecated dynamic_percentage_exceding_mean_allowed")
+		}
+		configs[i].DynamicPercentageExceedingMeanAllowed = configs[i].DynamicPercentageExcedingMeanAllowed
+		configs[i].DynamicPercentageExcedingMeanAllowed = types.Int64Null()
+	}
+	return nil
+}
+
+// keepLegacyThresholdSpelling makes Read report the dynamic percentage under
+// the deprecated attribute name when the prior state used it, so configs that
+// still use the old name do not show drift.
+func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimitingRuleModel, updated *models.RateLimitingRuleModel) error {
+	if prior == nil || updated == nil || !HasValue(prior.ThresholdConfigs) || !HasValue(updated.ThresholdConfigs) {
+		return nil
+	}
+	var priorConfigs []models.RateLimitingThresholdConfig
+	if err := utils.ConvertElementsSet(prior.ThresholdConfigs, &priorConfigs); err != nil {
+		return err
+	}
+	legacy := false
+	for _, c := range priorConfigs {
+		if HasValue(c.DynamicPercentageExcedingMeanAllowed) {
+			legacy = true
+		}
+	}
+	if !legacy {
+		return nil
+	}
+	var configs []models.RateLimitingThresholdConfig
+	if err := utils.ConvertElementsSet(updated.ThresholdConfigs, &configs); err != nil {
+		return err
+	}
+	for i := range configs {
+		configs[i].DynamicPercentageExcedingMeanAllowed = configs[i].DynamicPercentageExceedingMeanAllowed
+		configs[i].DynamicPercentageExceedingMeanAllowed = types.Int64Null()
+	}
+	set, diags := types.SetValueFrom(ctx, updated.ThresholdConfigs.ElementType(ctx), configs)
+	if diags.HasError() {
+		return fmt.Errorf("threshold config conversion failed: %v", diags)
+	}
+	updated.ThresholdConfigs = set
 	return nil
 }

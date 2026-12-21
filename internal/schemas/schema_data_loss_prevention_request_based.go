@@ -12,7 +12,9 @@ import (
 
 func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Traceable Data Loss Prevention Request Based Resource",
+		MarkdownDescription: "Traceable Data Loss Prevention Request Based Resource.\n\n" +
+			"`sources.dataset_datatype_filter` is required; set exactly one of its `dataset_datatype_id.data_sets_ids` or `data_types_ids`. " +
+			"All other `sources` blocks are optional.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Identifier of the DLP request based rule",
@@ -22,7 +24,7 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the DLP request based rule.",
+				MarkdownDescription: "Name of the DLP request based rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -45,11 +47,11 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 				Required: true,
 				Attributes: map[string]schema.Attribute{
 					"action_type": schema.StringAttribute{
-						MarkdownDescription: "ALERT , BLOCK , ALLOW",
+						MarkdownDescription: "One of `ALERT`, `BLOCK`, `ALLOW`.",
 						Required:            true,
 					},
 					"duration": schema.StringAttribute{
-						MarkdownDescription: "how much time the action work (only allowed with ALLOW and BLOCK)",
+						MarkdownDescription: "How long the action applies, as an upper-case ISO-8601 duration (`PTnHnMnS`, for example `PT1M`). Only allowed with `ALLOW` and `BLOCK`.",
 						Optional:            true,
 						Validators: []validator.String{
 							validators.ValidDurationFormat(),
@@ -59,7 +61,7 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 						},
 					},
 					"event_severity": schema.StringAttribute{
-						MarkdownDescription: "LOW,MEDIUM,HIGH,CRITICAL (only allowed with BLOCK and ALERT)",
+						MarkdownDescription: "One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Only allowed with `BLOCK` and `ALERT`.",
 						Optional:            true,
 					},
 				},
@@ -68,128 +70,141 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 				Optional: true,
 				Attributes: map[string]schema.Attribute{	
 					"service_scope": schema.SingleNestedAttribute{
-						MarkdownDescription: "Service id where the rule will get applied",
+						MarkdownDescription: "Services the rule applies to.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"service_ids": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of service ids",
+								MarkdownDescription: "List of service IDs. Use the `traceable_services` data source to look up IDs.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
 						},
 					},
 					"url_regex_scope": schema.SingleNestedAttribute{
-						MarkdownDescription: "URL regex where the rule will get applied",
+						MarkdownDescription: "URLs the rule applies to.",
 						Required:            true,
 						Attributes: map[string]schema.Attribute{
 							"url_regexes": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of url regexes",
+								MarkdownDescription: "List of URL regexes.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
 						},
 					},
 					"regions": schema.SingleNestedAttribute{
-						MarkdownDescription: "Regions as source, It will be a list region ids (AX,DZ)",
+						MarkdownDescription: "Regions as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"region_ids": schema.SetAttribute{
-								MarkdownDescription: "It will be a list of regions ids in countryIsoCode",
+								MarkdownDescription: "List of upper-case ISO 3166-1 alpha-2 country codes, for example `AX`, `DZ`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
 						},
 					},
 					"ip_location_type": schema.SingleNestedAttribute{
-						MarkdownDescription: "Ip location type as source",
+						MarkdownDescription: "IP location types as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"ip_location_types": schema.SetAttribute{
-								MarkdownDescription: "Ip location type as source ([BOT,ANONYMOUS_VPN,HOSTING_PROVIDER,TOR_EXIT_NODE, PUBLIC_PROXY,SCANNER])",
+								MarkdownDescription: "List of IP location types: `BOT`, `ANONYMOUS_VPN`, `HOSTING_PROVIDER`, `TOR_EXIT_NODE`, `PUBLIC_PROXY`, `SCANNER`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},
 						},
 					},
 					"ip_address": schema.SingleNestedAttribute{
-						MarkdownDescription: "Ip address as source (LIST_OF_IP's/ALL_EXTERNAL)",
+						MarkdownDescription: "IP addresses as a source.",
 						Optional:            true,
 						Attributes: map[string]schema.Attribute{
 							"ip_address_list": schema.SetAttribute{
-								MarkdownDescription: "List of ip addresses",
+								MarkdownDescription: "List of IP addresses.",
 								Optional:            true,
 								ElementType:         types.StringType,
 							},
 						},
 					},
 					"request_payload": schema.SetNestedAttribute{
-						MarkdownDescription: "Request payload attributes as source",
+						MarkdownDescription: "Request attributes as a source.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"metadata_type": schema.StringAttribute{
-									MarkdownDescription: "It can be (QUERY_PARAMETER,REQUEST_HEADER,REQUEST_COOKIE,REQUEST_BODY_PARAMETER,REQUEST_BODY,HTTP_METHOD,USER_AGENT,HOST,REQUEST_BODY_SIZE,QUERY_PARAMS_COUNT,REQUEST_COOKIES_COUNT ,REQUEST_HEADERS_COUNT)",
+									MarkdownDescription: "Metadata type to match: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER`, `REQUEST_BODY`, `HTTP_METHOD`, `USER_AGENT`, `HOST`, `REQUEST_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_COOKIES_COUNT`, `REQUEST_HEADERS_COUNT`.",
 									Required:            true,
 								},
 								"key_operator": schema.StringAttribute{
-									MarkdownDescription: "it can be (EQUALS,NOT_EQUAL,MATCHES_REGEX,NOT_MATCH_REGEX)",
+									MarkdownDescription: "Operator for the key match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`. Set together with `key_value`.",
 									Optional:            true,
 								},
 								"key_value": schema.StringAttribute{
-									MarkdownDescription: "key value to match",
+									MarkdownDescription: "Key (for example the header or parameter name) to match. Set together with `key_operator`.",
 									Optional:            true,
 								},
 								"value_operator": schema.StringAttribute{
-									MarkdownDescription: "it can be (EQUALS,NOT_EQUAL,MATCHES_REGEX,NOT_MATCH_REGEX,CONTAINS,NOT_CONTAIN,GREATER_THAN,LESS_THAN). All operators are not supported with certain metadata_type",
+									MarkdownDescription: "Operator for the value match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`, `GREATER_THAN`, `LESS_THAN`. Not every operator is valid for every `metadata_type`.",
 									Required:            true,
 								},
 								"value": schema.StringAttribute{
-									MarkdownDescription: "value to match",
+									MarkdownDescription: "Value to match.",
 									Required:            true,
 								},
 							},
 						},
 					},
-					"dateset_datatype_filter": schema.SingleNestedAttribute{
-						MarkdownDescription: "Datasets or datatypes source configuration",
-						Required:            true,
-						Attributes: map[string]schema.Attribute{
-							"dateset_datatype_id": schema.SingleNestedAttribute{
-								MarkdownDescription: "Datasets or datatypes ids",
-								Required:            true,
-								Attributes: map[string]schema.Attribute{
-									"data_sets_ids": schema.SetAttribute{
-										MarkdownDescription: "IDs of datasets to match",
-										Optional:            true,
-										ElementType:         types.StringType,
-									},
-									"data_types_ids": schema.SetAttribute{
-										MarkdownDescription: "IDs of datatypes to match",
-										Optional:            true,
-										ElementType:         types.StringType,
-									},
-								},
-							},
-							"data_type_matching": schema.SingleNestedAttribute{
-								MarkdownDescription: "Datasets or datatypes ids",
-								Optional:            true,
-								Attributes: map[string]schema.Attribute{
-									"metadata_type": schema.StringAttribute{
-										MarkdownDescription: "It can be (QUERY_PARAMETER/REQUEST_HEADER,REQUEST_COOKIE/REQUEST_BODY_PARAMETER/REQUEST_BODY)",
-										Required:            true,
-									},
-									"operator": schema.StringAttribute{
-										MarkdownDescription: "It Can be (EQUALS/MATCHES_REGEX) this is not required when metadata_type is REQUEST_BODY",
-										Optional:            true,
-									},
-									"value": schema.StringAttribute{
-										MarkdownDescription: "Value to match",
-										Optional:            true,
-									},
-								},
-							},
-						},
+					"dataset_datatype_filter": schema.SingleNestedAttribute{
+						MarkdownDescription: "Data sets or data types to detect. Required (unless the deprecated `dateset_datatype_filter` is used).",
+						Optional:            true,
+						Attributes:          datasetDatatypeFilterAttributes("dataset_datatype_id"),
 					},
+					"dateset_datatype_filter": schema.SingleNestedAttribute{
+						MarkdownDescription: "**Deprecated:** misspelled; use `dataset_datatype_filter` (with `dataset_datatype_id` inside it). Setting both is an error.",
+						DeprecationMessage:  "Use dataset_datatype_filter (and dataset_datatype_id inside it) instead. The misspelled dateset_datatype_filter will be removed in a future major version.",
+						Optional:            true,
+						Attributes:          datasetDatatypeFilterAttributes("dateset_datatype_id"),
+					},
+				},
+			},
+		},
+	}
+}
+
+// datasetDatatypeFilterAttributes builds the data set / data type filter block.
+// idKey is the name of the nested ID block, which differs between the current
+// and the deprecated spelling.
+func datasetDatatypeFilterAttributes(idKey string) map[string]schema.Attribute {
+	return map[string]schema.Attribute{
+		idKey: schema.SingleNestedAttribute{
+			MarkdownDescription: "IDs of the data sets and/or data types to detect. Set exactly one of `data_sets_ids` or `data_types_ids`.",
+			Required:            true,
+			Attributes: map[string]schema.Attribute{
+				"data_sets_ids": schema.SetAttribute{
+					MarkdownDescription: "IDs of data sets to match. Use the `traceable_datasets` data source to look up IDs.",
+					Optional:            true,
+					ElementType:         types.StringType,
+				},
+				"data_types_ids": schema.SetAttribute{
+					MarkdownDescription: "IDs of data types to match. Use the `traceable_data_types` data source to look up IDs.",
+					Optional:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+		"data_type_matching": schema.SingleNestedAttribute{
+			MarkdownDescription: "Where in the request to look for the data type, and how to match it.",
+			Optional:            true,
+			Attributes: map[string]schema.Attribute{
+				"metadata_type": schema.StringAttribute{
+					MarkdownDescription: "Where to look: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER` or `REQUEST_BODY`.",
+					Required:            true,
+				},
+				"operator": schema.StringAttribute{
+					MarkdownDescription: "`EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.",
+					Optional:            true,
+				},
+				"value": schema.StringAttribute{
+					MarkdownDescription: "Value to match",
+					Optional:            true,
 				},
 			},
 		},

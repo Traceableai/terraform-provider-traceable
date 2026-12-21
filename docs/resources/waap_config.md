@@ -3,15 +3,22 @@
 page_title: "traceable_waap_config Resource - terraform-provider-traceable"
 subcategory: ""
 description: |-
-  Manages a waap config to enable/disable
+  Enables, disables or changes the action of WAAP (WAF and API Protection) rules.
+  ~> Warning: terraform apply and terraform destroy reset all WAF and API Protection overrides in the scope to their defaults before applying this resource's settings, including overrides made in the UI or by other configurations. When environment is omitted the scope is the whole account. Manage each scope with a single traceable_waap_config resource.
+  Import is not supported.
 ---
 
 # traceable_waap_config (Resource)
 
-Manages a waap config to enable/disable
+Enables, disables or changes the action of WAAP (WAF and API Protection) rules.
+
+~> **Warning:** `terraform apply` and `terraform destroy` reset **all** WAF and API Protection overrides in the scope to their defaults before applying this resource's settings, including overrides made in the UI or by other configurations. When `environment` is omitted the scope is the whole account. Manage each scope with a single `traceable_waap_config` resource.
+
+Import is not supported.
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_waap_config" "test" {
   environment = "test-env"
   rule_configs=[
@@ -52,11 +59,11 @@ resource "traceable_waap_config" "test" {
 
 ### Required
 
-- `rule_configs` (Attributes Set) List of WAAF rule configurations. (see [below for nested schema](#nestedatt--rule_configs))
+- `rule_configs` (Attributes Set) List of WAAP rule configurations. (see [below for nested schema](#nestedatt--rule_configs))
 
 ### Optional
 
-- `environment` (String) Environment the rule is applicable to
+- `environment` (String) Environment to apply the configuration to. When omitted, the configuration (and the reset described above) applies account-wide.
 
 <a id="nestedatt--rule_configs"></a>
 ### Nested Schema for `rule_configs`
@@ -64,7 +71,7 @@ resource "traceable_waap_config" "test" {
 Required:
 
 - `enabled` (Boolean) Whether the rule is enabled (true) or disabled (false).
-- `rule_name` (String) Identifier of the underlying WAAF rule.
+- `rule_name` (String) Name of the WAAP rule group (case-sensitive). One of `contentSize`, `contentType`, `httpStatus`, `contentExplosion`, `unexpectedUserAgent`, `invalidEnumerations`, `unknownParam`, `missingParam`, `specialCharacter`, `typeAnomaly`, `valueOutofRange`, `ssrf`, `bola`, `userIdBola`, `bfla`, `volumetric`, `AccountTakeOver`, `sessionViolation`, `jwt`, `XSS`, `HTTPProtocolAttack`, `LFI`, `RFI`, `NodeJsInjection`, `SQLInjection`, `XMLInjection`, `JavaAppAttack`, `RCE`, `SessionFixation`, `SSRF`, `BasicAuthenticationViolation`, `ScannerDetection`, `GraphQLAttacks`. `sesionVoilation` is still accepted as the old spelling of `sessionViolation`.
 
 Optional:
 
@@ -75,5 +82,5 @@ Optional:
 
 Required:
 
-- `action` (String) Whether the sub rule is MONITOR/DISABLED/BLOCK.
-- `name` (String) Identifier of the underlying sub rule.
+- `action` (String) Action for the subrule: `MONITOR`, `DISABLE` or `BLOCK`.
+- `name` (String) Name of the subrule as shown in the Traceable UI (case-sensitive), for example `IE XSS Filters - Attack (Base href)`. Only valid for rule groups that have subrules.

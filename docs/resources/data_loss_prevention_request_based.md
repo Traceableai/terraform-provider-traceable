@@ -3,15 +3,19 @@
 page_title: "traceable_data_loss_prevention_request_based Resource - terraform-provider-traceable"
 subcategory: ""
 description: |-
-  Traceable Data Loss Prevention Request Based Resource
+  Traceable Data Loss Prevention Request Based Resource.
+  sources.dataset_datatype_filter is required; set exactly one of its dataset_datatype_id.data_sets_ids or data_types_ids. All other sources blocks are optional.
 ---
 
 # traceable_data_loss_prevention_request_based (Resource)
 
-Traceable Data Loss Prevention Request Based Resource
+Traceable Data Loss Prevention Request Based Resource.
+
+`sources.dataset_datatype_filter` is required; set exactly one of its `dataset_datatype_id.data_sets_ids` or `data_types_ids`. All other `sources` blocks are optional.
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_data_loss_prevention_request_based" "test" {
   name         = "test-rule"
   description  = "Example DLP request-based rule"
@@ -60,8 +64,8 @@ resource "traceable_data_loss_prevention_request_based" "test" {
       }
     ]
 
-    dateset_datatype_filter = {
-      dateset_datatype_id = {
+    dataset_datatype_filter = {
+      dataset_datatype_id = {
         data_sets_ids  = ["4c41bbe3-92a3-42c2-aa78-3d69cef1ef49"]
       }
 
@@ -81,7 +85,7 @@ resource "traceable_data_loss_prevention_request_based" "test" {
 
 - `action` (Attributes) (see [below for nested schema](#nestedatt--action))
 - `enabled` (Boolean) Enable or Disable the DLP request based rule
-- `name` (String) Name of the DLP request based rule.
+- `name` (String) Name of the DLP request based rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
 
 ### Optional
 
@@ -98,12 +102,12 @@ resource "traceable_data_loss_prevention_request_based" "test" {
 
 Required:
 
-- `action_type` (String) ALERT , BLOCK , ALLOW
+- `action_type` (String) One of `ALERT`, `BLOCK`, `ALLOW`.
 
 Optional:
 
-- `duration` (String) how much time the action work (only allowed with ALLOW and BLOCK)
-- `event_severity` (String) LOW,MEDIUM,HIGH,CRITICAL (only allowed with BLOCK and ALERT)
+- `duration` (String) How long the action applies, as an upper-case ISO-8601 duration (`PTnHnMnS`, for example `PT1M`). Only allowed with `ALLOW` and `BLOCK`.
+- `event_severity` (String) One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Only allowed with `BLOCK` and `ALERT`.
 
 
 <a id="nestedatt--sources"></a>
@@ -111,35 +115,78 @@ Optional:
 
 Required:
 
-- `dateset_datatype_filter` (Attributes) Datasets or datatypes source configuration (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter))
-- `url_regex_scope` (Attributes) URL regex where the rule will get applied (see [below for nested schema](#nestedatt--sources--url_regex_scope))
+- `url_regex_scope` (Attributes) URLs the rule applies to. (see [below for nested schema](#nestedatt--sources--url_regex_scope))
 
 Optional:
 
-- `ip_address` (Attributes) Ip address as source (LIST_OF_IP's/ALL_EXTERNAL) (see [below for nested schema](#nestedatt--sources--ip_address))
-- `ip_location_type` (Attributes) Ip location type as source (see [below for nested schema](#nestedatt--sources--ip_location_type))
-- `regions` (Attributes) Regions as source, It will be a list region ids (AX,DZ) (see [below for nested schema](#nestedatt--sources--regions))
-- `request_payload` (Attributes Set) Request payload attributes as source (see [below for nested schema](#nestedatt--sources--request_payload))
-- `service_scope` (Attributes) Service id where the rule will get applied (see [below for nested schema](#nestedatt--sources--service_scope))
+- `dataset_datatype_filter` (Attributes) Data sets or data types to detect. Required (unless the deprecated `dateset_datatype_filter` is used). (see [below for nested schema](#nestedatt--sources--dataset_datatype_filter))
+- `dateset_datatype_filter` (Attributes, Deprecated) **Deprecated:** misspelled; use `dataset_datatype_filter` (with `dataset_datatype_id` inside it). Setting both is an error. (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter))
+- `ip_address` (Attributes) IP addresses as a source. (see [below for nested schema](#nestedatt--sources--ip_address))
+- `ip_location_type` (Attributes) IP location types as a source. (see [below for nested schema](#nestedatt--sources--ip_location_type))
+- `regions` (Attributes) Regions as a source. (see [below for nested schema](#nestedatt--sources--regions))
+- `request_payload` (Attributes Set) Request attributes as a source. (see [below for nested schema](#nestedatt--sources--request_payload))
+- `service_scope` (Attributes) Services the rule applies to. (see [below for nested schema](#nestedatt--sources--service_scope))
+
+<a id="nestedatt--sources--url_regex_scope"></a>
+### Nested Schema for `sources.url_regex_scope`
+
+Required:
+
+- `url_regexes` (Set of String) List of URL regexes.
+
+
+<a id="nestedatt--sources--dataset_datatype_filter"></a>
+### Nested Schema for `sources.dataset_datatype_filter`
+
+Required:
+
+- `dataset_datatype_id` (Attributes) IDs of the data sets and/or data types to detect. Set exactly one of `data_sets_ids` or `data_types_ids`. (see [below for nested schema](#nestedatt--sources--dataset_datatype_filter--dataset_datatype_id))
+
+Optional:
+
+- `data_type_matching` (Attributes) Where in the request to look for the data type, and how to match it. (see [below for nested schema](#nestedatt--sources--dataset_datatype_filter--data_type_matching))
+
+<a id="nestedatt--sources--dataset_datatype_filter--dataset_datatype_id"></a>
+### Nested Schema for `sources.dataset_datatype_filter.dataset_datatype_id`
+
+Optional:
+
+- `data_sets_ids` (Set of String) IDs of data sets to match. Use the `traceable_datasets` data source to look up IDs.
+- `data_types_ids` (Set of String) IDs of data types to match. Use the `traceable_data_types` data source to look up IDs.
+
+
+<a id="nestedatt--sources--dataset_datatype_filter--data_type_matching"></a>
+### Nested Schema for `sources.dataset_datatype_filter.data_type_matching`
+
+Required:
+
+- `metadata_type` (String) Where to look: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER` or `REQUEST_BODY`.
+
+Optional:
+
+- `operator` (String) `EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.
+- `value` (String) Value to match
+
+
 
 <a id="nestedatt--sources--dateset_datatype_filter"></a>
 ### Nested Schema for `sources.dateset_datatype_filter`
 
 Required:
 
-- `dateset_datatype_id` (Attributes) Datasets or datatypes ids (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter--dateset_datatype_id))
+- `dateset_datatype_id` (Attributes) IDs of the data sets and/or data types to detect. Set exactly one of `data_sets_ids` or `data_types_ids`. (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter--dateset_datatype_id))
 
 Optional:
 
-- `data_type_matching` (Attributes) Datasets or datatypes ids (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter--data_type_matching))
+- `data_type_matching` (Attributes) Where in the request to look for the data type, and how to match it. (see [below for nested schema](#nestedatt--sources--dateset_datatype_filter--data_type_matching))
 
 <a id="nestedatt--sources--dateset_datatype_filter--dateset_datatype_id"></a>
 ### Nested Schema for `sources.dateset_datatype_filter.dateset_datatype_id`
 
 Optional:
 
-- `data_sets_ids` (Set of String) IDs of datasets to match
-- `data_types_ids` (Set of String) IDs of datatypes to match
+- `data_sets_ids` (Set of String) IDs of data sets to match. Use the `traceable_datasets` data source to look up IDs.
+- `data_types_ids` (Set of String) IDs of data types to match. Use the `traceable_data_types` data source to look up IDs.
 
 
 <a id="nestedatt--sources--dateset_datatype_filter--data_type_matching"></a>
@@ -147,21 +194,13 @@ Optional:
 
 Required:
 
-- `metadata_type` (String) It can be (QUERY_PARAMETER/REQUEST_HEADER,REQUEST_COOKIE/REQUEST_BODY_PARAMETER/REQUEST_BODY)
+- `metadata_type` (String) Where to look: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER` or `REQUEST_BODY`.
 
 Optional:
 
-- `operator` (String) It Can be (EQUALS/MATCHES_REGEX) this is not required when metadata_type is REQUEST_BODY
+- `operator` (String) `EQUALS` or `MATCHES_REGEX`. Required with `value` for every `metadata_type` except `REQUEST_BODY`, where both must be omitted.
 - `value` (String) Value to match
 
-
-
-<a id="nestedatt--sources--url_regex_scope"></a>
-### Nested Schema for `sources.url_regex_scope`
-
-Required:
-
-- `url_regexes` (Set of String) It will be a list of url regexes
 
 
 <a id="nestedatt--sources--ip_address"></a>
@@ -169,7 +208,7 @@ Required:
 
 Optional:
 
-- `ip_address_list` (Set of String) List of ip addresses
+- `ip_address_list` (Set of String) List of IP addresses.
 
 
 <a id="nestedatt--sources--ip_location_type"></a>
@@ -177,7 +216,7 @@ Optional:
 
 Required:
 
-- `ip_location_types` (Set of String) Ip location type as source ([BOT,ANONYMOUS_VPN,HOSTING_PROVIDER,TOR_EXIT_NODE, PUBLIC_PROXY,SCANNER])
+- `ip_location_types` (Set of String) List of IP location types: `BOT`, `ANONYMOUS_VPN`, `HOSTING_PROVIDER`, `TOR_EXIT_NODE`, `PUBLIC_PROXY`, `SCANNER`.
 
 
 <a id="nestedatt--sources--regions"></a>
@@ -185,7 +224,7 @@ Required:
 
 Required:
 
-- `region_ids` (Set of String) It will be a list of regions ids in countryIsoCode
+- `region_ids` (Set of String) List of upper-case ISO 3166-1 alpha-2 country codes, for example `AX`, `DZ`.
 
 
 <a id="nestedatt--sources--request_payload"></a>
@@ -193,14 +232,14 @@ Required:
 
 Required:
 
-- `metadata_type` (String) It can be (QUERY_PARAMETER,REQUEST_HEADER,REQUEST_COOKIE,REQUEST_BODY_PARAMETER,REQUEST_BODY,HTTP_METHOD,USER_AGENT,HOST,REQUEST_BODY_SIZE,QUERY_PARAMS_COUNT,REQUEST_COOKIES_COUNT ,REQUEST_HEADERS_COUNT)
-- `value` (String) value to match
-- `value_operator` (String) it can be (EQUALS,NOT_EQUAL,MATCHES_REGEX,NOT_MATCH_REGEX,CONTAINS,NOT_CONTAIN,GREATER_THAN,LESS_THAN). All operators are not supported with certain metadata_type
+- `metadata_type` (String) Metadata type to match: `QUERY_PARAMETER`, `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_BODY_PARAMETER`, `REQUEST_BODY`, `HTTP_METHOD`, `USER_AGENT`, `HOST`, `REQUEST_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_COOKIES_COUNT`, `REQUEST_HEADERS_COUNT`.
+- `value` (String) Value to match.
+- `value_operator` (String) Operator for the value match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`, `GREATER_THAN`, `LESS_THAN`. Not every operator is valid for every `metadata_type`.
 
 Optional:
 
-- `key_operator` (String) it can be (EQUALS,NOT_EQUAL,MATCHES_REGEX,NOT_MATCH_REGEX)
-- `key_value` (String) key value to match
+- `key_operator` (String) Operator for the key match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`. Set together with `key_value`.
+- `key_value` (String) Key (for example the header or parameter name) to match. Set together with `key_operator`.
 
 
 <a id="nestedatt--sources--service_scope"></a>
@@ -208,7 +247,7 @@ Optional:
 
 Required:
 
-- `service_ids` (Set of String) It will be a list of service ids
+- `service_ids` (Set of String) List of service IDs. Use the `traceable_services` data source to look up IDs.
 
 ## Import
 

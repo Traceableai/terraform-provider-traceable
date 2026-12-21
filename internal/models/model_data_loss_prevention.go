@@ -21,13 +21,14 @@ type DlpAction struct {
 }
 
 type DlpRequestBasedSources struct {
-	IpLocationType   DlpRequestBasedIpLocationTypeSource   `tfsdk:"ip_location_type"`
-	Regions          DlpRequestBasedRegionsSource          `tfsdk:"regions"`
-	IpAddress        DlpRequestBasedIpAddressSource        `tfsdk:"ip_address"`
+	IpLocationType   *DlpRequestBasedIpLocationTypeSource   `tfsdk:"ip_location_type"`
+	Regions          *DlpRequestBasedRegionsSource          `tfsdk:"regions"`
+	IpAddress        *DlpRequestBasedIpAddressSource        `tfsdk:"ip_address"`
 	RequestPayload   types.Set                           `tfsdk:"request_payload"`
-	DataSetDataType  DlpRequestBasedDataSetDataTypeFilterSource        `tfsdk:"dateset_datatype_filter"`
-	ServiceScope     DlpRequestBasedServiceScope           `tfsdk:"service_scope"`
-	UrlScope         DlpRequestBasedUrlScope               `tfsdk:"url_regex_scope"`
+	DataSetDataType  *DlpRequestBasedDataSetDataTypeFilterSource       `tfsdk:"dateset_datatype_filter"` // Deprecated misspelling.
+	DatasetDatatypeFilter *DlpRequestBasedDatasetDatatypeFilterSource `tfsdk:"dataset_datatype_filter"`
+	ServiceScope     *DlpRequestBasedServiceScope           `tfsdk:"service_scope"`
+	UrlScope         *DlpRequestBasedUrlScope               `tfsdk:"url_regex_scope"`
 }
 
 type DlpRequestBasedRequestPayloadScope struct {
@@ -56,9 +57,16 @@ type DlpRequestBasedIpLocationTypeSource struct {
 	IpLocationTypes types.Set  `tfsdk:"ip_location_types"`
 }
 
+// DlpRequestBasedDataSetDataTypeFilterSource is the deprecated, misspelled
+// dateset_datatype_filter block.
 type DlpRequestBasedDataSetDataTypeFilterSource struct {
-	DataSetDataTypeIds DataSetDataTypeIds  `tfsdk:"dateset_datatype_id"`
-	DataTypeMatching DlpReqBasedDataTypeMatching  `tfsdk:"data_type_matching"`
+	DataSetDataTypeIds DataSetDataTypeIds           `tfsdk:"dateset_datatype_id"`
+	DataTypeMatching   *DlpReqBasedDataTypeMatching `tfsdk:"data_type_matching"`
+}
+
+type DlpRequestBasedDatasetDatatypeFilterSource struct {
+	DatasetDatatypeIds DataSetDataTypeIds           `tfsdk:"dataset_datatype_id"`
+	DataTypeMatching   *DlpReqBasedDataTypeMatching `tfsdk:"data_type_matching"`
 }
 
 type DlpReqBasedDataTypeMatching struct {

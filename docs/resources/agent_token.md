@@ -3,15 +3,19 @@
 page_title: "traceable_agent_token Resource - terraform-provider-traceable"
 subcategory: ""
 description: |-
-  Traceable Agent Token Resource
+  Traceable Agent Token Resource.
+  The token value is returned only when the token is created and is then kept in Terraform state; protect your state accordingly. Import is not supported.
 ---
 
 # traceable_agent_token (Resource)
 
-Traceable Agent Token Resource
+Traceable Agent Token Resource.
+
+The token value is returned only when the token is created and is then kept in Terraform state; protect your state accordingly. Import is not supported.
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_agent_token" "example" {
   name = "test-token"
 }
@@ -22,9 +26,9 @@ resource "traceable_agent_token" "example" {
 
 ### Required
 
-- `name` (String) Name of the Agent Token.
+- `name` (String) Name of the Agent Token. **Warning:** changing it destroys the token and creates a new one with a **new token value**; agents still using the old value stop working.
 
 ### Read-Only
 
 - `id` (String) Identifier of the Agent Token
-- `token` (String) The agent token value
+- `token` (String) The agent token value. Only available from the create response.

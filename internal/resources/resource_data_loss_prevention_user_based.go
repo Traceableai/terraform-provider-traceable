@@ -45,7 +45,7 @@ func (r *DataLossPreventionUserBasedResource) Metadata(ctx context.Context, req 
 }
 
 func (r *DataLossPreventionUserBasedResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schemas.RateLimitingResourceSchema()
+	resp.Schema = schemas.RuleResourceSchema(schemas.DlpUserBasedLabels)
 }
 
 func (r *DataLossPreventionUserBasedResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -108,6 +108,10 @@ func (r *DataLossPreventionUserBasedResource) Read(ctx context.Context, req reso
 	updatedData, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
+		utils.AddError(ctx, &resp.Diagnostics, err)
+		return
+	}
+	if err := keepLegacyThresholdSpelling(ctx, data, updatedData); err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}

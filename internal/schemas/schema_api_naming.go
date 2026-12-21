@@ -9,7 +9,8 @@ import (
 
 func ApiNamingResourceSchema() schema.Schema {
 	return schema.Schema{
-		Description: "Manages a API naming rule",
+		Description: "Manages an API naming rule.\n\n" +
+			"`regexes` and `values` must have the same number of elements. Import is not supported.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description:         "Unique identifier for the API naming rule",
@@ -20,23 +21,23 @@ func ApiNamingResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				Description: "The name of the API naming rule",
+				Description: "The name of the API naming rule. Changing it destroys the rule and creates a new one.",
 				Required:    true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"disabled": schema.BoolAttribute{
-				Description: "Flag to enable or disable the rule",
+				Description: "Set to `true` to disable the rule, `false` to enable it.",
 				Required:    true,
 			},
 			"regexes": schema.SetAttribute{
-				Description: "List of regex patterns for the rule",
+				Description: "List of regex patterns for the rule. Must have the same number of elements as `values`.",
 				Required:    true,
 				ElementType: types.StringType,
 			},
 			"values": schema.SetAttribute{
-				Description: "Corresponding values for the regex patterns",
+				Description: "Values for the regex patterns. Must have the same number of elements as `regexes`.",
 				Required:    true,
 				ElementType: types.StringType,
 			},

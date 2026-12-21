@@ -45,7 +45,7 @@ func (r *EnumerationResource) Metadata(ctx context.Context, req resource.Metadat
 }
 
 func (r *EnumerationResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schemas.RateLimitingResourceSchema()
+	resp.Schema = schemas.RuleResourceSchema(schemas.EnumerationLabels)
 }
 
 func (r *EnumerationResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -108,6 +108,10 @@ func (r *EnumerationResource) Read(ctx context.Context, req resource.ReadRequest
 	updatedData, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
+		utils.AddError(ctx, &resp.Diagnostics, err)
+		return
+	}
+	if err := keepLegacyThresholdSpelling(ctx, data, updatedData); err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
@@ -374,8 +378,8 @@ func checkEnumerationInputCondition(ctx context.Context, data *models.RateLimiti
 			if HasValue(config.DynamicDuration) {
 				return utils.NewInvalidError("threshold_configs dynamic_duration", "DynamicDuration must be present")
 			}
-			if HasValue(config.DynamicPercentageExcedingMeanAllowed) {
-				return utils.NewInvalidError("threshold_configs dynamic_percentage_exceding_mean_allowed", "DynamicPercentageExcedingMeanAllowed must be present")
+			if HasValue(config.DynamicPercentageExcedingMeanAllowed) || HasValue(config.DynamicPercentageExceedingMeanAllowed) {
+				return utils.NewInvalidError("threshold_configs dynamic_percentage_exceeding_mean_allowed", "dynamic_percentage_exceeding_mean_allowed is not supported for enumeration rules")
 			}
 		}
 	}

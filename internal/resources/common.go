@@ -242,6 +242,32 @@ var attackRules = map[string]map[string]string{
 	},
 }
 
+// Correctly spelled rule and subrule names. The original misspelled names in
+// attackRules stay valid so existing configurations keep working.
+var attackRuleNameAliases = map[string]string{
+	"sessionViolation": "sesionVoilation",
+}
+
+var attackSubRuleNameAliases = map[string]map[string]string{
+	"HTTPProtocolAttack": {
+		"HTTP Response Splitting Attack (120)": "HTTP Response Splitting Attack (120) ",
+	},
+	"BasicAuthenticationViolation": {
+		"Possible Joomla Unauthenticated Access": "Possible Joomla Unauthenticated Acces",
+	},
+}
+
+func init() {
+	for alias, original := range attackRuleNameAliases {
+		attackRules[alias] = attackRules[original]
+	}
+	for rule, subrules := range attackSubRuleNameAliases {
+		for alias, original := range subrules {
+			attackRules[rule][alias] = attackRules[rule][original]
+		}
+	}
+}
+
 var CustomSignatureKeyValuesExpressionMap = map[string]generated.CustomSignatureRuleKeyValueTag{
 	"HEADER":    generated.CustomSignatureRuleKeyValueTagHeader,
 	"PARAMETER": generated.CustomSignatureRuleKeyValueTagParameter,
