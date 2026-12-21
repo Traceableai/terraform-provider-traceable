@@ -1,0 +1,31 @@
+name: Docs
+on:
+  pull_request:
+    paths:
+      - 'internal/**'
+      - 'examples/**'
+      - 'templates/**'
+      - 'docs/**'
+      - 'scripts/validate-examples.sh'
+      - 'Makefile'
+permissions:
+  contents: read
+jobs:
+  docs:
+    name: Docs up to date and examples valid
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-go@v4
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+      - uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_wrapper: false
+      - run: go mod download
+      - name: Docs are regenerated
+        run: make docs-check
+      - name: Examples pass terraform validate
+        run: make validate-examples

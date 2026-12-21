@@ -11,7 +11,8 @@ description: |-
 Traceable DLP User Based
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_data_loss_prevention_user_based" "test" {
   name         = "sample-dlp-user-based-rule"
   description  = "Example DLP user-based rule"
@@ -163,6 +164,7 @@ Optional:
 
 - `duration` (String) Duration for the action (PT60S/PT1M)
 - `event_severity` (String) LOW,MEDIUM,HIGH,CRITICAL
+- `header_injections` (Attributes Set) Header fields to be injected (see [below for nested schema](#nestedatt--action--header_injections))
 
 <a id="nestedatt--action--header_injections"></a>
 ### Nested Schema for `action.header_injections`

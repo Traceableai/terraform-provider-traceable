@@ -11,7 +11,8 @@ description: |-
 Traceable DataSet
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_data_set" "test" {
   name        = "test-dataset"
   description = "Test dataset description"

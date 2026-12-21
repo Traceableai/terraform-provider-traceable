@@ -20,3 +20,18 @@ build-local:
 	mv terraform-provider-traceable ~/.terraform.d/plugins/registry.terraform.io/traceableai/traceable/0.0.1/darwin_arm64/
 	rm -rf .terraformrc terraform.tfstate terraform.tfstate.backup .terraform.lock.hcl .terraform
 	terraform init
+
+# Regenerate docs/ from schema descriptions, examples/ and templates/.
+# Never edit docs/ by hand: it is overwritten by this target.
+docs:
+	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-name terraform-provider-traceable
+
+# Fail if docs/ is out of date with the code (used in CI).
+docs-check: docs
+	@git diff --exit-code -- docs/ || (echo "docs/ is stale: run 'make docs' and commit the result" && exit 1)
+
+# terraform validate every example against the locally built provider.
+validate-examples:
+	./scripts/validate-examples.sh
+
+.PHONY: docs docs-check validate-examples

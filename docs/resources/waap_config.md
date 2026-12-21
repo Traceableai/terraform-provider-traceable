@@ -11,7 +11,8 @@ description: |-
 Manages a waap config to enable/disable
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_waap_config" "test" {
   environment = "test-env"
   rule_configs=[

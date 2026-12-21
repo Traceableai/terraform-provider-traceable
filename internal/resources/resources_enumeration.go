@@ -45,7 +45,7 @@ func (r *EnumerationResource) Metadata(ctx context.Context, req resource.Metadat
 }
 
 func (r *EnumerationResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schemas.RateLimitingResourceSchema()
+	resp.Schema = schemas.RuleResourceSchema(schemas.EnumerationLabels)
 }
 
 func (r *EnumerationResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

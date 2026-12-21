@@ -11,19 +11,36 @@ import (
 	"github.com/traceableai/terraform-provider-traceable/internal/validators"
 )
 
+// RuleSchemaLabels holds the per-resource wording for resources that share
+// the rate limiting schema (rate limiting, enumeration, DLP user based).
+type RuleSchemaLabels struct {
+	ResourceDescription string // e.g. "Traceable Enumeration Resource"
+	RuleName            string // e.g. "Enumeration Rule"
+}
+
+var (
+	RateLimitingLabels = RuleSchemaLabels{ResourceDescription: "Traceable Rate Limiting Resource", RuleName: "Rate Limiting Rule"}
+	EnumerationLabels  = RuleSchemaLabels{ResourceDescription: "Traceable Enumeration Resource", RuleName: "Enumeration Rule"}
+	DlpUserBasedLabels = RuleSchemaLabels{ResourceDescription: "Traceable DLP User Based", RuleName: "DLP User Based Rule"}
+)
+
 func RateLimitingResourceSchema() schema.Schema {
+	return RuleResourceSchema(RateLimitingLabels)
+}
+
+func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Traceable Rate Limiting Resource",
+		MarkdownDescription: l.ResourceDescription,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				MarkdownDescription: "Identifier of the Rate Limiting Rule",
+				MarkdownDescription: "Identifier of the " + l.RuleName,
 				Computed:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the Rate Limiting Rule.",
+				MarkdownDescription: "Name of the " + l.RuleName + ".",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -35,11 +52,11 @@ func RateLimitingResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Rate Limiting Rule",
+				MarkdownDescription: "Description of the " + l.RuleName,
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Enable the Rate Limiting Rule",
+				MarkdownDescription: "Enable the " + l.RuleName,
 				Required:            true,
 			},
 			"threshold_configs": schema.SetNestedAttribute{

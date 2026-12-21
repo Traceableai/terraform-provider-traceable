@@ -11,7 +11,8 @@ description: |-
 Manages a custom signature rule
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_custom_signature" "test" {
   name         = "test-rule"         
   disabled     = false                       

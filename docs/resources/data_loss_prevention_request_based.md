@@ -11,7 +11,8 @@ description: |-
 Traceable Data Loss Prevention Request Based Resource
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_data_loss_prevention_request_based" "test" {
   name         = "test-rule"
   description  = "Example DLP request-based rule"

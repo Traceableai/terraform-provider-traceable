@@ -11,7 +11,8 @@ description: |-
 Traceable Agent Token Resource
 
 ## Example Usage
-```
+
+```terraform
 resource "traceable_agent_token" "example" {
   name = "test-token"
 }
