@@ -73,8 +73,8 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				Required:            true,
 			},
 			"threshold_configs": schema.SetNestedAttribute{
-				MarkdownDescription: "Threshold configs for the rule. Required: at least one threshold config must be set.",
-				Optional:            true,
+				MarkdownDescription: "Threshold configs for the rule. At least one threshold config must be set.",
+				Required:            true,
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"api_aggregate_type": schema.StringAttribute{

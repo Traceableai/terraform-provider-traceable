@@ -32,8 +32,8 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				},
 			},
 			"environments": schema.SetAttribute{
-				MarkdownDescription: "Environments the rule applies to, as plain strings (environment names, for example `[\"production\", \"staging\"]`). Required and must not be empty.",
-				Optional:            true,
+				MarkdownDescription: "Environments the rule applies to, as plain strings (environment names, for example `[\"production\", \"staging\"]`). Must not be empty.",
+				Required:            true,
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
