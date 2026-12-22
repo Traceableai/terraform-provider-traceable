@@ -5,6 +5,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
     datasetIds
     datatypeIds
     dataLocation
+    minDataSensitivityLevel
     datatypeMatching {
       datatypeMatchingType
       regexBasedMatching {

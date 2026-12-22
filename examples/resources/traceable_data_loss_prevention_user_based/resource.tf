@@ -118,5 +118,11 @@ resource "traceable_data_loss_prevention_user_based" "test" {
         data_location = "RESPONSE"
         }
     ]
+
+    # UI "Minimum Sensitivity" instead of picking data sets / data types:
+    # min_sensitivity = {
+    #   level         = "HIGH"     # LOW, MEDIUM, HIGH or CRITICAL
+    #   data_location = "RESPONSE" # omit for Request & Response
+    # }
   }
 }

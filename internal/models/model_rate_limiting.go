@@ -1,6 +1,7 @@
 package models
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -31,12 +32,25 @@ type RateLimitingThresholdConfig struct {
 	SensitiveParamsEvaluationType         types.String `tfsdk:"sensitive_params_evaluation_type"`
 }
 
-type RateLimitingAction struct {
-	ActionType       types.String `tfsdk:"action_type"`
-	Duration         types.String `tfsdk:"duration"`
-	EventSeverity    types.String `tfsdk:"event_severity"`
-	HeaderInjections types.Set    `tfsdk:"header_injections"`
+// RateLimitingCommonAction is the action every rule type supports.
+type RateLimitingCommonAction struct {
+	ActionType    types.String `tfsdk:"action_type"`
+	Duration      types.String `tfsdk:"duration"`
+	EventSeverity types.String `tfsdk:"event_severity"`
 }
+
+// RateLimitingAction adds header_injections, which DLP user based rules do
+// not offer.
+type RateLimitingAction struct {
+	RateLimitingCommonAction
+	HeaderInjections types.Set `tfsdk:"header_injections"`
+}
+
+// HeaderInjectionObjectType is the element type of action.header_injections.
+var HeaderInjectionObjectType = types.ObjectType{AttrTypes: map[string]attr.Type{
+	"key":   types.StringType,
+	"value": types.StringType,
+}}
 
 type RateLimitingHeaderInjection struct {
 	Key   types.String `tfsdk:"key"`

@@ -18,6 +18,8 @@ type RuleSchemaLabels struct {
 	RuleName            string // e.g. "Enumeration Rule"
 	ThresholdTypes      string // description of threshold_config_type for this resource
 	NoDataSources       bool   // drop the DLP-only sources.data_set / sources.data_type
+	NoHeaderInjections  bool   // drop action.header_injections (not offered by the DLP UI)
+	MinSensitivity      bool   // add sources.min_sensitivity (DLP user based only)
 }
 
 var (
@@ -35,6 +37,8 @@ var (
 	DlpUserBasedLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable DLP User Based",
 		RuleName:            "DLP User Based Rule",
+		NoHeaderInjections:  true,
+		MinSensitivity:      true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.",
 	}
 )
@@ -55,7 +59,33 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 		delete(sources.Attributes, "data_set")
 		delete(sources.Attributes, "data_type")
 	}
+	if l.NoHeaderInjections {
+		action := s.Attributes["action"].(schema.SingleNestedAttribute)
+		delete(action.Attributes, "header_injections")
+	}
+	if l.MinSensitivity {
+		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
+		sources.Attributes["min_sensitivity"] = minSensitivityAttribute
+		sources.MarkdownDescription = "Rule conditions. UI **Payload**, **Source** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`."
+		s.Attributes["sources"] = sources
+	}
 	return s
+}
+
+// minSensitivityAttribute is UI Data Sets / Data Types > Minimum Sensitivity.
+var minSensitivityAttribute = schema.SingleNestedAttribute{
+	MarkdownDescription: "UI **Data Sets / Data Types** > **Minimum Sensitivity**: match any data type at or above this sensitivity level.",
+	Optional:            true,
+	Attributes: map[string]schema.Attribute{
+		"data_location": schema.StringAttribute{
+			MarkdownDescription: "UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.",
+			Optional:            true,
+		},
+		"level": schema.StringAttribute{
+			MarkdownDescription: "Minimum sensitivity level: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`.",
+			Required:            true,
+		},
+	},
 }
 
 func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
@@ -450,12 +480,12 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"data_set": schema.SetNestedAttribute{
-						MarkdownDescription: "Data sets as a source. At least one `data_set` or `data_type` is required for DLP user-based rules.",
+						MarkdownDescription: "UI **Data Sets / Data Types** > **Datasets**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"data_location": schema.StringAttribute{
-									MarkdownDescription: "Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.",
+									MarkdownDescription: "UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.",
 									Optional:            true,
 								},
 								"data_sets_ids": schema.SetAttribute{
@@ -467,12 +497,12 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"data_type": schema.SetNestedAttribute{
-						MarkdownDescription: "Data types as a source. At least one `data_set` or `data_type` is required for DLP user-based rules.",
+						MarkdownDescription: "UI **Data Sets / Data Types** > **Datatypes**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"data_location": schema.StringAttribute{
-									MarkdownDescription: "Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.",
+									MarkdownDescription: "UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.",
 									Optional:            true,
 								},
 								"data_types_ids": schema.SetAttribute{

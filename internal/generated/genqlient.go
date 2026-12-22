@@ -9340,6 +9340,8 @@ type LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition struc
 	DatatypeIds []*string `json:"datatypeIds"`
 	// data location type
 	DataLocation *RateLimitingRuleDataLocation `json:"dataLocation"`
+	// Minimum Data sensitivity level
+	MinDataSensitivityLevel *RateLimitingRuleDataSensitivityLevel `json:"minDataSensitivityLevel"`
 	// datatype matching
 	DatatypeMatching *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeConditionDatatypeMatchingRateLimitingRuleDatatypeMatching `json:"datatypeMatching"`
 }
@@ -9357,6 +9359,11 @@ func (v *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition) 
 // GetDataLocation returns LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition.DataLocation, and is useful for accessing the field via an interface.
 func (v *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition) GetDataLocation() *RateLimitingRuleDataLocation {
 	return v.DataLocation
+}
+
+// GetMinDataSensitivityLevel returns LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition.MinDataSensitivityLevel, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition) GetMinDataSensitivityLevel() *RateLimitingRuleDataSensitivityLevel {
+	return v.MinDataSensitivityLevel
 }
 
 // GetDatatypeMatching returns LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition.DatatypeMatching, and is useful for accessing the field via an interface.
@@ -15104,6 +15111,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		datasetIds
 		datatypeIds
 		dataLocation
+		minDataSensitivityLevel
 		datatypeMatching {
 			datatypeMatchingType
 			regexBasedMatching {
@@ -16667,6 +16675,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		datasetIds
 		datatypeIds
 		dataLocation
+		minDataSensitivityLevel
 		datatypeMatching {
 			datatypeMatchingType
 			regexBasedMatching {
@@ -17524,6 +17533,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		datasetIds
 		datatypeIds
 		dataLocation
+		minDataSensitivityLevel
 		datatypeMatching {
 			datatypeMatchingType
 			regexBasedMatching {

@@ -177,10 +177,10 @@ func TestBlockNotAllowedAcrossUsers(t *testing.T) {
 	mk := func(actionType, userAgg string) *models.RateLimitingRuleModel {
 		return &models.RateLimitingRuleModel{
 			ThresholdConfigs: thresholdSet(t, "PER_ENDPOINT", userAgg),
-			Action: models.RateLimitingAction{
+			Action: models.RateLimitingAction{RateLimitingCommonAction: models.RateLimitingCommonAction{
 				ActionType:    types.StringValue(actionType),
 				EventSeverity: types.StringValue("LOW"),
-			},
+			}},
 		}
 	}
 	for _, agg := range []string{"ACROSS_USERS", "ACROSS_USER"} {
@@ -225,8 +225,9 @@ func TestRateLimitingOnlyModelMatchesSchema(t *testing.T) {
 		Id: str("id"), Name: str("n"), Description: types.StringNull(), Enabled: types.BoolValue(true),
 		Environments:     types.SetNull(types.StringType),
 		ThresholdConfigs: thresholdSet(t, "PER_ENDPOINT", "PER_USER"),
-		Action: models.RateLimitingAction{ActionType: str("ALERT"), EventSeverity: str("LOW"),
-			Duration: types.StringNull(), HeaderInjections: types.SetNull(sch.Attributes["action"].(schema.SingleNestedAttribute).Attributes["header_injections"].(schema.SetNestedAttribute).NestedObject.Type())},
+		Action: models.RateLimitingAction{
+			RateLimitingCommonAction: models.RateLimitingCommonAction{ActionType: str("ALERT"), EventSeverity: str("LOW"), Duration: types.StringNull()},
+			HeaderInjections:         types.SetNull(models.HeaderInjectionObjectType)},
 		Sources: &models.RateLimitingSources{RateLimitingCommonSources: models.RateLimitingCommonSources{
 			EndpointLabels: types.SetNull(types.StringType), Endpoints: types.SetNull(types.StringType),
 			IpReputation: types.StringNull(), IpAbuseVelocity: types.StringNull(),

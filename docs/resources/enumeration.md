@@ -194,8 +194,8 @@ Optional:
 
 Optional:
 
-- `data_set` (Attributes Set) Data sets as a source. At least one `data_set` or `data_type` is required for DLP user-based rules. (see [below for nested schema](#nestedatt--sources--data_set))
-- `data_type` (Attributes Set) Data types as a source. At least one `data_set` or `data_type` is required for DLP user-based rules. (see [below for nested schema](#nestedatt--sources--data_type))
+- `data_set` (Attributes Set) UI **Data Sets / Data Types** > **Datasets**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required. (see [below for nested schema](#nestedatt--sources--data_set))
+- `data_type` (Attributes Set) UI **Data Sets / Data Types** > **Datatypes**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required. (see [below for nested schema](#nestedatt--sources--data_type))
 - `email_domain` (Attributes) Email domains as a source. (see [below for nested schema](#nestedatt--sources--email_domain))
 - `endpoint_labels` (Set of String) Endpoint label IDs to apply the rule to. Use the `traceable_endpoint_labels` data source to look up IDs. Cannot be combined with `endpoints`.
 - `endpoints` (Set of String) List of endpoint IDs. Use the `traceable_endpoints` data source to look up IDs. Cannot be combined with `endpoint_labels`.
@@ -217,7 +217,7 @@ Optional:
 
 Optional:
 
-- `data_location` (String) Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.
+- `data_location` (String) UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.
 - `data_sets_ids` (Set of String) IDs of the data sets to match. Use the `traceable_datasets` data source to look up IDs.
 
 
@@ -226,7 +226,7 @@ Optional:
 
 Optional:
 
-- `data_location` (String) Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.
+- `data_location` (String) UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.
 - `data_types_ids` (Set of String) IDs of the data types to match. Use the `traceable_data_types` data source to look up IDs.
 
 
