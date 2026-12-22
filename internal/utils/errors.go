@@ -46,8 +46,8 @@ func AddError(ctx context.Context, resp *diag.Diagnostics, err error) {
 			return
 
 		default:
-			resp.AddError("Internal provider error", "An unexpected error occurred. Please contact support or upgrade to the latest version.")
-
+			resp.AddError("Internal provider error", fmt.Sprintf("An unexpected error occurred. Please contact support or upgrade to the latest version.\n\nDetails: %s", err.Error()))
+			return
 		}
 	}
 
@@ -56,7 +56,9 @@ func AddError(ctx context.Context, resp *diag.Diagnostics, err error) {
 		return
 	}
 
-	resp.AddError("Internal provider error", "An unexpected error occurred. Please contact support or upgrade to the latest version.")
+	// Include the underlying message (e.g. the GraphQL error from the API);
+	// without it these failures can't be diagnosed.
+	resp.AddError("Internal provider error", fmt.Sprintf("An unexpected error occurred. Please contact support or upgrade to the latest version.\n\nDetails: %s", err.Error()))
 
 	return
 

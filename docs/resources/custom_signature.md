@@ -65,15 +65,19 @@ resource "traceable_custom_signature" "test" {
 - `action` (Attributes) (see [below for nested schema](#nestedatt--action))
 - `disabled` (Boolean) Set to `true` to disable the rule, `false` to enable it.
 - `name` (String) Name of the custom signature. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
-- `payload_criteria` (Attributes) (see [below for nested schema](#nestedatt--payload_criteria))
+- `payload_criteria` (Attributes) Conditions the request must match. Each attribute below adds one or more clauses; `clause_operator` decides whether all of them (`AND`) or any of them (`OR`) must match. (see [below for nested schema](#nestedatt--payload_criteria))
 
 ### Optional
 
 - `description` (String) Description of the custom signature
 - `environments` (Set of String) Environments the rule is applicable to
+- `labels` (Attributes Set) Key/value labels attached to the rule. (see [below for nested schema](#nestedatt--labels))
 
 ### Read-Only
 
+- `blocking_expiration_time` (String) When blocking stops, as computed by the server from `action.duration`. Read-only.
+- `created_at` (String) When the rule was created. Read-only.
+- `created_by` (String) User who created the rule. Read-only.
 - `id` (String) Identifier of the Custom Signature Rule
 
 <a id="nestedatt--action"></a>
@@ -86,7 +90,19 @@ Required:
 Optional:
 
 - `duration` (String) How long the action applies, as an ISO-8601 duration such as `PT1M` or `PT5M`. Only allowed with `DETECTION_AND_BLOCKING` and `ALLOW`.
+- `evaluation_points` (Set of String) Where the rule is evaluated: any of `EDGE`, `INLINE_TRACING_AGENT`, `PLATFORM`. If omitted, the server default is used and stored.
 - `event_severity` (String) One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Required with `NORMAL_DETECTION` and `DETECTION_AND_BLOCKING`; not allowed with `TESTING_DETECTION` and `ALLOW`.
+- `header_injections` (Attributes Set) Headers the agent injects into matching requests or responses. (see [below for nested schema](#nestedatt--action--header_injections))
+
+<a id="nestedatt--action--header_injections"></a>
+### Nested Schema for `action.header_injections`
+
+Required:
+
+- `header_category` (String) `REQUEST` or `RESPONSE`.
+- `key` (String) Header name.
+- `value` (String) Header value.
+
 
 
 <a id="nestedatt--payload_criteria"></a>
@@ -95,8 +111,25 @@ Optional:
 Optional:
 
 - `attributes` (Attributes Set) Attributes conditions as payload match criteria (see [below for nested schema](#nestedatt--payload_criteria--attributes))
+- `clause_groups` (Attributes Set) Nested groups of clauses (`CLAUSE_GROUP`), each with its own `clause_operator`. Use this to mix AND and OR, e.g. `A AND (B OR C)`. Groups can not be nested further. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups))
+- `clause_operator` (String) `AND` (all clauses must match) or `OR` (any clause matches). Defaults to `AND`.
 - `custom_sec_rule` (String) Custom security rule string
+- `email_domain` (Attributes Set) Match on email domain (`EMAIL_DOMAIN_EXPRESSION` clauses). Set `values` and/or `regexes`. (see [below for nested schema](#nestedatt--payload_criteria--email_domain))
+- `event_conditions` (Attributes Set) Match on system-defined events (`EVENT_CONDITION` clauses). Each entry is one clause. (see [below for nested schema](#nestedatt--payload_criteria--event_conditions))
+- `ip_abuse_velocity` (Attributes Set) Match IPs with at least this abuse velocity (`IP_ABUSE_VELOCITY_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--ip_abuse_velocity))
+- `ip_address` (Attributes Set) Match on client IP (`IP_ADDRESS_EXPRESSION` clauses). Set `ip_addresses` and/or `cidr_ip_ranges`, or `ip_address_type`. (see [below for nested schema](#nestedatt--payload_criteria--ip_address))
+- `ip_asn` (Attributes Set) Match on the IP's ASN (`IP_ASN_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--ip_asn))
+- `ip_connection_type` (Attributes Set) Match on IP connection type (`IP_CONNECTION_TYPE_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--ip_connection_type))
+- `ip_organisation` (Attributes Set) Match on the IP's organisation (`IP_ORGANISATION_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--ip_organisation))
+- `ip_reputation` (Attributes Set) Match IPs with at least this reputation severity (`IP_REPUTATION_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--ip_reputation))
+- `ip_type` (Attributes Set) Match on IP type (`IP_TYPE_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--ip_type))
+- `lhs_rhs_keys` (Attributes Set) Compare two request/response values with each other (`LHS_RHS_KEYS_EXPRESSION` clauses). Set either `key_lhs` + `key_rhs` or `attribute_lhs` + `attribute_rhs`. (see [below for nested schema](#nestedatt--payload_criteria--lhs_rhs_keys))
+- `region_conditions` (Attributes Set) Match on the client's region (`REGION_EXPRESSION` clauses). Each entry is one clause. (see [below for nested schema](#nestedatt--payload_criteria--region_conditions))
 - `request_response` (Attributes Set) Request/response conditions as payload match criteria (see [below for nested schema](#nestedatt--payload_criteria--request_response))
+- `request_scanner_type` (Attributes Set) Match on the detected scanner (`REQUEST_SCANNER_TYPE_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--request_scanner_type))
+- `scope` (Attributes Set) Limit the rule to URLs, APIs/services or labels (`SCOPE_EXPRESSION` clauses). Set exactly one of `url_regexes`, `entity_type`+`entity_ids`, or `label_type`+`label_ids`. (see [below for nested schema](#nestedatt--payload_criteria--scope))
+- `user_agent` (Attributes Set) Match on user agent (`USER_AGENT_EXPRESSION` clauses). Set `values` and/or `regexes`. (see [below for nested schema](#nestedatt--payload_criteria--user_agent))
+- `user_id` (Attributes Set) Match on user ID (`USER_ID_EXPRESSION` clauses). Set `values` and/or `regexes`. (see [below for nested schema](#nestedatt--payload_criteria--user_id))
 
 <a id="nestedatt--payload_criteria--attributes"></a>
 ### Nested Schema for `payload_criteria.attributes`
@@ -112,20 +145,568 @@ Optional:
 - `value_condition_value` (String) Value for the value condition. Requires `value_condition_operator`.
 
 
-<a id="nestedatt--payload_criteria--request_response"></a>
-### Nested Schema for `payload_criteria.request_response`
+<a id="nestedatt--payload_criteria--clause_groups"></a>
+### Nested Schema for `payload_criteria.clause_groups`
+
+Optional:
+
+- `attributes` (Attributes Set) Attributes conditions as payload match criteria (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--attributes))
+- `clause_operator` (String) `AND` (all clauses must match) or `OR` (any clause matches). Defaults to `AND`.
+- `custom_sec_rule` (String) Custom security rule string
+- `email_domain` (Attributes Set) Match on email domain (`EMAIL_DOMAIN_EXPRESSION` clauses). Set `values` and/or `regexes`. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--email_domain))
+- `event_conditions` (Attributes Set) Match on system-defined events (`EVENT_CONDITION` clauses). Each entry is one clause. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--event_conditions))
+- `ip_abuse_velocity` (Attributes Set) Match IPs with at least this abuse velocity (`IP_ABUSE_VELOCITY_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_abuse_velocity))
+- `ip_address` (Attributes Set) Match on client IP (`IP_ADDRESS_EXPRESSION` clauses). Set `ip_addresses` and/or `cidr_ip_ranges`, or `ip_address_type`. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_address))
+- `ip_asn` (Attributes Set) Match on the IP's ASN (`IP_ASN_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_asn))
+- `ip_connection_type` (Attributes Set) Match on IP connection type (`IP_CONNECTION_TYPE_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_connection_type))
+- `ip_organisation` (Attributes Set) Match on the IP's organisation (`IP_ORGANISATION_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_organisation))
+- `ip_reputation` (Attributes Set) Match IPs with at least this reputation severity (`IP_REPUTATION_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_reputation))
+- `ip_type` (Attributes Set) Match on IP type (`IP_TYPE_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--ip_type))
+- `lhs_rhs_keys` (Attributes Set) Compare two request/response values with each other (`LHS_RHS_KEYS_EXPRESSION` clauses). Set either `key_lhs` + `key_rhs` or `attribute_lhs` + `attribute_rhs`. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--lhs_rhs_keys))
+- `region_conditions` (Attributes Set) Match on the client's region (`REGION_EXPRESSION` clauses). Each entry is one clause. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--region_conditions))
+- `request_response` (Attributes Set) Request/response conditions as payload match criteria (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--request_response))
+- `request_scanner_type` (Attributes Set) Match on the detected scanner (`REQUEST_SCANNER_TYPE_EXPRESSION` clauses). (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--request_scanner_type))
+- `scope` (Attributes Set) Limit the rule to URLs, APIs/services or labels (`SCOPE_EXPRESSION` clauses). Set exactly one of `url_regexes`, `entity_type`+`entity_ids`, or `label_type`+`label_ids`. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--scope))
+- `user_agent` (Attributes Set) Match on user agent (`USER_AGENT_EXPRESSION` clauses). Set `values` and/or `regexes`. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--user_agent))
+- `user_id` (Attributes Set) Match on user ID (`USER_ID_EXPRESSION` clauses). Set `values` and/or `regexes`. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--user_id))
+
+<a id="nestedatt--payload_criteria--clause_groups--attributes"></a>
+### Nested Schema for `payload_criteria.clause_groups.attributes`
 
 Required:
 
-- `match_category` (String) Where to find api attribute (REQUEST/RESPONSE)
-- `match_key` (String) Which single valued api attribute to include (URL/HEADER_NAME/HEADER_VALUE/PARAMETER_NAME/PARAMETER_VALUE/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT)
-- `match_value` (String) Value to match
-- `value_match_operator` (String) Operator to use for value match. Accepts same operators as key_match_operator
+- `key_condition_operator` (String) Operator for the key condition. Accepts the same operators as the other fields.
+- `key_condition_value` (String) Value for key operator match criteria
+
+Optional:
+
+- `value_condition_operator` (String) Operator for the value condition. Required whenever `value_condition_value` is set; omitting it is rejected with "Invalid valueOperator".
+- `value_condition_value` (String) Value for the value condition. Requires `value_condition_operator`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--email_domain"></a>
+### Nested Schema for `payload_criteria.clause_groups.email_domain`
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `regexes` (Set of String) Regexes.
+- `values` (Set of String) Exact values.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--event_conditions"></a>
+### Nested Schema for `payload_criteria.clause_groups.event_conditions`
+
+Required:
+
+- `system_defined_events` (Attributes Set) Events to match. At least one is required. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--event_conditions--system_defined_events))
+
+<a id="nestedatt--payload_criteria--clause_groups--event_conditions--system_defined_events"></a>
+### Nested Schema for `payload_criteria.clause_groups.event_conditions.system_defined_events`
+
+Required:
+
+- `event_family` (String) Event family. Only `MODSEC` is supported.
+- `type_id_type` (String) `TYPE` to match by `event_type_id`, `SUB_TYPE` to match by `event_sub_type_id`.
+
+Optional:
+
+- `event_sub_type_id` (String) Event sub-type ID. Required when `type_id_type` is `SUB_TYPE`.
+- `event_type_id` (String) Event type ID. Required when `type_id_type` is `TYPE`.
+
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_abuse_velocity"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_abuse_velocity`
+
+Required:
+
+- `min_severity` (String) `LOW`, `MEDIUM` or `HIGH`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_address"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_address`
+
+Optional:
+
+- `cidr_ip_ranges` (Set of String) CIDR ranges, e.g. `10.0.0.0/8`.
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `ip_address_type` (String) `ALL_INTERNAL` or `ALL_EXTERNAL`. Not allowed with `ip_addresses`/`cidr_ip_ranges`.
+- `ip_addresses` (Set of String) Individual IP addresses.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_asn"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_asn`
+
+Required:
+
+- `regexes` (Set of String) Regexes to match.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_connection_type"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_connection_type`
+
+Required:
+
+- `values` (Set of String) One or more of `RESIDENTIAL`, `MOBILE`, `CORPORATE`, `DATA_CENTER`, `EDUCATION`.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_organisation"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_organisation`
+
+Required:
+
+- `regexes` (Set of String) Regexes to match.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_reputation"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_reputation`
+
+Required:
+
+- `min_severity` (String) `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--ip_type"></a>
+### Nested Schema for `payload_criteria.clause_groups.ip_type`
+
+Required:
+
+- `values` (Set of String) One or more of `ANONYMOUS_VPN`, `HOSTING_PROVIDER`, `PUBLIC_PROXY`, `TOR_EXIT_NODE`, `BOT`, `SCANNER`.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--lhs_rhs_keys"></a>
+### Nested Schema for `payload_criteria.clause_groups.lhs_rhs_keys`
+
+Required:
+
+- `match_operator` (String) Operator used to compare the two sides. One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+
+Optional:
+
+- `attribute_lhs` (Attributes) Left-hand side attribute condition. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--attribute_lhs))
+- `attribute_rhs` (Attributes) Right-hand side attribute condition. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--attribute_rhs))
+- `key_lhs` (Attributes) Left-hand side api attribute. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--key_lhs))
+- `key_rhs` (Attributes) Right-hand side api attribute. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--key_rhs))
+
+<a id="nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--attribute_lhs"></a>
+### Nested Schema for `payload_criteria.clause_groups.lhs_rhs_keys.attribute_lhs`
+
+Required:
+
+- `operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `value` (String) Value to match.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--attribute_rhs"></a>
+### Nested Schema for `payload_criteria.clause_groups.lhs_rhs_keys.attribute_rhs`
+
+Required:
+
+- `operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `value` (String) Value to match.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--key_lhs"></a>
+### Nested Schema for `payload_criteria.clause_groups.lhs_rhs_keys.key_lhs`
+
+Required:
+
+- `match_key` (String) One of URL/HEADER_NAME/HEADER_VALUE/HEADER/PARAMETER_NAME/PARAMETER_VALUE/PARAMETER/QUERY_PARAMETER_NAME/BODY_PARAMETER_NAME/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/COOKIE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT.
+
+Optional:
+
+- `match_category` (String) REQUEST or RESPONSE.
+- `match_operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `match_value` (String) Value used with `match_operator`, e.g. the header name.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--lhs_rhs_keys--key_rhs"></a>
+### Nested Schema for `payload_criteria.clause_groups.lhs_rhs_keys.key_rhs`
+
+Required:
+
+- `match_key` (String) One of URL/HEADER_NAME/HEADER_VALUE/HEADER/PARAMETER_NAME/PARAMETER_VALUE/PARAMETER/QUERY_PARAMETER_NAME/BODY_PARAMETER_NAME/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/COOKIE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT.
+
+Optional:
+
+- `match_category` (String) REQUEST or RESPONSE.
+- `match_operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `match_value` (String) Value used with `match_operator`, e.g. the header name.
+
+
+
+<a id="nestedatt--payload_criteria--clause_groups--region_conditions"></a>
+### Nested Schema for `payload_criteria.clause_groups.region_conditions`
+
+Required:
+
+- `identifiers` (Attributes Set) Regions to match. At least one is required. (see [below for nested schema](#nestedatt--payload_criteria--clause_groups--region_conditions--identifiers))
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match requests *outside* the listed regions. Defaults to `false`.
+
+<a id="nestedatt--payload_criteria--clause_groups--region_conditions--identifiers"></a>
+### Nested Schema for `payload_criteria.clause_groups.region_conditions.identifiers`
+
+Required:
+
+- `type` (String) `COUNTRY`, `STATE` or `CITY`.
+
+Optional:
+
+- `city_name` (String) City name. For `CITY`, set this or `city_name_regex`. Only allowed for `CITY`.
+- `city_name_regex` (String) Regex for the city name. Same rules as `city_name`.
+- `country_iso_code` (String) ISO country code. Required for `COUNTRY`; optional for `STATE` and `CITY` to narrow the match.
+- `state_name` (String) State name. For `STATE`, set this or `state_name_regex`. Optional for `CITY`. Not allowed for `COUNTRY`.
+- `state_name_regex` (String) Regex for the state name. Same rules as `state_name`.
+
+
+
+<a id="nestedatt--payload_criteria--clause_groups--request_response"></a>
+### Nested Schema for `payload_criteria.clause_groups.request_response`
+
+Required:
+
+- `match_key` (String) Which api attribute to match. One of URL/HEADER_NAME/HEADER_VALUE/HEADER/PARAMETER_NAME/PARAMETER_VALUE/PARAMETER/QUERY_PARAMETER_NAME/BODY_PARAMETER_NAME/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/COOKIE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT.
+- `value_match_operator` (String) Operator to use for value match. One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS. `KEY_NOT_EXISTS` is only valid without `key_value_tag` and takes no `match_value`.
 
 Optional:
 
 - `key_match_operator` (String) Operator to use for key match with key_value_tag (EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN). Not every operator is valid for every metadata type. Must be set together with `key_value_tag`.
 - `key_value_tag` (String) Which multi-valued API attribute to match (HEADER/PARAMETER/COOKIE). `key_value_tag` and `key_match_operator` must be set together, or both omitted.
+- `match_category` (String) Where to find api attribute (REQUEST/RESPONSE). If omitted, the server default applies.
+- `match_value` (String) Value to match. Required unless `value_match_operator` is `KEY_NOT_EXISTS`, in which case it must be omitted.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--request_scanner_type"></a>
+### Nested Schema for `payload_criteria.clause_groups.request_scanner_type`
+
+Required:
+
+- `values` (Set of String) Scanner type names.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--scope"></a>
+### Nested Schema for `payload_criteria.clause_groups.scope`
+
+Optional:
+
+- `entity_ids` (Set of String) API or service IDs.
+- `entity_type` (String) `API` or `SERVICE`.
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `label_ids` (Set of String) Label IDs.
+- `label_type` (String) `API` or `SERVICE`.
+- `url_regexes` (Set of String) URL regexes.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--user_agent"></a>
+### Nested Schema for `payload_criteria.clause_groups.user_agent`
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `regexes` (Set of String) Regexes.
+- `values` (Set of String) Exact values.
+
+
+<a id="nestedatt--payload_criteria--clause_groups--user_id"></a>
+### Nested Schema for `payload_criteria.clause_groups.user_id`
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `regexes` (Set of String) Regexes.
+- `values` (Set of String) Exact values.
+
+
+
+<a id="nestedatt--payload_criteria--email_domain"></a>
+### Nested Schema for `payload_criteria.email_domain`
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `regexes` (Set of String) Regexes.
+- `values` (Set of String) Exact values.
+
+
+<a id="nestedatt--payload_criteria--event_conditions"></a>
+### Nested Schema for `payload_criteria.event_conditions`
+
+Required:
+
+- `system_defined_events` (Attributes Set) Events to match. At least one is required. (see [below for nested schema](#nestedatt--payload_criteria--event_conditions--system_defined_events))
+
+<a id="nestedatt--payload_criteria--event_conditions--system_defined_events"></a>
+### Nested Schema for `payload_criteria.event_conditions.system_defined_events`
+
+Required:
+
+- `event_family` (String) Event family. Only `MODSEC` is supported.
+- `type_id_type` (String) `TYPE` to match by `event_type_id`, `SUB_TYPE` to match by `event_sub_type_id`.
+
+Optional:
+
+- `event_sub_type_id` (String) Event sub-type ID. Required when `type_id_type` is `SUB_TYPE`.
+- `event_type_id` (String) Event type ID. Required when `type_id_type` is `TYPE`.
+
+
+
+<a id="nestedatt--payload_criteria--ip_abuse_velocity"></a>
+### Nested Schema for `payload_criteria.ip_abuse_velocity`
+
+Required:
+
+- `min_severity` (String) `LOW`, `MEDIUM` or `HIGH`.
+
+
+<a id="nestedatt--payload_criteria--ip_address"></a>
+### Nested Schema for `payload_criteria.ip_address`
+
+Optional:
+
+- `cidr_ip_ranges` (Set of String) CIDR ranges, e.g. `10.0.0.0/8`.
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `ip_address_type` (String) `ALL_INTERNAL` or `ALL_EXTERNAL`. Not allowed with `ip_addresses`/`cidr_ip_ranges`.
+- `ip_addresses` (Set of String) Individual IP addresses.
+
+
+<a id="nestedatt--payload_criteria--ip_asn"></a>
+### Nested Schema for `payload_criteria.ip_asn`
+
+Required:
+
+- `regexes` (Set of String) Regexes to match.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--ip_connection_type"></a>
+### Nested Schema for `payload_criteria.ip_connection_type`
+
+Required:
+
+- `values` (Set of String) One or more of `RESIDENTIAL`, `MOBILE`, `CORPORATE`, `DATA_CENTER`, `EDUCATION`.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--ip_organisation"></a>
+### Nested Schema for `payload_criteria.ip_organisation`
+
+Required:
+
+- `regexes` (Set of String) Regexes to match.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--ip_reputation"></a>
+### Nested Schema for `payload_criteria.ip_reputation`
+
+Required:
+
+- `min_severity` (String) `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`.
+
+
+<a id="nestedatt--payload_criteria--ip_type"></a>
+### Nested Schema for `payload_criteria.ip_type`
+
+Required:
+
+- `values` (Set of String) One or more of `ANONYMOUS_VPN`, `HOSTING_PROVIDER`, `PUBLIC_PROXY`, `TOR_EXIT_NODE`, `BOT`, `SCANNER`.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--lhs_rhs_keys"></a>
+### Nested Schema for `payload_criteria.lhs_rhs_keys`
+
+Required:
+
+- `match_operator` (String) Operator used to compare the two sides. One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+
+Optional:
+
+- `attribute_lhs` (Attributes) Left-hand side attribute condition. (see [below for nested schema](#nestedatt--payload_criteria--lhs_rhs_keys--attribute_lhs))
+- `attribute_rhs` (Attributes) Right-hand side attribute condition. (see [below for nested schema](#nestedatt--payload_criteria--lhs_rhs_keys--attribute_rhs))
+- `key_lhs` (Attributes) Left-hand side api attribute. (see [below for nested schema](#nestedatt--payload_criteria--lhs_rhs_keys--key_lhs))
+- `key_rhs` (Attributes) Right-hand side api attribute. (see [below for nested schema](#nestedatt--payload_criteria--lhs_rhs_keys--key_rhs))
+
+<a id="nestedatt--payload_criteria--lhs_rhs_keys--attribute_lhs"></a>
+### Nested Schema for `payload_criteria.lhs_rhs_keys.attribute_lhs`
+
+Required:
+
+- `operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `value` (String) Value to match.
+
+
+<a id="nestedatt--payload_criteria--lhs_rhs_keys--attribute_rhs"></a>
+### Nested Schema for `payload_criteria.lhs_rhs_keys.attribute_rhs`
+
+Required:
+
+- `operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `value` (String) Value to match.
+
+
+<a id="nestedatt--payload_criteria--lhs_rhs_keys--key_lhs"></a>
+### Nested Schema for `payload_criteria.lhs_rhs_keys.key_lhs`
+
+Required:
+
+- `match_key` (String) One of URL/HEADER_NAME/HEADER_VALUE/HEADER/PARAMETER_NAME/PARAMETER_VALUE/PARAMETER/QUERY_PARAMETER_NAME/BODY_PARAMETER_NAME/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/COOKIE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT.
+
+Optional:
+
+- `match_category` (String) REQUEST or RESPONSE.
+- `match_operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `match_value` (String) Value used with `match_operator`, e.g. the header name.
+
+
+<a id="nestedatt--payload_criteria--lhs_rhs_keys--key_rhs"></a>
+### Nested Schema for `payload_criteria.lhs_rhs_keys.key_rhs`
+
+Required:
+
+- `match_key` (String) One of URL/HEADER_NAME/HEADER_VALUE/HEADER/PARAMETER_NAME/PARAMETER_VALUE/PARAMETER/QUERY_PARAMETER_NAME/BODY_PARAMETER_NAME/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/COOKIE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT.
+
+Optional:
+
+- `match_category` (String) REQUEST or RESPONSE.
+- `match_operator` (String) One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS.
+- `match_value` (String) Value used with `match_operator`, e.g. the header name.
+
+
+
+<a id="nestedatt--payload_criteria--region_conditions"></a>
+### Nested Schema for `payload_criteria.region_conditions`
+
+Required:
+
+- `identifiers` (Attributes Set) Regions to match. At least one is required. (see [below for nested schema](#nestedatt--payload_criteria--region_conditions--identifiers))
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match requests *outside* the listed regions. Defaults to `false`.
+
+<a id="nestedatt--payload_criteria--region_conditions--identifiers"></a>
+### Nested Schema for `payload_criteria.region_conditions.identifiers`
+
+Required:
+
+- `type` (String) `COUNTRY`, `STATE` or `CITY`.
+
+Optional:
+
+- `city_name` (String) City name. For `CITY`, set this or `city_name_regex`. Only allowed for `CITY`.
+- `city_name_regex` (String) Regex for the city name. Same rules as `city_name`.
+- `country_iso_code` (String) ISO country code. Required for `COUNTRY`; optional for `STATE` and `CITY` to narrow the match.
+- `state_name` (String) State name. For `STATE`, set this or `state_name_regex`. Optional for `CITY`. Not allowed for `COUNTRY`.
+- `state_name_regex` (String) Regex for the state name. Same rules as `state_name`.
+
+
+
+<a id="nestedatt--payload_criteria--request_response"></a>
+### Nested Schema for `payload_criteria.request_response`
+
+Required:
+
+- `match_key` (String) Which api attribute to match. One of URL/HEADER_NAME/HEADER_VALUE/HEADER/PARAMETER_NAME/PARAMETER_VALUE/PARAMETER/QUERY_PARAMETER_NAME/BODY_PARAMETER_NAME/HTTP_METHOD/HOST/USER_AGENT/STATUS_CODE/BODY/BODY_SIZE/COOKIE_NAME/COOKIE_VALUE/COOKIE/QUERY_PARAMS_COUNT/HEADERS_COUNT/COOKIES_COUNT.
+- `value_match_operator` (String) Operator to use for value match. One of EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN/KEY_NOT_EXISTS. `KEY_NOT_EXISTS` is only valid without `key_value_tag` and takes no `match_value`.
+
+Optional:
+
+- `key_match_operator` (String) Operator to use for key match with key_value_tag (EQUALS/NOT_EQUAL/MATCHES_REGEX/NOT_MATCH_REGEX/CONTAINS/NOT_CONTAIN/GREATER_THAN/LESS_THAN). Not every operator is valid for every metadata type. Must be set together with `key_value_tag`.
+- `key_value_tag` (String) Which multi-valued API attribute to match (HEADER/PARAMETER/COOKIE). `key_value_tag` and `key_match_operator` must be set together, or both omitted.
+- `match_category` (String) Where to find api attribute (REQUEST/RESPONSE). If omitted, the server default applies.
+- `match_value` (String) Value to match. Required unless `value_match_operator` is `KEY_NOT_EXISTS`, in which case it must be omitted.
+
+
+<a id="nestedatt--payload_criteria--request_scanner_type"></a>
+### Nested Schema for `payload_criteria.request_scanner_type`
+
+Required:
+
+- `values` (Set of String) Scanner type names.
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+
+
+<a id="nestedatt--payload_criteria--scope"></a>
+### Nested Schema for `payload_criteria.scope`
+
+Optional:
+
+- `entity_ids` (Set of String) API or service IDs.
+- `entity_type` (String) `API` or `SERVICE`.
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `label_ids` (Set of String) Label IDs.
+- `label_type` (String) `API` or `SERVICE`.
+- `url_regexes` (Set of String) URL regexes.
+
+
+<a id="nestedatt--payload_criteria--user_agent"></a>
+### Nested Schema for `payload_criteria.user_agent`
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `regexes` (Set of String) Regexes.
+- `values` (Set of String) Exact values.
+
+
+<a id="nestedatt--payload_criteria--user_id"></a>
+### Nested Schema for `payload_criteria.user_id`
+
+Optional:
+
+- `exclude` (Boolean) Set to `true` to match when the condition is *not* met. Defaults to `false`.
+- `regexes` (Set of String) Regexes.
+- `values` (Set of String) Exact values.
+
+
+
+<a id="nestedatt--labels"></a>
+### Nested Schema for `labels`
+
+Required:
+
+- `key` (String) Label key.
+- `value` (String) Label value.
 
 ## Import
 
