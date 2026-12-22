@@ -318,14 +318,23 @@ var RateLimitingRuleEventSeverityMap = map[string]generated.RateLimitingRuleEven
 	"CRITICAL": generated.RateLimitingRuleEventSeverityCritical,
 }
 
+// ACROSS_ENDPOINTS / ACROSS_USERS are the API names. The singular spellings
+// were the only accepted values before and are kept as deprecated aliases.
+const (
+	legacyAcrossEndpoint = "ACROSS_ENDPOINT"
+	legacyAcrossUser     = "ACROSS_USER"
+)
+
 var RateLimitingApiAggregateMap = map[string]generated.RateLimitingRuleApiAggregateType{
-	"PER_ENDPOINT":    generated.RateLimitingRuleApiAggregateTypePerEndpoint,
-	"ACROSS_ENDPOINT": generated.RateLimitingRuleApiAggregateTypeAcrossEndpoints,
+	"PER_ENDPOINT":       generated.RateLimitingRuleApiAggregateTypePerEndpoint,
+	"ACROSS_ENDPOINTS":   generated.RateLimitingRuleApiAggregateTypeAcrossEndpoints,
+	legacyAcrossEndpoint: generated.RateLimitingRuleApiAggregateTypeAcrossEndpoints,
 }
 
 var RateLimitingUserAggregateMap = map[string]generated.RateLimitingRuleUserAggregateType{
-	"PER_USER":    generated.RateLimitingRuleUserAggregateTypePerUser,
-	"ACROSS_USER": generated.RateLimitingRuleUserAggregateTypeAcrossUsers,
+	"PER_USER":       generated.RateLimitingRuleUserAggregateTypePerUser,
+	"ACROSS_USERS":   generated.RateLimitingRuleUserAggregateTypeAcrossUsers,
+	legacyAcrossUser: generated.RateLimitingRuleUserAggregateTypeAcrossUsers,
 }
 
 var valueBasedThresholdConfigMap = map[string]generated.ValueBasedThresholdConfigType{

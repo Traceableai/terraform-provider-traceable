@@ -90,6 +90,19 @@ resource "traceable_rate_limiting" "test"{
                 metadata_type = "URL"
                 value_operator = "EQUALS"
                 value = "https://example.com/abc"
+            },
+            # Dynamic (UI "Dynamic" toggle on): compare two keys with each other.
+            # Fires when the "user" attribute does not match the "session_user" request cookie.
+            {
+                metadata_type = "TAG"
+                key_operator  = "EQUALS"
+                key_value     = "user"
+                dynamic_match = {
+                    match_operator = "NOT_EQUAL"
+                    metadata_type  = "REQUEST_COOKIE"
+                    key_operator   = "EQUALS"
+                    key_value      = "session_user"
+                }
             }
         ]
     }

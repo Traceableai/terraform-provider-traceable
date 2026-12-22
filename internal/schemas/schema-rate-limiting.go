@@ -37,6 +37,11 @@ var (
 	}
 )
 
+const (
+	requestResponseMetadataTypes = "Allowed values: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`."
+	requestResponseOperatorsUI   = "`EQUALS` (Matches exactly), `NOT_EQUAL` (Does not match exactly), `MATCHES_REGEX` (Matches pattern), `NOT_MATCH_REGEX` (Does not match pattern), `CONTAINS`, `NOT_CONTAIN`."
+)
+
 func RateLimitingResourceSchema() schema.Schema {
 	return RuleResourceSchema(RateLimitingLabels)
 }
@@ -78,11 +83,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"api_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "API aggregate type(PER_ENDPOINT,ACROSS_ENDPOINT)",
+							MarkdownDescription: "UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated.",
 							Optional:            true,
 						},
 						"user_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "User aggregate type(PER_USER,ACROSS_USER)",
+							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). The old spelling `ACROSS_USER` is still accepted but deprecated.",
 							Optional:            true,
 						},
 						"rolling_window_count_allowed": schema.Int64Attribute{
@@ -381,29 +386,53 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"request_response": schema.SetNestedAttribute{
-						MarkdownDescription: "Request/response attributes as source",
-						Optional:            true,
+						MarkdownDescription: "Request/response/attribute conditions (the **Payload** section in the UI). " +
+							"Each entry is one *Request/Response/Attribute* box. Without `dynamic_match` it is a static condition: the key and value are compared with fixed strings. " +
+							"With `dynamic_match` (the UI **Dynamic** toggle) the value at `metadata_type`/`key_value` is compared with the value at `dynamic_match.metadata_type`/`dynamic_match.key_value`.",
+						Optional: true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"metadata_type": schema.StringAttribute{
-									MarkdownDescription: "Metadata type to match: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`.",
+									MarkdownDescription: "UI **Category** + **Field**, for example Request + Cookie = `REQUEST_COOKIE`, Response + Body Parameter = `RESPONSE_BODY_PARAMETER`, Attribute = `TAG`. " + requestResponseMetadataTypes + " When `dynamic_match` is set this is the first (left-hand) key.",
 									Required:            true,
 								},
 								"key_operator": schema.StringAttribute{
-									MarkdownDescription: "Operator for the key match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.",
+									MarkdownDescription: "UI **Key operator**. " + requestResponseOperatorsUI + " `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.",
 									Optional:            true,
 								},
 								"key_value": schema.StringAttribute{
-									MarkdownDescription: "Key (for example the header or parameter name) to match. Set together with `key_operator`.",
+									MarkdownDescription: "Key (for example the header, cookie, parameter or attribute name) to match. Set together with `key_operator`.",
 									Optional:            true,
 								},
 								"value_operator": schema.StringAttribute{
-									MarkdownDescription: "Operator for the value match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`, `GREATER_THAN`, `LESS_THAN`.",
+									MarkdownDescription: "UI **Value operator**. " + requestResponseOperatorsUI + " `GREATER_THAN` and `LESS_THAN` are also allowed. Static conditions only: must not be set with `dynamic_match`.",
 									Optional:            true,
 								},
 								"value": schema.StringAttribute{
-									MarkdownDescription: "Value to match.",
+									MarkdownDescription: "Value to match. Static conditions only: must not be set with `dynamic_match`.",
 									Optional:            true,
+								},
+								"dynamic_match": schema.SingleNestedAttribute{
+									MarkdownDescription: "Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. Leave unset for a static condition.",
+									Optional:            true,
+									Attributes: map[string]schema.Attribute{
+										"match_operator": schema.StringAttribute{
+											MarkdownDescription: "The operator between the two keys (the dropdown between the two boxes in the UI). " + requestResponseOperatorsUI,
+											Required:            true,
+										},
+										"metadata_type": schema.StringAttribute{
+											MarkdownDescription: "UI **Category** + **Field** of the second (right-hand) key. Same values as the parent `metadata_type`.",
+											Required:            true,
+										},
+										"key_operator": schema.StringAttribute{
+											MarkdownDescription: "UI **Key operator** of the second key. Set together with `key_value`.",
+											Optional:            true,
+										},
+										"key_value": schema.StringAttribute{
+											MarkdownDescription: "Name of the second key. Set together with `key_operator`.",
+											Optional:            true,
+										},
+									},
 								},
 							},
 						},

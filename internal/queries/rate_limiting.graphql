@@ -70,6 +70,31 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
       operator
       value
     }
+    keyValueType
+    lhsRhsCondition {
+      lhsMetadataType
+      lhsKeyCondition {
+        operator
+        value
+      }
+      lhsRhsMatchOperator
+      rhsMetadataType
+      rhsKeyCondition {
+        operator
+        value
+      }
+    }
+    staticValueCondition {
+      metadataType
+      keyCondition {
+        operator
+        value
+      }
+      valueCondition {
+        operator
+        value
+      }
+    }
   }
   regionCondition {
     regionIdentifiers {

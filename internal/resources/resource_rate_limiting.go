@@ -396,19 +396,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 			leafCondition := condition.LeafCondition.LeafConditionFields
 			switch string(leafCondition.ConditionType) {
 			case "KEY_VALUE":
-				reqres := models.RateLimitingRequestResponseCondition{}
-				if leafCondition.KeyValueCondition.GetMetadataType() != nil {
-					reqres.MetadataType = types.StringValue(string(*leafCondition.KeyValueCondition.GetMetadataType()))
-				}
-				if leafCondition.KeyValueCondition.GetValueCondition() != nil {
-					reqres.Value = types.StringValue(leafCondition.KeyValueCondition.GetValueCondition().GetValue())
-					reqres.ValueOperator = types.StringValue(string(leafCondition.KeyValueCondition.GetValueCondition().GetOperator()))
-				}
-				if leafCondition.KeyValueCondition.GetKeyCondition() != nil {
-					reqres.KeyOperator = types.StringValue(string(leafCondition.KeyValueCondition.GetKeyCondition().GetOperator()))
-					reqres.KeyValue = types.StringValue(leafCondition.KeyValueCondition.GetKeyCondition().GetValue())
-				}
-				reqresarr = append(reqresarr, reqres)
+				reqresarr = append(reqresarr, convertKeyValueConditionToModel(leafCondition.KeyValueCondition))
 
 			case "SCOPE":
 				if leafCondition.ScopeCondition.GetEntityScope() != nil {
@@ -593,15 +581,6 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 		if !endpointLabelScope {
 			sources.EndpointLabels = types.SetNull(types.StringType)
 		}
-		requestResponseObjectType := types.ObjectType{
-			AttrTypes: map[string]attr.Type{
-				"metadata_type":  types.StringType,
-				"value":          types.StringType,
-				"key_operator":   types.StringType,
-				"key_value":      types.StringType,
-				"value_operator": types.StringType,
-			},
-		}
 		if len(reqresarr) > 0 {
 			reqresset, diags := types.SetValueFrom(
 				ctx,
@@ -609,21 +588,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 				reqresarr,
 			)
 			if diags.HasError() {
-				return nil, fmt.Errorf("request response conversion failed")
-			}
-			sources.RequestResponse = reqresset
-		} else {
-			sources.RequestResponse = types.SetNull(requestResponseObjectType)
-		}
-		if len(reqresarr) > 0 {
-			reqresset, diags := types.SetValueFrom(
-				ctx,
-				requestResponseObjectType,
-				reqresarr,
-			)
-
-			if diags.HasError() {
-				return nil, fmt.Errorf("request response conversion failed")
+				return nil, fmt.Errorf("request response conversion failed: %v", diags)
 			}
 			sources.RequestResponse = reqresset
 		} else {
@@ -994,11 +959,11 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 
 			switch config.ThresholdConfigType.ValueString() {
 			case "ROLLING_WINDOW":
-				if !HasValue(config.ApiAggregateType) && !(config.ApiAggregateType.ValueString() == "PER_ENDPOINT" || config.ApiAggregateType.ValueString() == "ACROSS_ENDPOINT") {
-					return nil, utils.NewInvalidError("threshold_configs api_aggregate_type", "ApiAggregateType must be present,not empty and of valid type")
+				if _, ok := RateLimitingApiAggregateMap[config.ApiAggregateType.ValueString()]; !ok {
+					return nil, utils.NewInvalidError("threshold_configs api_aggregate_type", "must be PER_ENDPOINT or ACROSS_ENDPOINTS")
 				}
-				if !HasValue(config.UserAggregateType) && !(config.UserAggregateType.ValueString() == "PER_USER" || config.UserAggregateType.ValueString() == "ACROSS_USER") {
-					return nil, utils.NewInvalidError("threshold_configs user_aggregate_type", "ApiAggregateType must be present,not empty and of valid type")
+				if _, ok := RateLimitingUserAggregateMap[config.UserAggregateType.ValueString()]; !ok {
+					return nil, utils.NewInvalidError("threshold_configs user_aggregate_type", "must be PER_USER or ACROSS_USERS")
 				}
 				if !HasValue(config.RollingWindowCountAllowed) {
 					return nil, utils.NewInvalidError("threshold_configs rolling_window_count_allowed", "RollingWindowCountAllowed must be present")
@@ -1687,56 +1652,18 @@ func convertToRateLimitingRuleCondition(ctx context.Context, data *models.RateLi
 			}
 
 			for _, requestResponse := range requestResponseElement {
-
-				keyValueCondition := generated.InputRateLimitingRuleKeyValueCondition{}
-				if !HasValue(requestResponse.MetadataType) {
-					return nil, utils.NewInvalidError("sources request_response metadata_type", " Must be present and not empty")
-				}
-				metadataType, exists := RateLimitingRuleKeyValueConditionMetadataTypeMap[requestResponse.MetadataType.ValueString()]
-				if !exists {
-					return nil, utils.NewInvalidError("sources request_response metadata_type", fmt.Sprintf(" %s Invalid MetadataType", requestResponse.MetadataType.ValueString()))
-				}
-				keyValueCondition.MetadataType = &metadataType
-
-				if HasValue(requestResponse.KeyValue) && HasValue(requestResponse.KeyOperator) {
-					keyConditionValue := requestResponse.KeyValue.ValueString()
-					keyConditionOperator, exist := RateLimitingKeyValueMatchOperatorMap[requestResponse.KeyOperator.ValueString()]
-
-					if !exist {
-						return nil, utils.NewInvalidError("sources request_response key_operator", fmt.Sprintf(" %s Invalid keyOperator", requestResponse.KeyOperator.ValueString()))
-					}
-
-					keyValueCondition.KeyCondition = &generated.InputRateLimitingRuleStringCondition{
-						Operator: keyConditionOperator,
-						Value:    keyConditionValue,
-					}
-
-				}
-
-				if HasValue(requestResponse.ValueOperator) && HasValue(requestResponse.Value) {
-					valueConditionValue := requestResponse.Value.ValueString()
-					valueConditionOperator, exist := RateLimitingKeyValueMatchOperatorMap[requestResponse.ValueOperator.ValueString()]
-
-					if !exist {
-						return nil, utils.NewInvalidError("sources request_response value_operator", fmt.Sprintf(" %s Invalid keyOperator", requestResponse.KeyOperator.ValueString()))
-					}
-
-					keyValueCondition.ValueCondition = &generated.InputRateLimitingRuleStringCondition{
-						Operator: valueConditionOperator,
-						Value:    valueConditionValue,
-					}
+				keyValueCondition, err := convertToRateLimitingKeyValueCondition(requestResponse)
+				if err != nil {
+					return nil, err
 				}
 				var input = generated.InputRateLimitingRuleCondition{
 					LeafCondition: &generated.InputRateLimitingRuleLeafCondition{
 						ConditionType:     generated.RateLimitingRuleLeafConditionTypeKeyValue,
-						KeyValueCondition: &keyValueCondition,
+						KeyValueCondition: keyValueCondition,
 					},
 				}
-
 				conditions = append(conditions, &input)
-
 			}
-
 		}
 
 		if HasValue(data.Sources.DataSet) {
@@ -1871,9 +1798,11 @@ func normalizeThresholdSpelling(configs []models.RateLimitingThresholdConfig) er
 	return nil
 }
 
-// keepLegacyThresholdSpelling makes Read report the dynamic percentage under
-// the deprecated attribute name when the prior state used it, so configs that
-// still use the old name do not show drift.
+// keepLegacyThresholdSpelling makes Read report values under the deprecated
+// spellings the prior state used, so configs that still use them do not show
+// drift: the misspelled dynamic_percentage_exceding_mean_allowed attribute and
+// the singular ACROSS_ENDPOINT / ACROSS_USER aggregate types (the API returns
+// ACROSS_ENDPOINTS / ACROSS_USERS).
 func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimitingRuleModel, updated *models.RateLimitingRuleModel) error {
 	if prior == nil || updated == nil || !HasValue(prior.ThresholdConfigs) || !HasValue(updated.ThresholdConfigs) {
 		return nil
@@ -1882,13 +1811,19 @@ func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimiting
 	if err := utils.ConvertElementsSet(prior.ThresholdConfigs, &priorConfigs); err != nil {
 		return err
 	}
-	legacy := false
+	legacyPercentage, legacyEndpoint, legacyUser := false, false, false
 	for _, c := range priorConfigs {
 		if HasValue(c.DynamicPercentageExcedingMeanAllowed) {
-			legacy = true
+			legacyPercentage = true
+		}
+		if c.ApiAggregateType.ValueString() == legacyAcrossEndpoint {
+			legacyEndpoint = true
+		}
+		if c.UserAggregateType.ValueString() == legacyAcrossUser {
+			legacyUser = true
 		}
 	}
-	if !legacy {
+	if !legacyPercentage && !legacyEndpoint && !legacyUser {
 		return nil
 	}
 	var configs []models.RateLimitingThresholdConfig
@@ -1896,8 +1831,16 @@ func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimiting
 		return err
 	}
 	for i := range configs {
-		configs[i].DynamicPercentageExcedingMeanAllowed = configs[i].DynamicPercentageExceedingMeanAllowed
-		configs[i].DynamicPercentageExceedingMeanAllowed = types.Int64Null()
+		if legacyPercentage {
+			configs[i].DynamicPercentageExcedingMeanAllowed = configs[i].DynamicPercentageExceedingMeanAllowed
+			configs[i].DynamicPercentageExceedingMeanAllowed = types.Int64Null()
+		}
+		if legacyEndpoint && configs[i].ApiAggregateType.ValueString() == string(generated.RateLimitingRuleApiAggregateTypeAcrossEndpoints) {
+			configs[i].ApiAggregateType = types.StringValue(legacyAcrossEndpoint)
+		}
+		if legacyUser && configs[i].UserAggregateType.ValueString() == string(generated.RateLimitingRuleUserAggregateTypeAcrossUsers) {
+			configs[i].UserAggregateType = types.StringValue(legacyAcrossUser)
+		}
 	}
 	set, diags := types.SetValueFrom(ctx, updated.ThresholdConfigs.ElementType(ctx), configs)
 	if diags.HasError() {

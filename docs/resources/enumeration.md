@@ -175,7 +175,7 @@ Required:
 
 Optional:
 
-- `api_aggregate_type` (String) API aggregate type(PER_ENDPOINT,ACROSS_ENDPOINT)
+- `api_aggregate_type` (String) UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated.
 - `duration` (String) Duration for the rule. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `dynamic_duration` (String) Dynamic duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `dynamic_mean_calculation_duration` (String) Dynamic mean calculation duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
@@ -185,7 +185,7 @@ Optional:
 - `rolling_window_duration` (String) Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `sensitive_params_evaluation_type` (String) Sensitive params evaluation type (ALL/SELECTED_DATA_TYPES)
 - `unique_values_allowed` (Number) Unique values allowed
-- `user_aggregate_type` (String) User aggregate type(PER_USER,ACROSS_USER)
+- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). The old spelling `ACROSS_USER` is still accepted but deprecated.
 - `value_type` (String) Value type (REQUEST_BODY/SENSITIVE_PARAMS/PATH_PARAMS)
 
 
@@ -207,7 +207,7 @@ Optional:
 - `ip_organisation` (Attributes) IP organisations as a source. (see [below for nested schema](#nestedatt--sources--ip_organisation))
 - `ip_reputation` (String) Ip reputation source (LOW/MEDIUM/HIGH/CRITICAL)
 - `regions` (Attributes) Regions as a source. (see [below for nested schema](#nestedatt--sources--regions))
-- `request_response` (Attributes Set) Request/response attributes as source (see [below for nested schema](#nestedatt--sources--request_response))
+- `request_response` (Attributes Set) Request/response/attribute conditions (the **Payload** section in the UI). Each entry is one *Request/Response/Attribute* box. Without `dynamic_match` it is a static condition: the key and value are compared with fixed strings. With `dynamic_match` (the UI **Dynamic** toggle) the value at `metadata_type`/`key_value` is compared with the value at `dynamic_match.metadata_type`/`dynamic_match.key_value`. (see [below for nested schema](#nestedatt--sources--request_response))
 - `scanner` (Attributes) Scanner types as a source. (see [below for nested schema](#nestedatt--sources--scanner))
 - `user_agents` (Attributes) User agents as a source. (see [below for nested schema](#nestedatt--sources--user_agents))
 - `user_id` (Attributes) User id as source (see [below for nested schema](#nestedatt--sources--user_id))
@@ -299,14 +299,29 @@ Required:
 
 Required:
 
-- `metadata_type` (String) Metadata type to match: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`.
+- `metadata_type` (String) UI **Category** + **Field**, for example Request + Cookie = `REQUEST_COOKIE`, Response + Body Parameter = `RESPONSE_BODY_PARAMETER`, Attribute = `TAG`. Allowed values: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`. When `dynamic_match` is set this is the first (left-hand) key.
 
 Optional:
 
-- `key_operator` (String) Operator for the key match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.
-- `key_value` (String) Key (for example the header or parameter name) to match. Set together with `key_operator`.
-- `value` (String) Value to match.
-- `value_operator` (String) Operator for the value match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`, `GREATER_THAN`, `LESS_THAN`.
+- `dynamic_match` (Attributes) Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. Leave unset for a static condition. (see [below for nested schema](#nestedatt--sources--request_response--dynamic_match))
+- `key_operator` (String) UI **Key operator**. `EQUALS` (Matches exactly), `NOT_EQUAL` (Does not match exactly), `MATCHES_REGEX` (Matches pattern), `NOT_MATCH_REGEX` (Does not match pattern), `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.
+- `key_value` (String) Key (for example the header, cookie, parameter or attribute name) to match. Set together with `key_operator`.
+- `value` (String) Value to match. Static conditions only: must not be set with `dynamic_match`.
+- `value_operator` (String) UI **Value operator**. `EQUALS` (Matches exactly), `NOT_EQUAL` (Does not match exactly), `MATCHES_REGEX` (Matches pattern), `NOT_MATCH_REGEX` (Does not match pattern), `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are also allowed. Static conditions only: must not be set with `dynamic_match`.
+
+<a id="nestedatt--sources--request_response--dynamic_match"></a>
+### Nested Schema for `sources.request_response.dynamic_match`
+
+Required:
+
+- `match_operator` (String) The operator between the two keys (the dropdown between the two boxes in the UI). `EQUALS` (Matches exactly), `NOT_EQUAL` (Does not match exactly), `MATCHES_REGEX` (Matches pattern), `NOT_MATCH_REGEX` (Does not match pattern), `CONTAINS`, `NOT_CONTAIN`.
+- `metadata_type` (String) UI **Category** + **Field** of the second (right-hand) key. Same values as the parent `metadata_type`.
+
+Optional:
+
+- `key_operator` (String) UI **Key operator** of the second key. Set together with `key_value`.
+- `key_value` (String) Name of the second key. Set together with `key_operator`.
+
 
 
 <a id="nestedatt--sources--scanner"></a>

@@ -116,11 +116,22 @@ type RateLimitingIpOrganisationSource struct {
 }
 
 type RateLimitingRequestResponseCondition struct {
+	MetadataType  types.String              `tfsdk:"metadata_type"`
+	Value         types.String              `tfsdk:"value"`
+	KeyOperator   types.String              `tfsdk:"key_operator"`
+	KeyValue      types.String              `tfsdk:"key_value"`
+	ValueOperator types.String              `tfsdk:"value_operator"`
+	DynamicMatch  *RateLimitingDynamicMatch `tfsdk:"dynamic_match"`
+}
+
+// RateLimitingDynamicMatch is the second (right-hand) key of a request_response
+// condition when the UI "Dynamic" toggle is on: the value found at
+// metadata_type/key_value of the parent is compared with the value found here.
+type RateLimitingDynamicMatch struct {
+	MatchOperator types.String `tfsdk:"match_operator"`
 	MetadataType  types.String `tfsdk:"metadata_type"`
-	Value         types.String `tfsdk:"value"`
 	KeyOperator   types.String `tfsdk:"key_operator"`
 	KeyValue      types.String `tfsdk:"key_value"`
-	ValueOperator types.String `tfsdk:"value_operator"`
 }
 
 type RateLimitingDataType struct {
