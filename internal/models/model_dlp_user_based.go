@@ -5,18 +5,17 @@ import (
 )
 
 // DlpUserBasedRuleModel is the traceable_data_loss_prevention_user_based
-// resource model. Compared with RateLimitingRuleModel its action has no
-// header_injections (not offered by the DLP UI) and its sources add
+// resource model. Compared with RateLimitingRuleModel its sources add
 // min_sensitivity (UI: Data Sets / Data Types > Minimum Sensitivity).
 type DlpUserBasedRuleModel struct {
-	Id               types.String             `tfsdk:"id"`
-	Name             types.String             `tfsdk:"name"`
-	Environments     types.Set                `tfsdk:"environments"`
-	Description      types.String             `tfsdk:"description"`
-	Enabled          types.Bool               `tfsdk:"enabled"`
-	ThresholdConfigs types.Set                `tfsdk:"threshold_configs"`
-	Action           RateLimitingCommonAction `tfsdk:"action"`
-	Sources          *SensitivitySources      `tfsdk:"sources"`
+	Id               types.String        `tfsdk:"id"`
+	Name             types.String        `tfsdk:"name"`
+	Environments     types.Set           `tfsdk:"environments"`
+	Description      types.String        `tfsdk:"description"`
+	Enabled          types.Bool          `tfsdk:"enabled"`
+	ThresholdConfigs types.Set           `tfsdk:"threshold_configs"`
+	Action           RateLimitingAction  `tfsdk:"action"`
+	Sources          *SensitivitySources `tfsdk:"sources"`
 }
 
 // ToRule converts to the shared model used by the conversion code.
@@ -28,10 +27,7 @@ func (m *DlpUserBasedRuleModel) ToRule() *RateLimitingRuleModel {
 	r := &RateLimitingRuleModel{
 		Id: m.Id, Name: m.Name, Environments: m.Environments, Description: m.Description,
 		Enabled: m.Enabled, ThresholdConfigs: m.ThresholdConfigs,
-		Action: RateLimitingAction{
-			RateLimitingCommonAction: m.Action,
-			HeaderInjections:         types.SetNull(HeaderInjectionObjectType),
-		},
+		Action: m.Action,
 	}
 	if m.Sources != nil {
 		s := m.Sources.RateLimitingSources
@@ -40,15 +36,15 @@ func (m *DlpUserBasedRuleModel) ToRule() *RateLimitingRuleModel {
 	return r
 }
 
-// DlpUserBasedFromRule converts the shared model back, dropping
-// header_injections and setting min_sensitivity.
+// DlpUserBasedFromRule converts the shared model back, setting
+// min_sensitivity.
 func DlpUserBasedFromRule(r *RateLimitingRuleModel, minSensitivity *MinSensitivity) *DlpUserBasedRuleModel {
 	if r == nil {
 		return nil
 	}
 	m := &DlpUserBasedRuleModel{
 		Id: r.Id, Name: r.Name, Environments: r.Environments, Description: r.Description,
-		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action.RateLimitingCommonAction,
+		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action,
 	}
 	// Sources is always set when the rule has conditions, and a minimum
 	// sensitivity is a condition, so minSensitivity is never dropped here.

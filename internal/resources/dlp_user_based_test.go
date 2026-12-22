@@ -19,17 +19,17 @@ func TestDlpUserBasedSchemaShape(t *testing.T) {
 		return s.Attributes[name].(schema.SingleNestedAttribute).Attributes
 	}
 	dlp := schemas.RuleResourceSchema(schemas.DlpUserBasedLabels)
-	if _, ok := nested(dlp, "action")["header_injections"]; ok {
-		t.Error("DLP user based schema should not have action.header_injections")
+	for name, s := range map[string]schema.Schema{
+		"rate limiting":  schemas.RateLimitingResourceSchema(),
+		"enumeration":    schemas.RuleResourceSchema(schemas.EnumerationLabels),
+		"DLP user based": dlp,
+	} {
+		if _, ok := nested(s, "action")["header_injections"]; ok {
+			t.Errorf("%s schema should not have action.header_injections", name)
+		}
 	}
 	if _, ok := nested(dlp, "sources")["min_sensitivity"]; !ok {
 		t.Error("DLP user based schema should have sources.min_sensitivity")
-	}
-	if _, ok := nested(schemas.RateLimitingResourceSchema(), "action")["header_injections"]; ok {
-		t.Error("rate limiting schema should not have action.header_injections")
-	}
-	if _, ok := nested(schemas.RuleResourceSchema(schemas.EnumerationLabels), "action")["header_injections"]; !ok {
-		t.Error("enumeration schema lost action.header_injections")
 	}
 	if _, ok := nested(schemas.RateLimitingResourceSchema(), "sources")["min_sensitivity"]; ok {
 		t.Error("rate limiting schema should not have sources.min_sensitivity")
@@ -48,10 +48,7 @@ func sharedRule(t *testing.T) *models.RateLimitingRuleModel {
 		Id: str("id"), Name: str("n"), Description: types.StringNull(), Enabled: types.BoolValue(true),
 		Environments:     types.SetNull(types.StringType),
 		ThresholdConfigs: thresholdSet(t, "PER_ENDPOINT", "PER_USER"),
-		Action: models.RateLimitingAction{
-			RateLimitingCommonAction: models.RateLimitingCommonAction{ActionType: str("ALERT"), EventSeverity: str("LOW"), Duration: types.StringNull()},
-			HeaderInjections:         types.SetNull(models.HeaderInjectionObjectType),
-		},
+		Action:           models.RateLimitingAction{ActionType: str("ALERT"), EventSeverity: str("LOW"), Duration: types.StringNull()},
 		Sources: &models.RateLimitingSources{
 			RateLimitingCommonSources: models.RateLimitingCommonSources{
 				EndpointLabels: types.SetNull(types.StringType), Endpoints: types.SetNull(types.StringType),
@@ -79,7 +76,7 @@ func TestDlpUserBasedModelMatchesSchema(t *testing.T) {
 	if back.Sources == nil || back.Sources.MinSensitivity == nil || back.Sources.MinSensitivity.Level.ValueString() != "HIGH" {
 		t.Fatalf("min_sensitivity lost in round trip: %+v", back.Sources)
 	}
-	if r := back.ToRule(); HasValue(r.Action.HeaderInjections) || r.Action.ActionType.ValueString() != "ALERT" {
+	if r := back.ToRule(); r.Action.ActionType.ValueString() != "ALERT" {
 		t.Errorf("unexpected action after ToRule: %+v", r.Action)
 	}
 }
@@ -191,7 +188,7 @@ func TestBlockNotAllowedAcrossUsersValueBased(t *testing.T) {
 			t.Fatal(diags)
 		}
 		return &models.RateLimitingRuleModel{ThresholdConfigs: v, Action: models.RateLimitingAction{
-			RateLimitingCommonAction: models.RateLimitingCommonAction{ActionType: str(actionType), EventSeverity: str("LOW")},
+			ActionType: str(actionType), EventSeverity: str("LOW"),
 		}}
 	}
 	if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("BLOCK", "ACROSS_USERS")); err == nil {

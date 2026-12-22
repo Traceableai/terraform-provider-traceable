@@ -18,7 +18,6 @@ type RuleSchemaLabels struct {
 	RuleName            string // e.g. "Enumeration Rule"
 	ThresholdTypes      string // description of threshold_config_type for this resource
 	NoDataSources       bool   // drop the DLP-only sources.data_set / sources.data_type
-	NoHeaderInjections  bool   // drop action.header_injections (not offered by the rate limiting / DLP UIs)
 	MinSensitivity      bool   // add sources.min_sensitivity (enumeration, DLP user based)
 	DataSourceRequired  bool   // Data Sets / Data Types is required (DLP user based)
 }
@@ -28,7 +27,6 @@ var (
 		ResourceDescription: "Traceable Rate Limiting Resource",
 		RuleName:            "Rate Limiting Rule",
 		NoDataSources:       true,
-		NoHeaderInjections:  true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW` (uses the `rolling_window_*` fields) or `DYNAMIC` (uses the `dynamic_*` fields). `VALUE_BASED` is not supported for rate limiting.",
 	}
 	EnumerationLabels = RuleSchemaLabels{
@@ -40,7 +38,6 @@ var (
 	DlpUserBasedLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable DLP User Based",
 		RuleName:            "DLP User Based Rule",
-		NoHeaderInjections:  true,
 		MinSensitivity:      true,
 		DataSourceRequired:  true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.",
@@ -62,10 +59,6 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
 		delete(sources.Attributes, "data_set")
 		delete(sources.Attributes, "data_type")
-	}
-	if l.NoHeaderInjections {
-		action := s.Attributes["action"].(schema.SingleNestedAttribute)
-		delete(action.Attributes, "header_injections")
 	}
 	if l.MinSensitivity {
 		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
@@ -234,22 +227,6 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 					"event_severity": schema.StringAttribute{
 						MarkdownDescription: "One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.",
 						Optional:            true,
-					},
-					"header_injections": schema.SetNestedAttribute{
-						MarkdownDescription: "Header fields to be injected",
-						Optional:            true,
-						NestedObject: schema.NestedAttributeObject{
-							Attributes: map[string]schema.Attribute{
-								"key": schema.StringAttribute{
-									MarkdownDescription: "The header field name to inject (e.g., 'X-Custom-Header')",
-									Optional:            true, // Make key optional
-								},
-								"value": schema.StringAttribute{
-									MarkdownDescription: "The value to set for the header field",
-									Optional:            true,
-								},
-							},
-						},
 					},
 				},
 			},

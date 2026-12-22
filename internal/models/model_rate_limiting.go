@@ -1,7 +1,6 @@
 package models
 
 import (
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -32,29 +31,11 @@ type RateLimitingThresholdConfig struct {
 	SensitiveParamsEvaluationType         types.String `tfsdk:"sensitive_params_evaluation_type"`
 }
 
-// RateLimitingCommonAction is the action every rule type supports.
-type RateLimitingCommonAction struct {
+// RateLimitingAction is the rule action (UI: Actions).
+type RateLimitingAction struct {
 	ActionType    types.String `tfsdk:"action_type"`
 	Duration      types.String `tfsdk:"duration"`
 	EventSeverity types.String `tfsdk:"event_severity"`
-}
-
-// RateLimitingAction adds header_injections, which only enumeration offers
-// (the rate limiting and DLP user based UIs do not).
-type RateLimitingAction struct {
-	RateLimitingCommonAction
-	HeaderInjections types.Set `tfsdk:"header_injections"`
-}
-
-// HeaderInjectionObjectType is the element type of action.header_injections.
-var HeaderInjectionObjectType = types.ObjectType{AttrTypes: map[string]attr.Type{
-	"key":   types.StringType,
-	"value": types.StringType,
-}}
-
-type RateLimitingHeaderInjection struct {
-	Key   types.String `tfsdk:"key"`
-	Value types.String `tfsdk:"value"`
 }
 
 // RateLimitingCommonSources are the sources every rule type supports.
@@ -86,8 +67,7 @@ type RateLimitingSources struct {
 
 // RateLimitingOnlyRuleModel is the traceable_rate_limiting resource model. It
 // matches RateLimitingRuleModel but its sources have no data_set / data_type
-// and its action has no header_injections, which the rate limiting UI does
-// not offer.
+// (DLP-only fields).
 type RateLimitingOnlyRuleModel struct {
 	Id               types.String               `tfsdk:"id"`
 	Name             types.String               `tfsdk:"name"`
@@ -95,7 +75,7 @@ type RateLimitingOnlyRuleModel struct {
 	Description      types.String               `tfsdk:"description"`
 	Enabled          types.Bool                 `tfsdk:"enabled"`
 	ThresholdConfigs types.Set                  `tfsdk:"threshold_configs"`
-	Action           RateLimitingCommonAction   `tfsdk:"action"`
+	Action           RateLimitingAction         `tfsdk:"action"`
 	Sources          *RateLimitingCommonSources `tfsdk:"sources"`
 }
 
@@ -107,10 +87,7 @@ func (m *RateLimitingOnlyRuleModel) ToRule() *RateLimitingRuleModel {
 	r := &RateLimitingRuleModel{
 		Id: m.Id, Name: m.Name, Environments: m.Environments, Description: m.Description,
 		Enabled: m.Enabled, ThresholdConfigs: m.ThresholdConfigs,
-		Action: RateLimitingAction{
-			RateLimitingCommonAction: m.Action,
-			HeaderInjections:         types.SetNull(HeaderInjectionObjectType),
-		},
+		Action: m.Action,
 	}
 	if m.Sources != nil {
 		r.Sources = &RateLimitingSources{
@@ -123,14 +100,14 @@ func (m *RateLimitingOnlyRuleModel) ToRule() *RateLimitingRuleModel {
 }
 
 // RateLimitingOnlyFromRule converts the shared model back, dropping
-// data_set / data_type and header_injections.
+// data_set / data_type.
 func RateLimitingOnlyFromRule(r *RateLimitingRuleModel) *RateLimitingOnlyRuleModel {
 	if r == nil {
 		return nil
 	}
 	m := &RateLimitingOnlyRuleModel{
 		Id: r.Id, Name: r.Name, Environments: r.Environments, Description: r.Description,
-		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action.RateLimitingCommonAction,
+		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action,
 	}
 	if r.Sources != nil {
 		s := r.Sources.RateLimitingCommonSources
