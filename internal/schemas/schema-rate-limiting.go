@@ -17,12 +17,14 @@ type RuleSchemaLabels struct {
 	ResourceDescription string // e.g. "Traceable Enumeration Resource"
 	RuleName            string // e.g. "Enumeration Rule"
 	ThresholdTypes      string // description of threshold_config_type for this resource
+	NoDataSources       bool   // drop the DLP-only sources.data_set / sources.data_type
 }
 
 var (
 	RateLimitingLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable Rate Limiting Resource",
 		RuleName:            "Rate Limiting Rule",
+		NoDataSources:       true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW` (uses the `rolling_window_*` fields) or `DYNAMIC` (uses the `dynamic_*` fields). `VALUE_BASED` is not supported for rate limiting.",
 	}
 	EnumerationLabels = RuleSchemaLabels{
@@ -47,6 +49,16 @@ func RateLimitingResourceSchema() schema.Schema {
 }
 
 func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
+	s := ruleResourceSchema(l)
+	if l.NoDataSources {
+		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
+		delete(sources.Attributes, "data_set")
+		delete(sources.Attributes, "data_type")
+	}
+	return s
+}
+
+func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: l.ResourceDescription,
 		Attributes: map[string]schema.Attribute{
@@ -87,7 +99,7 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 							Optional:            true,
 						},
 						"user_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). The old spelling `ACROSS_USER` is still accepted but deprecated.",
+							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = \"BLOCK\"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.",
 							Optional:            true,
 						},
 						"rolling_window_count_allowed": schema.Int64Attribute{

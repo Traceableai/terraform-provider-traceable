@@ -26,7 +26,8 @@ Each step of the **Create Rule: Rate Limiting** dialog maps to these attributes.
 |----|-----------|
 | Rule Name, Description | `name`, `description` |
 | Environment | `environments` |
-| Source: IP Address, IP Type | `sources.ip_address` (`ip_address_list` or `ip_address_type`) |
+| Source: IP Address | `sources.ip_address` (`ip_address_list` + `exclude`, or `ip_address_type`) |
+| Source: IP Type | `sources.ip_location_type` (`ip_location_types` + `exclude`) |
 | Source: Email Domain, User ID, User Agent | `sources.email_domain`, `sources.user_id`, `sources.user_agents` |
 | Source: IP Organization, IP ASN, Connection Type | `sources.ip_organisation`, `sources.ip_asn`, `sources.ip_connection_type` |
 | Source: IP Abuse Velocity, IP Reputation | `sources.ip_abuse_velocity`, `sources.ip_reputation` |
@@ -58,13 +59,14 @@ Each **Static Condition** is one entry in `threshold_configs` with `threshold_co
 |----|-----------|
 | Access Exceed | `rolling_window_count_allowed` |
 | Time Range | `rolling_window_duration` (ISO-8601, for example 1 minute = `PT1M`) |
-| Per User / By total requests across all users | `user_aggregate_type = "PER_USER"` / `"ACROSS_USERS"` |
+| Per User / By total requests across all users | `user_aggregate_type = "PER_USER"` / `"ACROSS_USERS"`  `ACROSS_USERS` disables Block in the UI, so the provider rejects it with `action_type = "BLOCK"`. |
 | Per Selected Endpoints / Across all selected endpoints | `api_aggregate_type = "PER_ENDPOINT"` / `"ACROSS_ENDPOINTS"` |
 
 ### Actions
 
 | UI | Terraform |
 |----|-----------|
+| Block (disabled in the UI when "By total requests across all users" is selected) | not allowed with `user_aggregate_type = "ACROSS_USERS"`; the provider rejects it |
 | Block user indefinitely | `action_type = "BLOCK"`, no `duration` |
 | Block user for period of | `action_type = "BLOCK"`, `duration` (for example 1 hour = `PT1H`) |
 | Do not block, monitor only | `action_type = "ALERT"` |

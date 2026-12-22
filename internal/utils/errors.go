@@ -46,8 +46,8 @@ func AddError(ctx context.Context, resp *diag.Diagnostics, err error) {
 			return
 
 		default:
-			resp.AddError("Internal provider error", "An unexpected error occurred. Please contact support or upgrade to the latest version.")
-
+			resp.AddError("Internal provider error", fmt.Sprintf("Unexpected response from platform (HTTP %d): %s", gqlErr.StatusCode, err.Error()))
+			return
 		}
 	}
 
@@ -56,8 +56,6 @@ func AddError(ctx context.Context, resp *diag.Diagnostics, err error) {
 		return
 	}
 
-	resp.AddError("Internal provider error", "An unexpected error occurred. Please contact support or upgrade to the latest version.")
-
-	return
+	resp.AddError("Internal provider error", err.Error())
 
 }

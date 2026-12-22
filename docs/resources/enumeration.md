@@ -185,7 +185,7 @@ Optional:
 - `rolling_window_duration` (String) Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `sensitive_params_evaluation_type` (String) Sensitive params evaluation type (ALL/SELECTED_DATA_TYPES)
 - `unique_values_allowed` (Number) Unique values allowed
-- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). The old spelling `ACROSS_USER` is still accepted but deprecated.
+- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = "BLOCK"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.
 - `value_type` (String) Value type (REQUEST_BODY/SENSITIVE_PARAMS/PATH_PARAMS)
 
 

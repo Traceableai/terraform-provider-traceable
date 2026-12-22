@@ -16,19 +16,19 @@ type RateLimitingRuleModel struct {
 }
 
 type RateLimitingThresholdConfig struct {
-	ApiAggregateType                     types.String `tfsdk:"api_aggregate_type"`
-	UserAggregateType                    types.String `tfsdk:"user_aggregate_type"`
-	RollingWindowCountAllowed            types.Int64  `tfsdk:"rolling_window_count_allowed"`
-	RollingWindowDuration                types.String `tfsdk:"rolling_window_duration"`
-	ThresholdConfigType                  types.String `tfsdk:"threshold_config_type"`
-	DynamicMeanCalculationDuration       types.String `tfsdk:"dynamic_mean_calculation_duration"`
-	DynamicDuration                      types.String `tfsdk:"dynamic_duration"`
-	DynamicPercentageExcedingMeanAllowed types.Int64  `tfsdk:"dynamic_percentage_exceding_mean_allowed"` // Deprecated misspelling.
-	DynamicPercentageExceedingMeanAllowed types.Int64 `tfsdk:"dynamic_percentage_exceeding_mean_allowed"`
-	ValueType                            types.String `tfsdk:"value_type"`
-	UniqueValuesAllowed                  types.Int64  `tfsdk:"unique_values_allowed"`
-	Duration                             types.String `tfsdk:"duration"`
-	SensitiveParamsEvaluationType        types.String `tfsdk:"sensitive_params_evaluation_type"`
+	ApiAggregateType                      types.String `tfsdk:"api_aggregate_type"`
+	UserAggregateType                     types.String `tfsdk:"user_aggregate_type"`
+	RollingWindowCountAllowed             types.Int64  `tfsdk:"rolling_window_count_allowed"`
+	RollingWindowDuration                 types.String `tfsdk:"rolling_window_duration"`
+	ThresholdConfigType                   types.String `tfsdk:"threshold_config_type"`
+	DynamicMeanCalculationDuration        types.String `tfsdk:"dynamic_mean_calculation_duration"`
+	DynamicDuration                       types.String `tfsdk:"dynamic_duration"`
+	DynamicPercentageExcedingMeanAllowed  types.Int64  `tfsdk:"dynamic_percentage_exceding_mean_allowed"` // Deprecated misspelling.
+	DynamicPercentageExceedingMeanAllowed types.Int64  `tfsdk:"dynamic_percentage_exceeding_mean_allowed"`
+	ValueType                             types.String `tfsdk:"value_type"`
+	UniqueValuesAllowed                   types.Int64  `tfsdk:"unique_values_allowed"`
+	Duration                              types.String `tfsdk:"duration"`
+	SensitiveParamsEvaluationType         types.String `tfsdk:"sensitive_params_evaluation_type"`
 }
 
 type RateLimitingAction struct {
@@ -43,7 +43,8 @@ type RateLimitingHeaderInjection struct {
 	Value types.String `tfsdk:"value"`
 }
 
-type RateLimitingSources struct {
+// RateLimitingCommonSources are the sources every rule type supports.
+type RateLimitingCommonSources struct {
 	Scanner          *RateLimitingScannerSource          `tfsdk:"scanner"`
 	IpAsn            *RateLimitingIpAsnSource            `tfsdk:"ip_asn"`
 	IpConnectionType *RateLimitingIpConnectionTypeSource `tfsdk:"ip_connection_type"`
@@ -59,8 +60,64 @@ type RateLimitingSources struct {
 	Regions          *RateLimitingRegionsSource          `tfsdk:"regions"`
 	IpOrganisation   *RateLimitingIpOrganisationSource   `tfsdk:"ip_organisation"`
 	RequestResponse  types.Set                           `tfsdk:"request_response"`
-	DataSet          types.Set                           `tfsdk:"data_set"`
-	DataType         types.Set                           `tfsdk:"data_type"`
+}
+
+// RateLimitingSources is the shared sources model (enumeration, DLP user
+// based). It adds the DLP-only data_set / data_type sources.
+type RateLimitingSources struct {
+	RateLimitingCommonSources
+	DataSet  types.Set `tfsdk:"data_set"`
+	DataType types.Set `tfsdk:"data_type"`
+}
+
+// RateLimitingOnlyRuleModel is the traceable_rate_limiting resource model. It
+// matches RateLimitingRuleModel but its sources have no data_set / data_type,
+// which the rate limiting UI does not offer.
+type RateLimitingOnlyRuleModel struct {
+	Id               types.String               `tfsdk:"id"`
+	Name             types.String               `tfsdk:"name"`
+	Environments     types.Set                  `tfsdk:"environments"`
+	Description      types.String               `tfsdk:"description"`
+	Enabled          types.Bool                 `tfsdk:"enabled"`
+	ThresholdConfigs types.Set                  `tfsdk:"threshold_configs"`
+	Action           RateLimitingAction         `tfsdk:"action"`
+	Sources          *RateLimitingCommonSources `tfsdk:"sources"`
+}
+
+// ToRule converts to the shared model used by the conversion code.
+func (m *RateLimitingOnlyRuleModel) ToRule() *RateLimitingRuleModel {
+	if m == nil {
+		return nil
+	}
+	r := &RateLimitingRuleModel{
+		Id: m.Id, Name: m.Name, Environments: m.Environments, Description: m.Description,
+		Enabled: m.Enabled, ThresholdConfigs: m.ThresholdConfigs, Action: m.Action,
+	}
+	if m.Sources != nil {
+		r.Sources = &RateLimitingSources{
+			RateLimitingCommonSources: *m.Sources,
+			DataSet:                   types.SetNull(types.StringType),
+			DataType:                  types.SetNull(types.StringType),
+		}
+	}
+	return r
+}
+
+// RateLimitingOnlyFromRule converts the shared model back, dropping
+// data_set / data_type.
+func RateLimitingOnlyFromRule(r *RateLimitingRuleModel) *RateLimitingOnlyRuleModel {
+	if r == nil {
+		return nil
+	}
+	m := &RateLimitingOnlyRuleModel{
+		Id: r.Id, Name: r.Name, Environments: r.Environments, Description: r.Description,
+		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action,
+	}
+	if r.Sources != nil {
+		s := r.Sources.RateLimitingCommonSources
+		m.Sources = &s
+	}
+	return m
 }
 
 type RateLimitingScannerSource struct {

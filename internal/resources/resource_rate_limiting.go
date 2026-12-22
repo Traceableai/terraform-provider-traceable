@@ -51,11 +51,12 @@ func (r *RateLimitingResource) Schema(ctx context.Context, req resource.SchemaRe
 
 func (r *RateLimitingResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	tflog.Info(ctx, "Entering in Create Block")
-	var data *models.RateLimitingRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
+	var plan *models.RateLimitingOnlyRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data := plan.ToRule()
 	ruleInput, err := convertRateLimitingModelToCreateInput(ctx, data, r.client)
 	if ruleInput == nil || err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
@@ -79,8 +80,8 @@ func (r *RateLimitingResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	data.Id = types.StringValue(rule.CreateRateLimitingRule.Id)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	plan.Id = types.StringValue(rule.CreateRateLimitingRule.Id)
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -89,12 +90,13 @@ func (r *RateLimitingResource) Create(ctx context.Context, req resource.CreateRe
 }
 
 func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data *models.RateLimitingRuleModel
+	var state *models.RateLimitingOnlyRuleModel
 
-	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data := state.ToRule()
 
 	response, err := getRateLimitingRule(data.Id.ValueString(), ctx, *r.client)
 	if err != nil {
@@ -113,7 +115,7 @@ func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, models.RateLimitingOnlyFromRule(updatedData))...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -121,13 +123,14 @@ func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadReques
 }
 
 func (r *RateLimitingResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data *models.RateLimitingRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
+	var plan *models.RateLimitingOnlyRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data := plan.ToRule()
 
-	var dataState *models.RateLimitingRuleModel
+	var dataState *models.RateLimitingOnlyRuleModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &dataState)...)
 
 	if resp.Diagnostics.HasError() {
@@ -142,18 +145,18 @@ func (r *RateLimitingResource) Update(ctx context.Context, req resource.UpdateRe
 
 	resp1, err2 := generated.UpdateRateLimitingRule(ctx, *r.client, *input)
 	if err2 != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err2.Error())
 		return
 	}
-	data.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	plan.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 }
 
 func (r *RateLimitingResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.RateLimitingOnlyRuleModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
@@ -192,7 +195,7 @@ func (r *RateLimitingResource) ImportState(ctx context.Context, req resource.Imp
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, models.RateLimitingOnlyFromRule(data))...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -980,6 +983,11 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 
 				apiAggregateType := RateLimitingApiAggregateMap[config.ApiAggregateType.ValueString()]
 				userAggregateType := RateLimitingUserAggregateMap[config.UserAggregateType.ValueString()]
+				// The UI disables Block for "By total requests across all users":
+				// there is no single user to block when counting across users.
+				if userAggregateType == generated.RateLimitingRuleUserAggregateTypeAcrossUsers && data.Action.ActionType.ValueString() == "BLOCK" {
+					return nil, utils.NewInvalidError("action action_type", "BLOCK cannot be used with user_aggregate_type ACROSS_USERS (UI: \"By total requests across all users\"); use ALERT or PER_USER")
+				}
 				cntAllowed := config.RollingWindowCountAllowed.ValueInt64()
 				duration := config.RollingWindowDuration.ValueString()
 

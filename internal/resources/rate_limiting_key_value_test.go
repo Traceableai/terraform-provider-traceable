@@ -5,7 +5,9 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/traceableai/terraform-provider-traceable/internal/generated"
 	"github.com/traceableai/terraform-provider-traceable/internal/models"
 	"github.com/traceableai/terraform-provider-traceable/internal/schemas"
@@ -168,5 +170,78 @@ func TestKeepLegacyAggregateSpelling(t *testing.T) {
 	}
 	if !updated.ThresholdConfigs.Equal(prior.ThresholdConfigs) {
 		t.Errorf("new spelling must be left alone: got %s", updated.ThresholdConfigs)
+	}
+}
+
+func TestBlockNotAllowedAcrossUsers(t *testing.T) {
+	mk := func(actionType, userAgg string) *models.RateLimitingRuleModel {
+		return &models.RateLimitingRuleModel{
+			ThresholdConfigs: thresholdSet(t, "PER_ENDPOINT", userAgg),
+			Action: models.RateLimitingAction{
+				ActionType:    types.StringValue(actionType),
+				EventSeverity: types.StringValue("LOW"),
+			},
+		}
+	}
+	for _, agg := range []string{"ACROSS_USERS", "ACROSS_USER"} {
+		if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("BLOCK", agg)); err == nil {
+			t.Errorf("BLOCK with %s: expected error", agg)
+		}
+	}
+	if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("BLOCK", "PER_USER")); err != nil {
+		t.Errorf("BLOCK with PER_USER: unexpected error %v", err)
+	}
+	if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("ALERT", "ACROSS_USERS")); err != nil {
+		t.Errorf("ALERT with ACROSS_USERS: unexpected error %v", err)
+	}
+}
+
+func TestRateLimitingSchemaHasNoDataSources(t *testing.T) {
+	src := func(s schema.Schema) map[string]schema.Attribute {
+		return s.Attributes["sources"].(schema.SingleNestedAttribute).Attributes
+	}
+	rl := src(schemas.RateLimitingResourceSchema())
+	for _, k := range []string{"data_set", "data_type"} {
+		if _, ok := rl[k]; ok {
+			t.Errorf("rate limiting schema should not have sources.%s", k)
+		}
+	}
+	for name, s := range map[string]schema.Schema{
+		"enumeration": schemas.RuleResourceSchema(schemas.EnumerationLabels),
+		"dlp":         schemas.RuleResourceSchema(schemas.DlpUserBasedLabels),
+	} {
+		for _, k := range []string{"data_set", "data_type"} {
+			if _, ok := src(s)[k]; !ok {
+				t.Errorf("%s schema lost sources.%s", name, k)
+			}
+		}
+	}
+}
+
+func TestRateLimitingOnlyModelMatchesSchema(t *testing.T) {
+	ctx := context.Background()
+	sch := schemas.RateLimitingResourceSchema()
+	rule := &models.RateLimitingRuleModel{
+		Id: str("id"), Name: str("n"), Description: types.StringNull(), Enabled: types.BoolValue(true),
+		Environments:     types.SetNull(types.StringType),
+		ThresholdConfigs: thresholdSet(t, "PER_ENDPOINT", "PER_USER"),
+		Action: models.RateLimitingAction{ActionType: str("ALERT"), EventSeverity: str("LOW"),
+			Duration: types.StringNull(), HeaderInjections: types.SetNull(sch.Attributes["action"].(schema.SingleNestedAttribute).Attributes["header_injections"].(schema.SetNestedAttribute).NestedObject.Type())},
+		Sources: &models.RateLimitingSources{RateLimitingCommonSources: models.RateLimitingCommonSources{
+			EndpointLabels: types.SetNull(types.StringType), Endpoints: types.SetNull(types.StringType),
+			IpReputation: types.StringNull(), IpAbuseVelocity: types.StringNull(),
+			RequestResponse: types.SetNull(requestResponseObjectType),
+		}},
+	}
+	state := tfsdk.State{Schema: sch, Raw: tftypes.NewValue(sch.Type().TerraformType(ctx), nil)}
+	if diags := state.Set(ctx, models.RateLimitingOnlyFromRule(rule)); diags.HasError() {
+		t.Fatalf("RateLimitingOnlyRuleModel does not match schema: %v", diags)
+	}
+	var back *models.RateLimitingOnlyRuleModel
+	if diags := state.Get(ctx, &back); diags.HasError() {
+		t.Fatalf("reading back: %v", diags)
+	}
+	if got := back.ToRule(); got.Sources == nil || HasValue(got.Sources.DataSet) || got.Name.ValueString() != "n" {
+		t.Errorf("unexpected round trip result: %+v", got)
 	}
 }

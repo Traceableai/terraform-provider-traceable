@@ -134,7 +134,8 @@ Each step of the **Create Rule: Rate Limiting** dialog maps to these attributes.
 |----|-----------|
 | Rule Name, Description | `name`, `description` |
 | Environment | `environments` |
-| Source: IP Address, IP Type | `sources.ip_address` (`ip_address_list` or `ip_address_type`) |
+| Source: IP Address | `sources.ip_address` (`ip_address_list` + `exclude`, or `ip_address_type`) |
+| Source: IP Type | `sources.ip_location_type` (`ip_location_types` + `exclude`) |
 | Source: Email Domain, User ID, User Agent | `sources.email_domain`, `sources.user_id`, `sources.user_agents` |
 | Source: IP Organization, IP ASN, Connection Type | `sources.ip_organisation`, `sources.ip_asn`, `sources.ip_connection_type` |
 | Source: IP Abuse Velocity, IP Reputation | `sources.ip_abuse_velocity`, `sources.ip_reputation` |
@@ -166,13 +167,14 @@ Each **Static Condition** is one entry in `threshold_configs` with `threshold_co
 |----|-----------|
 | Access Exceed | `rolling_window_count_allowed` |
 | Time Range | `rolling_window_duration` (ISO-8601, for example 1 minute = `PT1M`) |
-| Per User / By total requests across all users | `user_aggregate_type = "PER_USER"` / `"ACROSS_USERS"` |
+| Per User / By total requests across all users | `user_aggregate_type = "PER_USER"` / `"ACROSS_USERS"`  `ACROSS_USERS` disables Block in the UI, so the provider rejects it with `action_type = "BLOCK"`. |
 | Per Selected Endpoints / Across all selected endpoints | `api_aggregate_type = "PER_ENDPOINT"` / `"ACROSS_ENDPOINTS"` |
 
 ### Actions
 
 | UI | Terraform |
 |----|-----------|
+| Block (disabled in the UI when "By total requests across all users" is selected) | not allowed with `user_aggregate_type = "ACROSS_USERS"`; the provider rejects it |
 | Block user indefinitely | `action_type = "BLOCK"`, no `duration` |
 | Block user for period of | `action_type = "BLOCK"`, `duration` (for example 1 hour = `PT1H`) |
 | Do not block, monitor only | `action_type = "ALERT"` |
@@ -240,7 +242,7 @@ Optional:
 - `rolling_window_duration` (String) Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `sensitive_params_evaluation_type` (String) Sensitive params evaluation type (ALL/SELECTED_DATA_TYPES)
 - `unique_values_allowed` (Number) Unique values allowed
-- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). The old spelling `ACROSS_USER` is still accepted but deprecated.
+- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = "BLOCK"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.
 - `value_type` (String) Value type (REQUEST_BODY/SENSITIVE_PARAMS/PATH_PARAMS)
 
 
@@ -249,8 +251,6 @@ Optional:
 
 Optional:
 
-- `data_set` (Attributes Set) Data sets as a source. At least one `data_set` or `data_type` is required for DLP user-based rules. (see [below for nested schema](#nestedatt--sources--data_set))
-- `data_type` (Attributes Set) Data types as a source. At least one `data_set` or `data_type` is required for DLP user-based rules. (see [below for nested schema](#nestedatt--sources--data_type))
 - `email_domain` (Attributes) Email domains as a source. (see [below for nested schema](#nestedatt--sources--email_domain))
 - `endpoint_labels` (Set of String) Endpoint label IDs to apply the rule to. Use the `traceable_endpoint_labels` data source to look up IDs. Cannot be combined with `endpoints`.
 - `endpoints` (Set of String) List of endpoint IDs. Use the `traceable_endpoints` data source to look up IDs. Cannot be combined with `endpoint_labels`.
@@ -266,24 +266,6 @@ Optional:
 - `scanner` (Attributes) Scanner types as a source. (see [below for nested schema](#nestedatt--sources--scanner))
 - `user_agents` (Attributes) User agents as a source. (see [below for nested schema](#nestedatt--sources--user_agents))
 - `user_id` (Attributes) User id as source (see [below for nested schema](#nestedatt--sources--user_id))
-
-<a id="nestedatt--sources--data_set"></a>
-### Nested Schema for `sources.data_set`
-
-Optional:
-
-- `data_location` (String) Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.
-- `data_sets_ids` (Set of String) IDs of the data sets to match. Use the `traceable_datasets` data source to look up IDs.
-
-
-<a id="nestedatt--sources--data_type"></a>
-### Nested Schema for `sources.data_type`
-
-Optional:
-
-- `data_location` (String) Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.
-- `data_types_ids` (Set of String) IDs of the data types to match. Use the `traceable_data_types` data source to look up IDs.
-
 
 <a id="nestedatt--sources--email_domain"></a>
 ### Nested Schema for `sources.email_domain`
