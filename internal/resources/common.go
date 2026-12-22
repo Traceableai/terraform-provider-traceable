@@ -309,6 +309,101 @@ var CustomSignatureRuleMatchKeyMap = map[string]generated.CustomSignatureRuleMat
 	"QUERY_PARAMS_COUNT": generated.CustomSignatureRuleMatchKeyQueryParamsCount,
 	"HEADERS_COUNT":      generated.CustomSignatureRuleMatchKeyHeadersCount,
 	"COOKIES_COUNT":      generated.CustomSignatureRuleMatchKeyCookiesCount,
+	"HEADER":               generated.CustomSignatureRuleMatchKeyHeader,
+	"PARAMETER":            generated.CustomSignatureRuleMatchKeyParameter,
+	"COOKIE":               generated.CustomSignatureRuleMatchKeyCookie,
+	"QUERY_PARAMETER_NAME": generated.CustomSignatureRuleMatchKeyQueryParameterName,
+	"BODY_PARAMETER_NAME":  generated.CustomSignatureRuleMatchKeyBodyParameterName,
+}
+
+var CustomSignatureRuleMatchOperatorMap = map[string]generated.CustomSignatureRuleMatchOperator{
+	"EQUALS":          generated.CustomSignatureRuleMatchOperatorEquals,
+	"NOT_EQUAL":       generated.CustomSignatureRuleMatchOperatorNotEqual,
+	"MATCHES_REGEX":   generated.CustomSignatureRuleMatchOperatorMatchesRegex,
+	"NOT_MATCH_REGEX": generated.CustomSignatureRuleMatchOperatorNotMatchRegex,
+	"CONTAINS":        generated.CustomSignatureRuleMatchOperatorContains,
+	"NOT_CONTAIN":     generated.CustomSignatureRuleMatchOperatorNotContain,
+	"GREATER_THAN":    generated.CustomSignatureRuleMatchOperatorGreaterThan,
+	"LESS_THAN":       generated.CustomSignatureRuleMatchOperatorLessThan,
+	"KEY_NOT_EXISTS":  generated.CustomSignatureRuleMatchOperatorKeyNotExists,
+}
+
+var CustomSignatureRuleEventSeverityMap = map[string]generated.CustomSignatureRuleEventSeverity{
+	"LOW":      generated.CustomSignatureRuleEventSeverityLow,
+	"MEDIUM":   generated.CustomSignatureRuleEventSeverityMedium,
+	"HIGH":     generated.CustomSignatureRuleEventSeverityHigh,
+	"CRITICAL": generated.CustomSignatureRuleEventSeverityCritical,
+}
+
+var CustomSignatureRuleClauseOperatorMap = map[string]generated.CustomSignatureRuleClauseOperator{
+	"AND": generated.CustomSignatureRuleClauseOperatorAnd,
+	"OR":  generated.CustomSignatureRuleClauseOperatorOr,
+}
+
+var CustomSignatureRuleEvaluationPointMap = map[string]generated.CustomSignatureRuleEvaluationPoint{
+	"EDGE":                 generated.CustomSignatureRuleEvaluationPointEdge,
+	"INLINE_TRACING_AGENT": generated.CustomSignatureRuleEvaluationPointInlineTracingAgent,
+	"PLATFORM":             generated.CustomSignatureRuleEvaluationPointPlatform,
+}
+
+var CustomSignatureIpAddressTypeMap = map[string]generated.CustomSignatureRuleIpAddressExpressionType{
+	"ALL_INTERNAL": generated.CustomSignatureRuleIpAddressExpressionTypeAllInternal,
+	"ALL_EXTERNAL": generated.CustomSignatureRuleIpAddressExpressionTypeAllExternal,
+}
+
+var CustomSignatureIpTypeMap = map[string]generated.CustomSignatureRuleIpType{
+	"ANONYMOUS_VPN":    generated.CustomSignatureRuleIpTypeAnonymousVpn,
+	"HOSTING_PROVIDER": generated.CustomSignatureRuleIpTypeHostingProvider,
+	"PUBLIC_PROXY":     generated.CustomSignatureRuleIpTypePublicProxy,
+	"TOR_EXIT_NODE":    generated.CustomSignatureRuleIpTypeTorExitNode,
+	"BOT":              generated.CustomSignatureRuleIpTypeBot,
+	"SCANNER":          generated.CustomSignatureRuleIpTypeScanner,
+}
+
+var CustomSignatureIpConnectionTypeMap = map[string]generated.CustomSignatureRuleIpConnectionType{
+	"RESIDENTIAL": generated.CustomSignatureRuleIpConnectionTypeResidential,
+	"MOBILE":      generated.CustomSignatureRuleIpConnectionTypeMobile,
+	"CORPORATE":   generated.CustomSignatureRuleIpConnectionTypeCorporate,
+	"DATA_CENTER": generated.CustomSignatureRuleIpConnectionTypeDataCenter,
+	"EDUCATION":   generated.CustomSignatureRuleIpConnectionTypeEducation,
+}
+
+var CustomSignatureIpReputationSeverityMap = map[string]generated.CustomSignatureRuleIpReputationSeverity{
+	"LOW":      generated.CustomSignatureRuleIpReputationSeverityLow,
+	"MEDIUM":   generated.CustomSignatureRuleIpReputationSeverityMedium,
+	"HIGH":     generated.CustomSignatureRuleIpReputationSeverityHigh,
+	"CRITICAL": generated.CustomSignatureRuleIpReputationSeverityCritical,
+}
+
+var CustomSignatureIpAbuseVelocityMap = map[string]generated.CustomSignatureRuleIpAbuseVelocity{
+	"LOW":    generated.CustomSignatureRuleIpAbuseVelocityLow,
+	"MEDIUM": generated.CustomSignatureRuleIpAbuseVelocityMedium,
+	"HIGH":   generated.CustomSignatureRuleIpAbuseVelocityHigh,
+}
+
+var CustomSignatureEntityTypeMap = map[string]generated.CustomSignatureRuleEntityType{
+	"API":     generated.CustomSignatureRuleEntityTypeApi,
+	"SERVICE": generated.CustomSignatureRuleEntityTypeService,
+}
+
+var CustomSignatureLabelTypeMap = map[string]generated.CustomSignatureRuleLabelType{
+	"API":     generated.CustomSignatureRuleLabelTypeApi,
+	"SERVICE": generated.CustomSignatureRuleLabelTypeService,
+}
+
+var CustomSignatureSystemDefinedEventFamilyMap = map[string]generated.CustomSignatureRuleSystemDefinedEventFamily{
+	"MODSEC": generated.CustomSignatureRuleSystemDefinedEventFamilyModsec,
+}
+
+var CustomSignatureSystemDefinedEventTypeIdTypeMap = map[string]generated.CustomSignatureRuleSystemDefinedEventTypeIdType{
+	"TYPE":     generated.CustomSignatureRuleSystemDefinedEventTypeIdTypeType,
+	"SUB_TYPE": generated.CustomSignatureRuleSystemDefinedEventTypeIdTypeSubType,
+}
+
+var CustomSignatureRegionIdentifierTypeMap = map[string]generated.CustomSignatureRuleRegionIdentifierType{
+	"COUNTRY": generated.CustomSignatureRuleRegionIdentifierTypeCountry,
+	"STATE":   generated.CustomSignatureRuleRegionIdentifierTypeState,
+	"CITY":    generated.CustomSignatureRuleRegionIdentifierTypeCity,
 }
 
 var RateLimitingRuleEventSeverityMap = map[string]generated.RateLimitingRuleEventSeverity{

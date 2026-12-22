@@ -119,6 +119,10 @@ const (
 	AnomalyDetectionConfigTypeCustomRules AnomalyDetectionConfigType = "CUSTOM_RULES"
 	// VOLUMETRIC
 	AnomalyDetectionConfigTypeVolumetric AnomalyDetectionConfigType = "VOLUMETRIC"
+	// GEN_AI
+	AnomalyDetectionConfigTypeGenAi AnomalyDetectionConfigType = "GEN_AI"
+	// API_PROTECTION
+	AnomalyDetectionConfigTypeApiProtection AnomalyDetectionConfigType = "API_PROTECTION"
 )
 
 var AllAnomalyDetectionConfigType = []AnomalyDetectionConfigType{
@@ -131,6 +135,8 @@ var AllAnomalyDetectionConfigType = []AnomalyDetectionConfigType{
 	AnomalyDetectionConfigTypeBlockingMetadata,
 	AnomalyDetectionConfigTypeCustomRules,
 	AnomalyDetectionConfigTypeVolumetric,
+	AnomalyDetectionConfigTypeGenAi,
+	AnomalyDetectionConfigTypeApiProtection,
 }
 
 // AnomalyDetectionRuleConfigsAnomalyDetectionRuleConfigsAnomalyDetectionRuleConfigsResultSet includes the requested fields of the GraphQL type AnomalyDetectionRuleConfigsResultSet.
@@ -310,11 +316,14 @@ const (
 	AnomalyDetectionTypeApiProtection AnomalyDetectionType = "API_PROTECTION"
 	// WAF
 	AnomalyDetectionTypeWaf AnomalyDetectionType = "WAF"
+	// AI_APPLICATION_PROTECTION
+	AnomalyDetectionTypeAiApplicationProtection AnomalyDetectionType = "AI_APPLICATION_PROTECTION"
 )
 
 var AllAnomalyDetectionType = []AnomalyDetectionType{
 	AnomalyDetectionTypeApiProtection,
 	AnomalyDetectionTypeWaf,
+	AnomalyDetectionTypeAiApplicationProtection,
 }
 
 type AnomalyEventFamily string
@@ -340,6 +349,8 @@ const (
 	AnomalyEventFamilyCustomSignature AnomalyEventFamily = "CUSTOM_SIGNATURE"
 	// MALICIOUS_SOURCES
 	AnomalyEventFamilyMaliciousSources AnomalyEventFamily = "MALICIOUS_SOURCES"
+	// GEN_AI
+	AnomalyEventFamilyGenAi AnomalyEventFamily = "GEN_AI"
 )
 
 var AllAnomalyEventFamily = []AnomalyEventFamily{
@@ -353,6 +364,7 @@ var AllAnomalyEventFamily = []AnomalyEventFamily{
 	AnomalyEventFamilyRateLimit,
 	AnomalyEventFamilyCustomSignature,
 	AnomalyEventFamilyMaliciousSources,
+	AnomalyEventFamilyGenAi,
 }
 
 type AnomalyEventScoreCategory string
@@ -940,6 +952,8 @@ const (
 	AnomalySubRuleActionMonitor AnomalySubRuleAction = "MONITOR"
 	// BLOCK
 	AnomalySubRuleActionBlock AnomalySubRuleAction = "BLOCK"
+	// TESTING
+	AnomalySubRuleActionTesting AnomalySubRuleAction = "TESTING"
 )
 
 var AllAnomalySubRuleAction = []AnomalySubRuleAction{
@@ -947,6 +961,7 @@ var AllAnomalySubRuleAction = []AnomalySubRuleAction{
 	AnomalySubRuleActionDisable,
 	AnomalySubRuleActionMonitor,
 	AnomalySubRuleActionBlock,
+	AnomalySubRuleActionTesting,
 }
 
 type AnomalySubRuleType string
@@ -997,6 +1012,8 @@ const (
 	ApiDefinitionMetadataAnomalyDetectionConfigNameJwtAnomalyConfig ApiDefinitionMetadataAnomalyDetectionConfigName = "JWT_ANOMALY_CONFIG"
 	// SPECIAL_CHARACTER_ANOMALY_CONFIG
 	ApiDefinitionMetadataAnomalyDetectionConfigNameSpecialCharacterAnomalyConfig ApiDefinitionMetadataAnomalyDetectionConfigName = "SPECIAL_CHARACTER_ANOMALY_CONFIG"
+	// GQLA_ANOMALY_CONFIG
+	ApiDefinitionMetadataAnomalyDetectionConfigNameGqlaAnomalyConfig ApiDefinitionMetadataAnomalyDetectionConfigName = "GQLA_ANOMALY_CONFIG"
 	// CONTENT_EXPLOSION_ANOMALY_CONFIG
 	ApiDefinitionMetadataAnomalyDetectionConfigNameContentExplosionAnomalyConfig ApiDefinitionMetadataAnomalyDetectionConfigName = "CONTENT_EXPLOSION_ANOMALY_CONFIG"
 )
@@ -1016,6 +1033,7 @@ var AllApiDefinitionMetadataAnomalyDetectionConfigName = []ApiDefinitionMetadata
 	ApiDefinitionMetadataAnomalyDetectionConfigNameBflaAnomalyConfig,
 	ApiDefinitionMetadataAnomalyDetectionConfigNameJwtAnomalyConfig,
 	ApiDefinitionMetadataAnomalyDetectionConfigNameSpecialCharacterAnomalyConfig,
+	ApiDefinitionMetadataAnomalyDetectionConfigNameGqlaAnomalyConfig,
 	ApiDefinitionMetadataAnomalyDetectionConfigNameContentExplosionAnomalyConfig,
 }
 
@@ -1023,12 +1041,15 @@ var AllApiDefinitionMetadataAnomalyDetectionConfigName = []ApiDefinitionMetadata
 type ApiNamingRuleConfigType string
 
 const (
-	// Specifies segment matching based api naming rule
+	// SEGMENT_MATCHING
 	ApiNamingRuleConfigTypeSegmentMatching ApiNamingRuleConfigType = "SEGMENT_MATCHING"
+	// API_SPEC
+	ApiNamingRuleConfigTypeApiSpec ApiNamingRuleConfigType = "API_SPEC"
 )
 
 var AllApiNamingRuleConfigType = []ApiNamingRuleConfigType{
 	ApiNamingRuleConfigTypeSegmentMatching,
+	ApiNamingRuleConfigTypeApiSpec,
 }
 
 // ApiNamingRuleFields includes the GraphQL fields of ApiNamingRule requested by the fragment ApiNamingRuleFields.
@@ -1227,6 +1248,34 @@ const (
 	AttributeScopeDomainEvent AttributeScope = "DOMAIN_EVENT"
 	// BACKEND_API
 	AttributeScopeBackendApi AttributeScope = "BACKEND_API"
+	// APPLICATION_ASSET
+	AttributeScopeApplicationAsset AttributeScope = "APPLICATION_ASSET"
+	// THIRDPARTY_APPLICATION_ASSET
+	AttributeScopeThirdpartyApplicationAsset AttributeScope = "THIRDPARTY_APPLICATION_ASSET"
+	// AGENT_V2
+	AttributeScopeAgentV2 AttributeScope = "AGENT_V2"
+	// AGENT_MODULE_V2
+	AttributeScopeAgentModuleV2 AttributeScope = "AGENT_MODULE_V2"
+	// SECURITY_AGENT
+	AttributeScopeSecurityAgent AttributeScope = "SECURITY_AGENT"
+	// APPLICATION_GROUP
+	AttributeScopeApplicationGroup AttributeScope = "APPLICATION_GROUP"
+	// TOTAL_HEAD_SPAN_COUNT
+	AttributeScopeTotalHeadSpanCount AttributeScope = "TOTAL_HEAD_SPAN_COUNT"
+	// TOTAL_DETECTION_EVENT_SPAN_DISTINCT_COUNT
+	AttributeScopeTotalDetectionEventSpanDistinctCount AttributeScope = "TOTAL_DETECTION_EVENT_SPAN_DISTINCT_COUNT"
+	// TOTAL_DOMAIN_EVENT_SPAN_COUNT
+	AttributeScopeTotalDomainEventSpanCount AttributeScope = "TOTAL_DOMAIN_EVENT_SPAN_COUNT"
+	// TOTAL_DOMAIN_EVENT_COUNT
+	AttributeScopeTotalDomainEventCount AttributeScope = "TOTAL_DOMAIN_EVENT_COUNT"
+	// TOTAL_THREAT_ACTIVITY_OPENED_COUNT
+	AttributeScopeTotalThreatActivityOpenedCount AttributeScope = "TOTAL_THREAT_ACTIVITY_OPENED_COUNT"
+	// TOTAL_THREAT_ACTIVITY_CLOSED_COUNT
+	AttributeScopeTotalThreatActivityClosedCount AttributeScope = "TOTAL_THREAT_ACTIVITY_CLOSED_COUNT"
+	// THREAT_ACTIVITY_MAX_OPENED_COUNT
+	AttributeScopeThreatActivityMaxOpenedCount AttributeScope = "THREAT_ACTIVITY_MAX_OPENED_COUNT"
+	// THREAT_ACTIVITY_MIN_CLOSED_COUNT
+	AttributeScopeThreatActivityMinClosedCount AttributeScope = "THREAT_ACTIVITY_MIN_CLOSED_COUNT"
 )
 
 var AllAttributeScope = []AttributeScope{
@@ -1242,6 +1291,20 @@ var AllAttributeScope = []AttributeScope{
 	AttributeScopeDomain,
 	AttributeScopeDomainEvent,
 	AttributeScopeBackendApi,
+	AttributeScopeApplicationAsset,
+	AttributeScopeThirdpartyApplicationAsset,
+	AttributeScopeAgentV2,
+	AttributeScopeAgentModuleV2,
+	AttributeScopeSecurityAgent,
+	AttributeScopeApplicationGroup,
+	AttributeScopeTotalHeadSpanCount,
+	AttributeScopeTotalDetectionEventSpanDistinctCount,
+	AttributeScopeTotalDomainEventSpanCount,
+	AttributeScopeTotalDomainEventCount,
+	AttributeScopeTotalThreatActivityOpenedCount,
+	AttributeScopeTotalThreatActivityClosedCount,
+	AttributeScopeThreatActivityMaxOpenedCount,
+	AttributeScopeThreatActivityMinClosedCount,
 }
 
 type BlockingMetadataAnomalyDetectionConfigName string
@@ -1520,6 +1583,11 @@ func (v *CreateCustomSignatureCreateCustomSignatureRule) GetRuleSource() *Custom
 	return v.CustomSignatureFields.RuleSource
 }
 
+// GetAuditDetails returns CreateCustomSignatureCreateCustomSignatureRule.AuditDetails, and is useful for accessing the field via an interface.
+func (v *CreateCustomSignatureCreateCustomSignatureRule) GetAuditDetails() *CustomSignatureFieldsAuditDetails {
+	return v.CustomSignatureFields.AuditDetails
+}
+
 // GetRuleEffect returns CreateCustomSignatureCreateCustomSignatureRule.RuleEffect, and is useful for accessing the field via an interface.
 func (v *CreateCustomSignatureCreateCustomSignatureRule) GetRuleEffect() CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect {
 	return v.CustomSignatureFields.RuleEffect
@@ -1577,6 +1645,8 @@ type __premarshalCreateCustomSignatureCreateCustomSignatureRule struct {
 
 	RuleSource *CustomSignatureRuleSource `json:"ruleSource"`
 
+	AuditDetails *CustomSignatureFieldsAuditDetails `json:"auditDetails"`
+
 	RuleEffect CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect `json:"ruleEffect"`
 
 	RuleDefinition CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinition `json:"ruleDefinition"`
@@ -1603,6 +1673,7 @@ func (v *CreateCustomSignatureCreateCustomSignatureRule) __premarshalJSON() (*__
 	retval.BlockingExpirationDuration = v.CustomSignatureFields.BlockingExpirationDuration
 	retval.BlockingExpirationTime = v.CustomSignatureFields.BlockingExpirationTime
 	retval.RuleSource = v.CustomSignatureFields.RuleSource
+	retval.AuditDetails = v.CustomSignatureFields.AuditDetails
 	retval.RuleEffect = v.CustomSignatureFields.RuleEffect
 	retval.RuleDefinition = v.CustomSignatureFields.RuleDefinition
 	retval.RuleScope = v.CustomSignatureFields.RuleScope
@@ -2244,6 +2315,1207 @@ var AllCustomRulesAnomalyDetectionConfigName = []CustomRulesAnomalyDetectionConf
 	CustomRulesAnomalyDetectionConfigNameCustomSignature,
 }
 
+// One clause of any type. Nested clause groups reuse it, one level deep
+// (GraphQL fragments can not recurse).
+type CustomSignatureClauseFields struct {
+	ClauseType                  CustomSignatureRuleClauseType                                                                         `json:"clauseType"`
+	MatchExpression             *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression                         `json:"matchExpression"`
+	KeyValueExpression          *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression                   `json:"keyValueExpression"`
+	AttributeKeyValueExpression *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression `json:"attributeKeyValueExpression"`
+	// Custom sec rule
+	CustomSecRule *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule `json:"customSecRule"`
+	// Event condition referencing system-defined events matched by this rule
+	EventCondition *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition `json:"eventCondition"`
+	// LHS and RHS keys expression for dynamic matching applicable on a custom signature rule
+	LhsRhsKeysExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression `json:"lhsRhsKeysExpression"`
+	// Region expression applicable on a custom signature rule
+	RegionExpression *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression `json:"regionExpression"`
+	// IP address expression applicable on a custom signature rule
+	IpAddressExpression *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression `json:"ipAddressExpression"`
+	// IP type expression applicable on a custom signature rule
+	IpTypeExpression *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression `json:"ipTypeExpression"`
+	// IP reputation expression applicable on a custom signature rule
+	IpReputationExpression *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression `json:"ipReputationExpression"`
+	// IP connection type expression applicable on a custom signature rule
+	IpConnectionTypeExpression *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression `json:"ipConnectionTypeExpression"`
+	// Ip organisation expression applicable on a custom signature rule
+	IpOrganisationExpression *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression `json:"ipOrganisationExpression"`
+	// Ip asn expression applicable on a custom signature rule
+	IpAsnExpression *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression `json:"ipAsnExpression"`
+	// Ip abuse velocity expression applicable on a custom signature rule
+	IpAbuseVelocityExpression *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression `json:"ipAbuseVelocityExpression"`
+	// User ID expression applicable on a custom signature rule
+	UserIdExpression *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression `json:"userIdExpression"`
+	// Email domain expression applicable on a custom signature rule
+	EmailDomainExpression *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression `json:"emailDomainExpression"`
+	// User agent expression applicable on a custom signature rule
+	UserAgentExpression *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression `json:"userAgentExpression"`
+	// Request scanner type expression applicable on a custom signature rule
+	RequestScannerTypeExpression *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression `json:"requestScannerTypeExpression"`
+	// Scope expression applicable on a custom signature rule
+	ScopeExpression *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression `json:"scopeExpression"`
+}
+
+// GetClauseType returns CustomSignatureClauseFields.ClauseType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetClauseType() CustomSignatureRuleClauseType {
+	return v.ClauseType
+}
+
+// GetMatchExpression returns CustomSignatureClauseFields.MatchExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetMatchExpression() *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression {
+	return v.MatchExpression
+}
+
+// GetKeyValueExpression returns CustomSignatureClauseFields.KeyValueExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetKeyValueExpression() *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression {
+	return v.KeyValueExpression
+}
+
+// GetAttributeKeyValueExpression returns CustomSignatureClauseFields.AttributeKeyValueExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetAttributeKeyValueExpression() *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression {
+	return v.AttributeKeyValueExpression
+}
+
+// GetCustomSecRule returns CustomSignatureClauseFields.CustomSecRule, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetCustomSecRule() *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule {
+	return v.CustomSecRule
+}
+
+// GetEventCondition returns CustomSignatureClauseFields.EventCondition, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetEventCondition() *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition {
+	return v.EventCondition
+}
+
+// GetLhsRhsKeysExpression returns CustomSignatureClauseFields.LhsRhsKeysExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetLhsRhsKeysExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression {
+	return v.LhsRhsKeysExpression
+}
+
+// GetRegionExpression returns CustomSignatureClauseFields.RegionExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetRegionExpression() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression {
+	return v.RegionExpression
+}
+
+// GetIpAddressExpression returns CustomSignatureClauseFields.IpAddressExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpAddressExpression() *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression {
+	return v.IpAddressExpression
+}
+
+// GetIpTypeExpression returns CustomSignatureClauseFields.IpTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpTypeExpression() *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression {
+	return v.IpTypeExpression
+}
+
+// GetIpReputationExpression returns CustomSignatureClauseFields.IpReputationExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpReputationExpression() *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression {
+	return v.IpReputationExpression
+}
+
+// GetIpConnectionTypeExpression returns CustomSignatureClauseFields.IpConnectionTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpConnectionTypeExpression() *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression {
+	return v.IpConnectionTypeExpression
+}
+
+// GetIpOrganisationExpression returns CustomSignatureClauseFields.IpOrganisationExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpOrganisationExpression() *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression {
+	return v.IpOrganisationExpression
+}
+
+// GetIpAsnExpression returns CustomSignatureClauseFields.IpAsnExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpAsnExpression() *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression {
+	return v.IpAsnExpression
+}
+
+// GetIpAbuseVelocityExpression returns CustomSignatureClauseFields.IpAbuseVelocityExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetIpAbuseVelocityExpression() *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression {
+	return v.IpAbuseVelocityExpression
+}
+
+// GetUserIdExpression returns CustomSignatureClauseFields.UserIdExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetUserIdExpression() *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression {
+	return v.UserIdExpression
+}
+
+// GetEmailDomainExpression returns CustomSignatureClauseFields.EmailDomainExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetEmailDomainExpression() *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression {
+	return v.EmailDomainExpression
+}
+
+// GetUserAgentExpression returns CustomSignatureClauseFields.UserAgentExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetUserAgentExpression() *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression {
+	return v.UserAgentExpression
+}
+
+// GetRequestScannerTypeExpression returns CustomSignatureClauseFields.RequestScannerTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetRequestScannerTypeExpression() *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression {
+	return v.RequestScannerTypeExpression
+}
+
+// GetScopeExpression returns CustomSignatureClauseFields.ScopeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFields) GetScopeExpression() *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression {
+	return v.ScopeExpression
+}
+
+// CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression includes the requested fields of the GraphQL type CustomSignatureRuleAttributeKeyValueExpression.
+type CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression struct {
+	// Key condition
+	KeyCondition *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition `json:"keyCondition"`
+	// Value condition
+	ValueCondition *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition `json:"valueCondition"`
+}
+
+// GetKeyCondition returns CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression.KeyCondition, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression) GetKeyCondition() *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition {
+	return v.KeyCondition
+}
+
+// GetValueCondition returns CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression.ValueCondition, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression) GetValueCondition() *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition {
+	return v.ValueCondition
+}
+
+// CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition includes the requested fields of the GraphQL type CustomSignatureStringMatchCondition.
+type CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition struct {
+	// Key match operator
+	Operator CustomSignatureRuleMatchOperator `json:"operator"`
+	// Match key
+	Value string `json:"value"`
+}
+
+// GetOperator returns CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition.Operator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition) GetOperator() CustomSignatureRuleMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition.Value, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition) GetValue() string {
+	return v.Value
+}
+
+// CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition includes the requested fields of the GraphQL type CustomSignatureStringMatchCondition.
+type CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition struct {
+	// Key match operator
+	Operator CustomSignatureRuleMatchOperator `json:"operator"`
+	// Match key
+	Value string `json:"value"`
+}
+
+// GetOperator returns CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition.Operator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition) GetOperator() CustomSignatureRuleMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition.Value, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition) GetValue() string {
+	return v.Value
+}
+
+// CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule includes the requested fields of the GraphQL type CustomSignatureSecRule.
+type CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule struct {
+	// Input sec rule string
+	InputSecRuleString *string `json:"inputSecRuleString"`
+}
+
+// GetInputSecRuleString returns CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule.InputSecRuleString, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule) GetInputSecRuleString() *string {
+	return v.InputSecRuleString
+}
+
+// CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression includes the requested fields of the GraphQL type CustomSignatureRuleEmailDomainExpression.
+type CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression struct {
+	// List of email domains
+	EmailDomains []*string `json:"emailDomains"`
+	// List of email regexes
+	EmailRegexes []*string `json:"emailRegexes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetEmailDomains returns CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression.EmailDomains, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression) GetEmailDomains() []*string {
+	return v.EmailDomains
+}
+
+// GetEmailRegexes returns CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression.EmailRegexes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression) GetEmailRegexes() []*string {
+	return v.EmailRegexes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition includes the requested fields of the GraphQL type CustomSignatureRuleEventCondition.
+// The GraphQL type's documentation follows.
+//
+// An event condition clause referencing system-defined events matched by this rule
+type CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition struct {
+	// The list of system-defined events this condition references
+	SystemDefinedEvents []*CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent `json:"systemDefinedEvents"`
+}
+
+// GetSystemDefinedEvents returns CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition.SystemDefinedEvents, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition) GetSystemDefinedEvents() []*CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent {
+	return v.SystemDefinedEvents
+}
+
+// CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent includes the requested fields of the GraphQL type CustomSignatureRuleSystemDefinedEvent.
+// The GraphQL type's documentation follows.
+//
+// A system-defined event reference in an EventCondition
+type CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent struct {
+	// The event family (e.g. MODSEC)
+	SystemDefinedEventFamily CustomSignatureRuleSystemDefinedEventFamily `json:"systemDefinedEventFamily"`
+	// The type id identifying either a threat-type category or a specific rule
+	TypeId CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId `json:"typeId"`
+}
+
+// GetSystemDefinedEventFamily returns CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent.SystemDefinedEventFamily, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent) GetSystemDefinedEventFamily() CustomSignatureRuleSystemDefinedEventFamily {
+	return v.SystemDefinedEventFamily
+}
+
+// GetTypeId returns CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent.TypeId, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEvent) GetTypeId() CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId {
+	return v.TypeId
+}
+
+// CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId includes the requested fields of the GraphQL type CustomSignatureRuleSystemDefinedEventTypeId.
+// The GraphQL type's documentation follows.
+//
+// Identifies a threat-type category (TYPE) or a specific rule (SUB_TYPE)
+type CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId struct {
+	// Discriminator: TYPE for a threat-type category, SUB_TYPE for a specific rule
+	TypeIdType CustomSignatureRuleSystemDefinedEventTypeIdType `json:"typeIdType"`
+	// Threat-type category id (set when typeIdType is TYPE)
+	EventTypeId *string `json:"eventTypeId"`
+	// Specific rule id within a category (set when typeIdType is SUB_TYPE)
+	EventSubTypeId *string `json:"eventSubTypeId"`
+}
+
+// GetTypeIdType returns CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId.TypeIdType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId) GetTypeIdType() CustomSignatureRuleSystemDefinedEventTypeIdType {
+	return v.TypeIdType
+}
+
+// GetEventTypeId returns CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId.EventTypeId, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId) GetEventTypeId() *string {
+	return v.EventTypeId
+}
+
+// GetEventSubTypeId returns CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId.EventSubTypeId, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventConditionSystemDefinedEventsCustomSignatureRuleSystemDefinedEventTypeId) GetEventSubTypeId() *string {
+	return v.EventSubTypeId
+}
+
+// CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpAbuseVelocityExpression.
+type CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression struct {
+	// Minimum IP abuse velocity applicable
+	MinIpAbuseVelocity CustomSignatureRuleIpAbuseVelocity `json:"minIpAbuseVelocity"`
+}
+
+// GetMinIpAbuseVelocity returns CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression.MinIpAbuseVelocity, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression) GetMinIpAbuseVelocity() CustomSignatureRuleIpAbuseVelocity {
+	return v.MinIpAbuseVelocity
+}
+
+// CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpAddressExpression.
+type CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression struct {
+	// List of IP addresses
+	IpAddresses []*string `json:"ipAddresses"`
+	// List of CIDR IP ranges
+	CidrIpRanges []*string `json:"cidrIpRanges"`
+	// IP address expression type
+	IpAddressExpressionType *CustomSignatureRuleIpAddressExpressionType `json:"ipAddressExpressionType"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetIpAddresses returns CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression.IpAddresses, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression) GetIpAddresses() []*string {
+	return v.IpAddresses
+}
+
+// GetCidrIpRanges returns CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression.CidrIpRanges, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression) GetCidrIpRanges() []*string {
+	return v.CidrIpRanges
+}
+
+// GetIpAddressExpressionType returns CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression.IpAddressExpressionType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression) GetIpAddressExpressionType() *CustomSignatureRuleIpAddressExpressionType {
+	return v.IpAddressExpressionType
+}
+
+// GetExclude returns CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpAsnExpression.
+type CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression struct {
+	// List of IP ASN regexes
+	IpAsnRegexes []*string `json:"ipAsnRegexes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetIpAsnRegexes returns CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression.IpAsnRegexes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression) GetIpAsnRegexes() []*string {
+	return v.IpAsnRegexes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpConnectionTypeExpression.
+type CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression struct {
+	// List of IP connection types
+	IpConnectionTypes []*CustomSignatureRuleIpConnectionType `json:"ipConnectionTypes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetIpConnectionTypes returns CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression.IpConnectionTypes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression) GetIpConnectionTypes() []*CustomSignatureRuleIpConnectionType {
+	return v.IpConnectionTypes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpOrganisationExpression.
+type CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression struct {
+	// List of IP organisation regexes
+	IpOrganisationRegexes []*string `json:"ipOrganisationRegexes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetIpOrganisationRegexes returns CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression.IpOrganisationRegexes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression) GetIpOrganisationRegexes() []*string {
+	return v.IpOrganisationRegexes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpReputationExpression.
+type CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression struct {
+	// Minimum IP reputation severity applicable
+	MinIpReputationSeverity CustomSignatureRuleIpReputationSeverity `json:"minIpReputationSeverity"`
+}
+
+// GetMinIpReputationSeverity returns CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression.MinIpReputationSeverity, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression) GetMinIpReputationSeverity() CustomSignatureRuleIpReputationSeverity {
+	return v.MinIpReputationSeverity
+}
+
+// CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression includes the requested fields of the GraphQL type CustomSignatureRuleIpTypeExpression.
+type CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression struct {
+	// List of IP types applicable
+	IpTypes []*CustomSignatureRuleIpType `json:"ipTypes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetIpTypes returns CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression.IpTypes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression) GetIpTypes() []*CustomSignatureRuleIpType {
+	return v.IpTypes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression includes the requested fields of the GraphQL type CustomSignatureRuleKeyValueExpression.
+type CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression struct {
+	KeyValueTag        CustomSignatureRuleKeyValueTag    `json:"keyValueTag"`
+	MatchKey           string                            `json:"matchKey"`
+	MatchValue         string                            `json:"matchValue"`
+	KeyMatchOperator   CustomSignatureRuleMatchOperator  `json:"keyMatchOperator"`
+	ValueMatchOperator CustomSignatureRuleMatchOperator  `json:"valueMatchOperator"`
+	MatchCategory      *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+}
+
+// GetKeyValueTag returns CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression.KeyValueTag, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetKeyValueTag() CustomSignatureRuleKeyValueTag {
+	return v.KeyValueTag
+}
+
+// GetMatchKey returns CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetMatchKey() string {
+	return v.MatchKey
+}
+
+// GetMatchValue returns CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetMatchValue() string {
+	return v.MatchValue
+}
+
+// GetKeyMatchOperator returns CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression.KeyMatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetKeyMatchOperator() CustomSignatureRuleMatchOperator {
+	return v.KeyMatchOperator
+}
+
+// GetValueMatchOperator returns CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression.ValueMatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetValueMatchOperator() CustomSignatureRuleMatchOperator {
+	return v.ValueMatchOperator
+}
+
+// GetMatchCategory returns CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.MatchCategory
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression includes the requested fields of the GraphQL type CustomSignatureRuleLhsRhsKeysExpression.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression struct {
+	// This is the outer level match operator between the lhs and the rhs expressions
+	MatchOperator CustomSignatureRuleMatchOperator `json:"matchOperator"`
+	// Either of keyLhsExpression or attributeLhsExpression needs to be present
+	KeyLhsExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression `json:"keyLhsExpression"`
+	// Either of keyRhsExpression or attributeRhsExpression needs to be present
+	KeyRhsExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression `json:"keyRhsExpression"`
+	// The now-deprecated lhs component of the LhsRhsKeysExpression
+	LhsKeyExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression `json:"lhsKeyExpression"`
+	// The now-deprecated rhs component of the LhsRhsKeysExpression
+	RhsKeyExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression `json:"rhsKeyExpression"`
+	// Either of attributeLhsExpression or keyLhsExpression needs to be present
+	AttributeLhsExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition `json:"attributeLhsExpression"`
+	// Either of attributeRhsExpression or keyRhsExpression needs to be present
+	AttributeRhsExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition `json:"attributeRhsExpression"`
+}
+
+// GetMatchOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetMatchOperator() CustomSignatureRuleMatchOperator {
+	return v.MatchOperator
+}
+
+// GetKeyLhsExpression returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.KeyLhsExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetKeyLhsExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression {
+	return v.KeyLhsExpression
+}
+
+// GetKeyRhsExpression returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.KeyRhsExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetKeyRhsExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression {
+	return v.KeyRhsExpression
+}
+
+// GetLhsKeyExpression returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.LhsKeyExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetLhsKeyExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression {
+	return v.LhsKeyExpression
+}
+
+// GetRhsKeyExpression returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.RhsKeyExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetRhsKeyExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression {
+	return v.RhsKeyExpression
+}
+
+// GetAttributeLhsExpression returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.AttributeLhsExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetAttributeLhsExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition {
+	return v.AttributeLhsExpression
+}
+
+// GetAttributeRhsExpression returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression.AttributeRhsExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression) GetAttributeRhsExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition {
+	return v.AttributeRhsExpression
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition includes the requested fields of the GraphQL type CustomSignatureStringMatchCondition.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition struct {
+	// Key match operator
+	Operator CustomSignatureRuleMatchOperator `json:"operator"`
+	// Match key
+	Value string `json:"value"`
+}
+
+// GetOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition.Operator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition) GetOperator() CustomSignatureRuleMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition.Value, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeLhsExpressionCustomSignatureStringMatchCondition) GetValue() string {
+	return v.Value
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition includes the requested fields of the GraphQL type CustomSignatureStringMatchCondition.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition struct {
+	// Key match operator
+	Operator CustomSignatureRuleMatchOperator `json:"operator"`
+	// Match key
+	Value string `json:"value"`
+}
+
+// GetOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition.Operator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition) GetOperator() CustomSignatureRuleMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition.Value, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionAttributeRhsExpressionCustomSignatureStringMatchCondition) GetValue() string {
+	return v.Value
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression includes the requested fields of the GraphQL type CustomSignatureRuleMatchExpression.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression struct {
+	CustomSignatureMatchExpressionFields `json:"-"`
+}
+
+// GetMatchCategory returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.CustomSignatureMatchExpressionFields.MatchCategory
+}
+
+// GetMatchKey returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureRuleMatchKey {
+	return v.CustomSignatureMatchExpressionFields.MatchKey
+}
+
+// GetMatchOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) GetMatchOperator() *CustomSignatureRuleMatchOperator {
+	return v.CustomSignatureMatchExpressionFields.MatchOperator
+}
+
+// GetMatchValue returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) GetMatchValue() *string {
+	return v.CustomSignatureMatchExpressionFields.MatchValue
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CustomSignatureMatchExpressionFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression struct {
+	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+
+	MatchKey CustomSignatureRuleMatchKey `json:"matchKey"`
+
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
+
+	MatchValue *string `json:"matchValue"`
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression) __premarshalJSON() (*__premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression, error) {
+	var retval __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyLhsExpressionCustomSignatureRuleMatchExpression
+
+	retval.MatchCategory = v.CustomSignatureMatchExpressionFields.MatchCategory
+	retval.MatchKey = v.CustomSignatureMatchExpressionFields.MatchKey
+	retval.MatchOperator = v.CustomSignatureMatchExpressionFields.MatchOperator
+	retval.MatchValue = v.CustomSignatureMatchExpressionFields.MatchValue
+	return &retval, nil
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression includes the requested fields of the GraphQL type CustomSignatureRuleMatchExpression.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression struct {
+	CustomSignatureMatchExpressionFields `json:"-"`
+}
+
+// GetMatchCategory returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.CustomSignatureMatchExpressionFields.MatchCategory
+}
+
+// GetMatchKey returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureRuleMatchKey {
+	return v.CustomSignatureMatchExpressionFields.MatchKey
+}
+
+// GetMatchOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) GetMatchOperator() *CustomSignatureRuleMatchOperator {
+	return v.CustomSignatureMatchExpressionFields.MatchOperator
+}
+
+// GetMatchValue returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) GetMatchValue() *string {
+	return v.CustomSignatureMatchExpressionFields.MatchValue
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CustomSignatureMatchExpressionFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression struct {
+	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+
+	MatchKey CustomSignatureRuleMatchKey `json:"matchKey"`
+
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
+
+	MatchValue *string `json:"matchValue"`
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression) __premarshalJSON() (*__premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression, error) {
+	var retval __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionKeyRhsExpressionCustomSignatureRuleMatchExpression
+
+	retval.MatchCategory = v.CustomSignatureMatchExpressionFields.MatchCategory
+	retval.MatchKey = v.CustomSignatureMatchExpressionFields.MatchKey
+	retval.MatchOperator = v.CustomSignatureMatchExpressionFields.MatchOperator
+	retval.MatchValue = v.CustomSignatureMatchExpressionFields.MatchValue
+	return &retval, nil
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression includes the requested fields of the GraphQL type CustomSignatureRuleMatchExpression.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression struct {
+	CustomSignatureMatchExpressionFields `json:"-"`
+}
+
+// GetMatchCategory returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.CustomSignatureMatchExpressionFields.MatchCategory
+}
+
+// GetMatchKey returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureRuleMatchKey {
+	return v.CustomSignatureMatchExpressionFields.MatchKey
+}
+
+// GetMatchOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchOperator() *CustomSignatureRuleMatchOperator {
+	return v.CustomSignatureMatchExpressionFields.MatchOperator
+}
+
+// GetMatchValue returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchValue() *string {
+	return v.CustomSignatureMatchExpressionFields.MatchValue
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CustomSignatureMatchExpressionFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression struct {
+	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+
+	MatchKey CustomSignatureRuleMatchKey `json:"matchKey"`
+
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
+
+	MatchValue *string `json:"matchValue"`
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression) __premarshalJSON() (*__premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression, error) {
+	var retval __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionLhsKeyExpressionCustomSignatureRuleMatchExpression
+
+	retval.MatchCategory = v.CustomSignatureMatchExpressionFields.MatchCategory
+	retval.MatchKey = v.CustomSignatureMatchExpressionFields.MatchKey
+	retval.MatchOperator = v.CustomSignatureMatchExpressionFields.MatchOperator
+	retval.MatchValue = v.CustomSignatureMatchExpressionFields.MatchValue
+	return &retval, nil
+}
+
+// CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression includes the requested fields of the GraphQL type CustomSignatureRuleMatchExpression.
+type CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression struct {
+	CustomSignatureMatchExpressionFields `json:"-"`
+}
+
+// GetMatchCategory returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.CustomSignatureMatchExpressionFields.MatchCategory
+}
+
+// GetMatchKey returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureRuleMatchKey {
+	return v.CustomSignatureMatchExpressionFields.MatchKey
+}
+
+// GetMatchOperator returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchOperator() *CustomSignatureRuleMatchOperator {
+	return v.CustomSignatureMatchExpressionFields.MatchOperator
+}
+
+// GetMatchValue returns CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) GetMatchValue() *string {
+	return v.CustomSignatureMatchExpressionFields.MatchValue
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CustomSignatureMatchExpressionFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression struct {
+	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+
+	MatchKey CustomSignatureRuleMatchKey `json:"matchKey"`
+
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
+
+	MatchValue *string `json:"matchValue"`
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression) __premarshalJSON() (*__premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression, error) {
+	var retval __premarshalCustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpressionRhsKeyExpressionCustomSignatureRuleMatchExpression
+
+	retval.MatchCategory = v.CustomSignatureMatchExpressionFields.MatchCategory
+	retval.MatchKey = v.CustomSignatureMatchExpressionFields.MatchKey
+	retval.MatchOperator = v.CustomSignatureMatchExpressionFields.MatchOperator
+	retval.MatchValue = v.CustomSignatureMatchExpressionFields.MatchValue
+	return &retval, nil
+}
+
+// CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression includes the requested fields of the GraphQL type CustomSignatureRuleMatchExpression.
+type CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression struct {
+	MatchKey      CustomSignatureRuleMatchKey       `json:"matchKey"`
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
+	MatchValue    *string                           `json:"matchValue"`
+	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+}
+
+// GetMatchKey returns CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureRuleMatchKey {
+	return v.MatchKey
+}
+
+// GetMatchOperator returns CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression) GetMatchOperator() *CustomSignatureRuleMatchOperator {
+	return v.MatchOperator
+}
+
+// GetMatchValue returns CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression) GetMatchValue() *string {
+	return v.MatchValue
+}
+
+// GetMatchCategory returns CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.MatchCategory
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression includes the requested fields of the GraphQL type CustomSignatureRuleRegionExpression.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression struct {
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+	// List of region identifiers
+	RegionIdentifiers []*CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier `json:"regionIdentifiers"`
+}
+
+// GetExclude returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// GetRegionIdentifiers returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression.RegionIdentifiers, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression) GetRegionIdentifiers() []*CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier {
+	return v.RegionIdentifiers
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier struct {
+	// Type of region identifier: COUNTRY, STATE, or CITY
+	RegionIdentifierType *CustomSignatureRuleRegionIdentifierType `json:"regionIdentifierType"`
+	// Country ISO code for region identifier. Deprecated - Use countryRegionIdentifier instead
+	CountryIsoCode *string `json:"countryIsoCode"`
+	// Country region identifier, set when regionIdentifierType is COUNTRY
+	CountryRegionIdentifier *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCountryRegionIdentifierCustomSignatureRuleCountryRegionIdentifier `json:"countryRegionIdentifier"`
+	// State region identifier, set when regionIdentifierType is STATE
+	StateRegionIdentifier *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier `json:"stateRegionIdentifier"`
+	// City region identifier, set when regionIdentifierType is CITY
+	CityRegionIdentifier *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier `json:"cityRegionIdentifier"`
+}
+
+// GetRegionIdentifierType returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier.RegionIdentifierType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier) GetRegionIdentifierType() *CustomSignatureRuleRegionIdentifierType {
+	return v.RegionIdentifierType
+}
+
+// GetCountryIsoCode returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier.CountryIsoCode, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier) GetCountryIsoCode() *string {
+	return v.CountryIsoCode
+}
+
+// GetCountryRegionIdentifier returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier.CountryRegionIdentifier, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier) GetCountryRegionIdentifier() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCountryRegionIdentifierCustomSignatureRuleCountryRegionIdentifier {
+	return v.CountryRegionIdentifier
+}
+
+// GetStateRegionIdentifier returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier.StateRegionIdentifier, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier) GetStateRegionIdentifier() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier {
+	return v.StateRegionIdentifier
+}
+
+// GetCityRegionIdentifier returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier.CityRegionIdentifier, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifier) GetCityRegionIdentifier() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier {
+	return v.CityRegionIdentifier
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleCityRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier struct {
+	// Exact city name
+	Name *string `json:"name"`
+	// Regex pattern for city name matching
+	NameRegex *string `json:"nameRegex"`
+	// Optional parent state for hierarchical region matching
+	State *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier `json:"state"`
+}
+
+// GetName returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier.Name, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier) GetName() *string {
+	return v.Name
+}
+
+// GetNameRegex returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier.NameRegex, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier) GetNameRegex() *string {
+	return v.NameRegex
+}
+
+// GetState returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier.State, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifier) GetState() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier {
+	return v.State
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleStateRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier struct {
+	// Exact state name
+	Name *string `json:"name"`
+	// Regex pattern for state name matching
+	NameRegex *string `json:"nameRegex"`
+	// Optional parent country for hierarchical region matching
+	Country *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier `json:"country"`
+}
+
+// GetName returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier.Name, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier) GetName() *string {
+	return v.Name
+}
+
+// GetNameRegex returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier.NameRegex, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier) GetNameRegex() *string {
+	return v.NameRegex
+}
+
+// GetCountry returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier.Country, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifier) GetCountry() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier {
+	return v.Country
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleCountryRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier struct {
+	// Country ISO code
+	IsoCode string `json:"isoCode"`
+}
+
+// GetIsoCode returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier.IsoCode, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCityRegionIdentifierCustomSignatureRuleCityRegionIdentifierStateCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier) GetIsoCode() string {
+	return v.IsoCode
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCountryRegionIdentifierCustomSignatureRuleCountryRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleCountryRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCountryRegionIdentifierCustomSignatureRuleCountryRegionIdentifier struct {
+	// Country ISO code
+	IsoCode string `json:"isoCode"`
+}
+
+// GetIsoCode returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCountryRegionIdentifierCustomSignatureRuleCountryRegionIdentifier.IsoCode, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierCountryRegionIdentifierCustomSignatureRuleCountryRegionIdentifier) GetIsoCode() string {
+	return v.IsoCode
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleStateRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier struct {
+	// Exact state name
+	Name *string `json:"name"`
+	// Regex pattern for state name matching
+	NameRegex *string `json:"nameRegex"`
+	// Optional parent country for hierarchical region matching
+	Country *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier `json:"country"`
+}
+
+// GetName returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier.Name, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier) GetName() *string {
+	return v.Name
+}
+
+// GetNameRegex returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier.NameRegex, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier) GetNameRegex() *string {
+	return v.NameRegex
+}
+
+// GetCountry returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier.Country, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifier) GetCountry() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier {
+	return v.Country
+}
+
+// CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier includes the requested fields of the GraphQL type CustomSignatureRuleCountryRegionIdentifier.
+type CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier struct {
+	// Country ISO code
+	IsoCode string `json:"isoCode"`
+}
+
+// GetIsoCode returns CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier.IsoCode, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpressionRegionIdentifiersCustomSignatureRuleRegionIdentifierStateRegionIdentifierCustomSignatureRuleStateRegionIdentifierCountryCustomSignatureRuleCountryRegionIdentifier) GetIsoCode() string {
+	return v.IsoCode
+}
+
+// CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression includes the requested fields of the GraphQL type CustomSignatureRuleRequestScannerTypeExpression.
+type CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression struct {
+	// List of scanner types
+	ScannerTypes []*string `json:"scannerTypes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetScannerTypes returns CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression.ScannerTypes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression) GetScannerTypes() []*string {
+	return v.ScannerTypes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression includes the requested fields of the GraphQL type CustomSignatureRuleScopeExpression.
+type CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression struct {
+	// Exclude field for scope expression in custom signature rule
+	Exclude *bool `json:"exclude"`
+	// Scope expression of type URL
+	UrlScope *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionUrlScopeCustomSignatureUrlScopeExpression `json:"urlScope"`
+	// Scope expression of type ENTITY
+	EntityScope *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression `json:"entityScope"`
+	// Scope expression of type LABEL
+	LabelScope *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression `json:"labelScope"`
+}
+
+// GetExclude returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// GetUrlScope returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression.UrlScope, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression) GetUrlScope() *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionUrlScopeCustomSignatureUrlScopeExpression {
+	return v.UrlScope
+}
+
+// GetEntityScope returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression.EntityScope, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression) GetEntityScope() *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression {
+	return v.EntityScope
+}
+
+// GetLabelScope returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression.LabelScope, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression) GetLabelScope() *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression {
+	return v.LabelScope
+}
+
+// CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression includes the requested fields of the GraphQL type CustomSignatureRuleEntityScopeExpression.
+type CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression struct {
+	// Entity type for entity scope expression type of custom signature rule
+	EntityType CustomSignatureRuleEntityType `json:"entityType"`
+	// Entity ids for entity scope expression type of custom signature rule
+	EntityIds []*string `json:"entityIds"`
+}
+
+// GetEntityType returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression.EntityType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression) GetEntityType() CustomSignatureRuleEntityType {
+	return v.EntityType
+}
+
+// GetEntityIds returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression.EntityIds, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionEntityScopeCustomSignatureRuleEntityScopeExpression) GetEntityIds() []*string {
+	return v.EntityIds
+}
+
+// CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression includes the requested fields of the GraphQL type CustomSignatureRuleLabelScopeExpression.
+type CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression struct {
+	// Label type for label scope expression type of custom signature rule
+	LabelType CustomSignatureRuleLabelType `json:"labelType"`
+	// Label ids for label scope expression type of custom signature rule
+	LabelIds []*string `json:"labelIds"`
+}
+
+// GetLabelType returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression.LabelType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression) GetLabelType() CustomSignatureRuleLabelType {
+	return v.LabelType
+}
+
+// GetLabelIds returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression.LabelIds, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionLabelScopeCustomSignatureRuleLabelScopeExpression) GetLabelIds() []*string {
+	return v.LabelIds
+}
+
+// CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionUrlScopeCustomSignatureUrlScopeExpression includes the requested fields of the GraphQL type CustomSignatureUrlScopeExpression.
+type CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionUrlScopeCustomSignatureUrlScopeExpression struct {
+	// Url regexes for url type scope expression of custom signature rule
+	UrlRegexes []*string `json:"urlRegexes"`
+}
+
+// GetUrlRegexes returns CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionUrlScopeCustomSignatureUrlScopeExpression.UrlRegexes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpressionUrlScopeCustomSignatureUrlScopeExpression) GetUrlRegexes() []*string {
+	return v.UrlRegexes
+}
+
+// CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression includes the requested fields of the GraphQL type CustomSignatureRuleUserAgentExpression.
+type CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression struct {
+	// List of user agents
+	UserAgents []*string `json:"userAgents"`
+	// List of user agent regexes
+	UserAgentRegexes []*string `json:"userAgentRegexes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetUserAgents returns CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression.UserAgents, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression) GetUserAgents() []*string {
+	return v.UserAgents
+}
+
+// GetUserAgentRegexes returns CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression.UserAgentRegexes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression) GetUserAgentRegexes() []*string {
+	return v.UserAgentRegexes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
+// CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression includes the requested fields of the GraphQL type CustomSignatureRuleUserIdExpression.
+type CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression struct {
+	// List of user IDs
+	UserIds []*string `json:"userIds"`
+	// List of user ID regexes
+	UserIdRegexes []*string `json:"userIdRegexes"`
+	// Boolean denoting exclude condition
+	Exclude *bool `json:"exclude"`
+}
+
+// GetUserIds returns CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression.UserIds, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression) GetUserIds() []*string {
+	return v.UserIds
+}
+
+// GetUserIdRegexes returns CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression.UserIdRegexes, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression) GetUserIdRegexes() []*string {
+	return v.UserIdRegexes
+}
+
+// GetExclude returns CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression.Exclude, and is useful for accessing the field via an interface.
+func (v *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression) GetExclude() *bool {
+	return v.Exclude
+}
+
 // CustomSignatureFields includes the GraphQL fields of CustomSignatureRule requested by the fragment CustomSignatureFields.
 type CustomSignatureFields struct {
 	Id                         string                                                           `json:"id"`
@@ -2254,6 +3526,7 @@ type CustomSignatureFields struct {
 	BlockingExpirationDuration *string                                                          `json:"blockingExpirationDuration"`
 	BlockingExpirationTime     *string                                                          `json:"blockingExpirationTime"`
 	RuleSource                 *CustomSignatureRuleSource                                       `json:"ruleSource"`
+	AuditDetails               *CustomSignatureFieldsAuditDetails                               `json:"auditDetails"`
 	RuleEffect                 CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect         `json:"ruleEffect"`
 	RuleDefinition             CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinition `json:"ruleDefinition"`
 	RuleScope                  *CustomSignatureFieldsRuleScopeCustomSignatureRuleScope          `json:"ruleScope"`
@@ -2285,6 +3558,11 @@ func (v *CustomSignatureFields) GetBlockingExpirationTime() *string { return v.B
 // GetRuleSource returns CustomSignatureFields.RuleSource, and is useful for accessing the field via an interface.
 func (v *CustomSignatureFields) GetRuleSource() *CustomSignatureRuleSource { return v.RuleSource }
 
+// GetAuditDetails returns CustomSignatureFields.AuditDetails, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFields) GetAuditDetails() *CustomSignatureFieldsAuditDetails {
+	return v.AuditDetails
+}
+
 // GetRuleEffect returns CustomSignatureFields.RuleEffect, and is useful for accessing the field via an interface.
 func (v *CustomSignatureFields) GetRuleEffect() CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect {
 	return v.RuleEffect
@@ -2299,6 +3577,37 @@ func (v *CustomSignatureFields) GetRuleDefinition() CustomSignatureFieldsRuleDef
 func (v *CustomSignatureFields) GetRuleScope() *CustomSignatureFieldsRuleScopeCustomSignatureRuleScope {
 	return v.RuleScope
 }
+
+// CustomSignatureFieldsAuditDetails includes the requested fields of the GraphQL type AuditDetails.
+// The GraphQL type's documentation follows.
+//
+// Audit information for a rule including creation and update details
+type CustomSignatureFieldsAuditDetails struct {
+	// Details about when and by whom the rule was created
+	CreationDetails *CustomSignatureFieldsAuditDetailsCreationDetails `json:"creationDetails"`
+}
+
+// GetCreationDetails returns CustomSignatureFieldsAuditDetails.CreationDetails, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsAuditDetails) GetCreationDetails() *CustomSignatureFieldsAuditDetailsCreationDetails {
+	return v.CreationDetails
+}
+
+// CustomSignatureFieldsAuditDetailsCreationDetails includes the requested fields of the GraphQL type CreationDetails.
+// The GraphQL type's documentation follows.
+//
+// Details about when and by whom a rule was created
+type CustomSignatureFieldsAuditDetailsCreationDetails struct {
+	// Timestamp when the rule was created
+	CreatedAt *string `json:"createdAt"`
+	// Email address of the user who created the rule
+	CreatedBy *string `json:"createdBy"`
+}
+
+// GetCreatedAt returns CustomSignatureFieldsAuditDetailsCreationDetails.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsAuditDetailsCreationDetails) GetCreatedAt() *string { return v.CreatedAt }
+
+// GetCreatedBy returns CustomSignatureFieldsAuditDetailsCreationDetails.CreatedBy, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsAuditDetailsCreationDetails) GetCreatedBy() *string { return v.CreatedBy }
 
 // CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinition includes the requested fields of the GraphQL type CustomSignatureRuleDefinition.
 type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinition struct {
@@ -2334,170 +3643,440 @@ func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseG
 
 // CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest includes the requested fields of the GraphQL type CustomSignatureRuleClauseRequest.
 type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest struct {
-	ClauseType                  CustomSignatureRuleClauseType                                                                                                                                                                                              `json:"clauseType"`
-	MatchExpression             *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression                         `json:"matchExpression"`
-	KeyValueExpression          *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression                   `json:"keyValueExpression"`
-	AttributeKeyValueExpression *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression `json:"attributeKeyValueExpression"`
-	// Custom sec rule
-	CustomSecRule *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestCustomSecRuleCustomSignatureSecRule `json:"customSecRule"`
+	CustomSignatureClauseFields `json:"-"`
+	// Nested clause group schema for a custom signature rule
+	ClauseGroup *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup `json:"clauseGroup"`
+}
+
+// GetClauseGroup returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.ClauseGroup, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetClauseGroup() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup {
+	return v.ClauseGroup
 }
 
 // GetClauseType returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.ClauseType, and is useful for accessing the field via an interface.
 func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetClauseType() CustomSignatureRuleClauseType {
-	return v.ClauseType
+	return v.CustomSignatureClauseFields.ClauseType
 }
 
 // GetMatchExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.MatchExpression, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetMatchExpression() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression {
-	return v.MatchExpression
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetMatchExpression() *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression {
+	return v.CustomSignatureClauseFields.MatchExpression
 }
 
 // GetKeyValueExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.KeyValueExpression, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetKeyValueExpression() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression {
-	return v.KeyValueExpression
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetKeyValueExpression() *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression {
+	return v.CustomSignatureClauseFields.KeyValueExpression
 }
 
 // GetAttributeKeyValueExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.AttributeKeyValueExpression, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetAttributeKeyValueExpression() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression {
-	return v.AttributeKeyValueExpression
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetAttributeKeyValueExpression() *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression {
+	return v.CustomSignatureClauseFields.AttributeKeyValueExpression
 }
 
 // GetCustomSecRule returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.CustomSecRule, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetCustomSecRule() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestCustomSecRuleCustomSignatureSecRule {
-	return v.CustomSecRule
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetCustomSecRule() *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule {
+	return v.CustomSignatureClauseFields.CustomSecRule
 }
 
-// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression includes the requested fields of the GraphQL type CustomSignatureRuleAttributeKeyValueExpression.
-type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression struct {
-	// Key condition
-	KeyCondition *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition `json:"keyCondition"`
-	// Value condition
-	ValueCondition *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition `json:"valueCondition"`
+// GetEventCondition returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.EventCondition, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetEventCondition() *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition {
+	return v.CustomSignatureClauseFields.EventCondition
 }
 
-// GetKeyCondition returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression.KeyCondition, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression) GetKeyCondition() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition {
-	return v.KeyCondition
+// GetLhsRhsKeysExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.LhsRhsKeysExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetLhsRhsKeysExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression {
+	return v.CustomSignatureClauseFields.LhsRhsKeysExpression
 }
 
-// GetValueCondition returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression.ValueCondition, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression) GetValueCondition() *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition {
-	return v.ValueCondition
+// GetRegionExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.RegionExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetRegionExpression() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression {
+	return v.CustomSignatureClauseFields.RegionExpression
 }
 
-// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition includes the requested fields of the GraphQL type CustomSignatureStringMatchCondition.
-type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition struct {
-	// Key match operator
-	Operator CustomSignatureRuleMatchOperator `json:"operator"`
-	// Match key
-	Value string `json:"value"`
+// GetIpAddressExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpAddressExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpAddressExpression() *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression {
+	return v.CustomSignatureClauseFields.IpAddressExpression
 }
 
-// GetOperator returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition.Operator, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition) GetOperator() CustomSignatureRuleMatchOperator {
-	return v.Operator
+// GetIpTypeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpTypeExpression() *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression {
+	return v.CustomSignatureClauseFields.IpTypeExpression
 }
 
-// GetValue returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition.Value, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionKeyConditionCustomSignatureStringMatchCondition) GetValue() string {
-	return v.Value
+// GetIpReputationExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpReputationExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpReputationExpression() *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression {
+	return v.CustomSignatureClauseFields.IpReputationExpression
 }
 
-// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition includes the requested fields of the GraphQL type CustomSignatureStringMatchCondition.
-type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition struct {
-	// Key match operator
-	Operator CustomSignatureRuleMatchOperator `json:"operator"`
-	// Match key
-	Value string `json:"value"`
+// GetIpConnectionTypeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpConnectionTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpConnectionTypeExpression() *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression {
+	return v.CustomSignatureClauseFields.IpConnectionTypeExpression
 }
 
-// GetOperator returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition.Operator, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition) GetOperator() CustomSignatureRuleMatchOperator {
-	return v.Operator
+// GetIpOrganisationExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpOrganisationExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpOrganisationExpression() *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression {
+	return v.CustomSignatureClauseFields.IpOrganisationExpression
 }
 
-// GetValue returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition.Value, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpressionValueConditionCustomSignatureStringMatchCondition) GetValue() string {
-	return v.Value
+// GetIpAsnExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpAsnExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpAsnExpression() *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression {
+	return v.CustomSignatureClauseFields.IpAsnExpression
 }
 
-// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestCustomSecRuleCustomSignatureSecRule includes the requested fields of the GraphQL type CustomSignatureSecRule.
-type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestCustomSecRuleCustomSignatureSecRule struct {
-	// Input sec rule string
-	InputSecRuleString *string `json:"inputSecRuleString"`
+// GetIpAbuseVelocityExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpAbuseVelocityExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpAbuseVelocityExpression() *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression {
+	return v.CustomSignatureClauseFields.IpAbuseVelocityExpression
 }
 
-// GetInputSecRuleString returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestCustomSecRuleCustomSignatureSecRule.InputSecRuleString, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestCustomSecRuleCustomSignatureSecRule) GetInputSecRuleString() *string {
-	return v.InputSecRuleString
+// GetUserIdExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.UserIdExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetUserIdExpression() *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression {
+	return v.CustomSignatureClauseFields.UserIdExpression
 }
 
-// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression includes the requested fields of the GraphQL type CustomSignatureRuleKeyValueExpression.
-type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression struct {
-	KeyValueTag        CustomSignatureRuleKeyValueTag    `json:"keyValueTag"`
-	MatchKey           string                            `json:"matchKey"`
-	MatchValue         string                            `json:"matchValue"`
-	KeyMatchOperator   CustomSignatureRuleMatchOperator  `json:"keyMatchOperator"`
-	ValueMatchOperator CustomSignatureRuleMatchOperator  `json:"valueMatchOperator"`
-	MatchCategory      *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+// GetEmailDomainExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.EmailDomainExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetEmailDomainExpression() *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression {
+	return v.CustomSignatureClauseFields.EmailDomainExpression
 }
 
-// GetKeyValueTag returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression.KeyValueTag, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetKeyValueTag() CustomSignatureRuleKeyValueTag {
-	return v.KeyValueTag
+// GetUserAgentExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.UserAgentExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetUserAgentExpression() *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression {
+	return v.CustomSignatureClauseFields.UserAgentExpression
 }
 
-// GetMatchKey returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression.MatchKey, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetMatchKey() string {
-	return v.MatchKey
+// GetRequestScannerTypeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.RequestScannerTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetRequestScannerTypeExpression() *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression {
+	return v.CustomSignatureClauseFields.RequestScannerTypeExpression
 }
 
-// GetMatchValue returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression.MatchValue, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetMatchValue() string {
-	return v.MatchValue
+// GetScopeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.ScopeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetScopeExpression() *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression {
+	return v.CustomSignatureClauseFields.ScopeExpression
 }
 
-// GetKeyMatchOperator returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression.KeyMatchOperator, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetKeyMatchOperator() CustomSignatureRuleMatchOperator {
-	return v.KeyMatchOperator
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CustomSignatureClauseFields)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
-// GetValueMatchOperator returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression.ValueMatchOperator, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetValueMatchOperator() CustomSignatureRuleMatchOperator {
-	return v.ValueMatchOperator
+type __premarshalCustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest struct {
+	ClauseGroup *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup `json:"clauseGroup"`
+
+	ClauseType CustomSignatureRuleClauseType `json:"clauseType"`
+
+	MatchExpression *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression `json:"matchExpression"`
+
+	KeyValueExpression *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression `json:"keyValueExpression"`
+
+	AttributeKeyValueExpression *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression `json:"attributeKeyValueExpression"`
+
+	CustomSecRule *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule `json:"customSecRule"`
+
+	EventCondition *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition `json:"eventCondition"`
+
+	LhsRhsKeysExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression `json:"lhsRhsKeysExpression"`
+
+	RegionExpression *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression `json:"regionExpression"`
+
+	IpAddressExpression *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression `json:"ipAddressExpression"`
+
+	IpTypeExpression *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression `json:"ipTypeExpression"`
+
+	IpReputationExpression *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression `json:"ipReputationExpression"`
+
+	IpConnectionTypeExpression *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression `json:"ipConnectionTypeExpression"`
+
+	IpOrganisationExpression *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression `json:"ipOrganisationExpression"`
+
+	IpAsnExpression *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression `json:"ipAsnExpression"`
+
+	IpAbuseVelocityExpression *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression `json:"ipAbuseVelocityExpression"`
+
+	UserIdExpression *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression `json:"userIdExpression"`
+
+	EmailDomainExpression *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression `json:"emailDomainExpression"`
+
+	UserAgentExpression *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression `json:"userAgentExpression"`
+
+	RequestScannerTypeExpression *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression `json:"requestScannerTypeExpression"`
+
+	ScopeExpression *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression `json:"scopeExpression"`
 }
 
-// GetMatchCategory returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression.MatchCategory, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestKeyValueExpressionCustomSignatureRuleKeyValueExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
-	return v.MatchCategory
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
 }
 
-// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression includes the requested fields of the GraphQL type CustomSignatureRuleMatchExpression.
-type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression struct {
-	MatchKey      CustomSignatureRuleMatchKey       `json:"matchKey"`
-	MatchOperator CustomSignatureRuleMatchOperator  `json:"matchOperator"`
-	MatchValue    *string                           `json:"matchValue"`
-	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) __premarshalJSON() (*__premarshalCustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest, error) {
+	var retval __premarshalCustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest
+
+	retval.ClauseGroup = v.ClauseGroup
+	retval.ClauseType = v.CustomSignatureClauseFields.ClauseType
+	retval.MatchExpression = v.CustomSignatureClauseFields.MatchExpression
+	retval.KeyValueExpression = v.CustomSignatureClauseFields.KeyValueExpression
+	retval.AttributeKeyValueExpression = v.CustomSignatureClauseFields.AttributeKeyValueExpression
+	retval.CustomSecRule = v.CustomSignatureClauseFields.CustomSecRule
+	retval.EventCondition = v.CustomSignatureClauseFields.EventCondition
+	retval.LhsRhsKeysExpression = v.CustomSignatureClauseFields.LhsRhsKeysExpression
+	retval.RegionExpression = v.CustomSignatureClauseFields.RegionExpression
+	retval.IpAddressExpression = v.CustomSignatureClauseFields.IpAddressExpression
+	retval.IpTypeExpression = v.CustomSignatureClauseFields.IpTypeExpression
+	retval.IpReputationExpression = v.CustomSignatureClauseFields.IpReputationExpression
+	retval.IpConnectionTypeExpression = v.CustomSignatureClauseFields.IpConnectionTypeExpression
+	retval.IpOrganisationExpression = v.CustomSignatureClauseFields.IpOrganisationExpression
+	retval.IpAsnExpression = v.CustomSignatureClauseFields.IpAsnExpression
+	retval.IpAbuseVelocityExpression = v.CustomSignatureClauseFields.IpAbuseVelocityExpression
+	retval.UserIdExpression = v.CustomSignatureClauseFields.UserIdExpression
+	retval.EmailDomainExpression = v.CustomSignatureClauseFields.EmailDomainExpression
+	retval.UserAgentExpression = v.CustomSignatureClauseFields.UserAgentExpression
+	retval.RequestScannerTypeExpression = v.CustomSignatureClauseFields.RequestScannerTypeExpression
+	retval.ScopeExpression = v.CustomSignatureClauseFields.ScopeExpression
+	return &retval, nil
 }
 
-// GetMatchKey returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression.MatchKey, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureRuleMatchKey {
-	return v.MatchKey
+// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup includes the requested fields of the GraphQL type CustomSignatureRuleClauseGroup.
+type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup struct {
+	ClauseOperator CustomSignatureRuleClauseOperator                                                                                                                                                                                                   `json:"clauseOperator"`
+	Clauses        []*CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest `json:"clauses"`
 }
 
-// GetMatchOperator returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression) GetMatchOperator() CustomSignatureRuleMatchOperator {
-	return v.MatchOperator
+// GetClauseOperator returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup.ClauseOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup) GetClauseOperator() CustomSignatureRuleClauseOperator {
+	return v.ClauseOperator
 }
 
-// GetMatchValue returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression.MatchValue, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression) GetMatchValue() *string {
-	return v.MatchValue
+// GetClauses returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup.Clauses, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroup) GetClauses() []*CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest {
+	return v.Clauses
 }
 
-// GetMatchCategory returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression.MatchCategory, and is useful for accessing the field via an interface.
-func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestMatchExpressionCustomSignatureRuleMatchExpression) GetMatchCategory() *CustomSignatureRuleMatchCategory {
-	return v.MatchCategory
+// CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest includes the requested fields of the GraphQL type CustomSignatureRuleClauseRequest.
+type CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest struct {
+	CustomSignatureClauseFields `json:"-"`
+}
+
+// GetClauseType returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.ClauseType, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetClauseType() CustomSignatureRuleClauseType {
+	return v.CustomSignatureClauseFields.ClauseType
+}
+
+// GetMatchExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.MatchExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetMatchExpression() *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression {
+	return v.CustomSignatureClauseFields.MatchExpression
+}
+
+// GetKeyValueExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.KeyValueExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetKeyValueExpression() *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression {
+	return v.CustomSignatureClauseFields.KeyValueExpression
+}
+
+// GetAttributeKeyValueExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.AttributeKeyValueExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetAttributeKeyValueExpression() *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression {
+	return v.CustomSignatureClauseFields.AttributeKeyValueExpression
+}
+
+// GetCustomSecRule returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.CustomSecRule, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetCustomSecRule() *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule {
+	return v.CustomSignatureClauseFields.CustomSecRule
+}
+
+// GetEventCondition returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.EventCondition, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetEventCondition() *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition {
+	return v.CustomSignatureClauseFields.EventCondition
+}
+
+// GetLhsRhsKeysExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.LhsRhsKeysExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetLhsRhsKeysExpression() *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression {
+	return v.CustomSignatureClauseFields.LhsRhsKeysExpression
+}
+
+// GetRegionExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.RegionExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetRegionExpression() *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression {
+	return v.CustomSignatureClauseFields.RegionExpression
+}
+
+// GetIpAddressExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpAddressExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpAddressExpression() *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression {
+	return v.CustomSignatureClauseFields.IpAddressExpression
+}
+
+// GetIpTypeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpTypeExpression() *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression {
+	return v.CustomSignatureClauseFields.IpTypeExpression
+}
+
+// GetIpReputationExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpReputationExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpReputationExpression() *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression {
+	return v.CustomSignatureClauseFields.IpReputationExpression
+}
+
+// GetIpConnectionTypeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpConnectionTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpConnectionTypeExpression() *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression {
+	return v.CustomSignatureClauseFields.IpConnectionTypeExpression
+}
+
+// GetIpOrganisationExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpOrganisationExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpOrganisationExpression() *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression {
+	return v.CustomSignatureClauseFields.IpOrganisationExpression
+}
+
+// GetIpAsnExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpAsnExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpAsnExpression() *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression {
+	return v.CustomSignatureClauseFields.IpAsnExpression
+}
+
+// GetIpAbuseVelocityExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.IpAbuseVelocityExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetIpAbuseVelocityExpression() *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression {
+	return v.CustomSignatureClauseFields.IpAbuseVelocityExpression
+}
+
+// GetUserIdExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.UserIdExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetUserIdExpression() *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression {
+	return v.CustomSignatureClauseFields.UserIdExpression
+}
+
+// GetEmailDomainExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.EmailDomainExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetEmailDomainExpression() *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression {
+	return v.CustomSignatureClauseFields.EmailDomainExpression
+}
+
+// GetUserAgentExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.UserAgentExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetUserAgentExpression() *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression {
+	return v.CustomSignatureClauseFields.UserAgentExpression
+}
+
+// GetRequestScannerTypeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.RequestScannerTypeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetRequestScannerTypeExpression() *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression {
+	return v.CustomSignatureClauseFields.RequestScannerTypeExpression
+}
+
+// GetScopeExpression returns CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest.ScopeExpression, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) GetScopeExpression() *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression {
+	return v.CustomSignatureClauseFields.ScopeExpression
+}
+
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.CustomSignatureClauseFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest struct {
+	ClauseType CustomSignatureRuleClauseType `json:"clauseType"`
+
+	MatchExpression *CustomSignatureClauseFieldsMatchExpressionCustomSignatureRuleMatchExpression `json:"matchExpression"`
+
+	KeyValueExpression *CustomSignatureClauseFieldsKeyValueExpressionCustomSignatureRuleKeyValueExpression `json:"keyValueExpression"`
+
+	AttributeKeyValueExpression *CustomSignatureClauseFieldsAttributeKeyValueExpressionCustomSignatureRuleAttributeKeyValueExpression `json:"attributeKeyValueExpression"`
+
+	CustomSecRule *CustomSignatureClauseFieldsCustomSecRuleCustomSignatureSecRule `json:"customSecRule"`
+
+	EventCondition *CustomSignatureClauseFieldsEventConditionCustomSignatureRuleEventCondition `json:"eventCondition"`
+
+	LhsRhsKeysExpression *CustomSignatureClauseFieldsLhsRhsKeysExpressionCustomSignatureRuleLhsRhsKeysExpression `json:"lhsRhsKeysExpression"`
+
+	RegionExpression *CustomSignatureClauseFieldsRegionExpressionCustomSignatureRuleRegionExpression `json:"regionExpression"`
+
+	IpAddressExpression *CustomSignatureClauseFieldsIpAddressExpressionCustomSignatureRuleIpAddressExpression `json:"ipAddressExpression"`
+
+	IpTypeExpression *CustomSignatureClauseFieldsIpTypeExpressionCustomSignatureRuleIpTypeExpression `json:"ipTypeExpression"`
+
+	IpReputationExpression *CustomSignatureClauseFieldsIpReputationExpressionCustomSignatureRuleIpReputationExpression `json:"ipReputationExpression"`
+
+	IpConnectionTypeExpression *CustomSignatureClauseFieldsIpConnectionTypeExpressionCustomSignatureRuleIpConnectionTypeExpression `json:"ipConnectionTypeExpression"`
+
+	IpOrganisationExpression *CustomSignatureClauseFieldsIpOrganisationExpressionCustomSignatureRuleIpOrganisationExpression `json:"ipOrganisationExpression"`
+
+	IpAsnExpression *CustomSignatureClauseFieldsIpAsnExpressionCustomSignatureRuleIpAsnExpression `json:"ipAsnExpression"`
+
+	IpAbuseVelocityExpression *CustomSignatureClauseFieldsIpAbuseVelocityExpressionCustomSignatureRuleIpAbuseVelocityExpression `json:"ipAbuseVelocityExpression"`
+
+	UserIdExpression *CustomSignatureClauseFieldsUserIdExpressionCustomSignatureRuleUserIdExpression `json:"userIdExpression"`
+
+	EmailDomainExpression *CustomSignatureClauseFieldsEmailDomainExpressionCustomSignatureRuleEmailDomainExpression `json:"emailDomainExpression"`
+
+	UserAgentExpression *CustomSignatureClauseFieldsUserAgentExpressionCustomSignatureRuleUserAgentExpression `json:"userAgentExpression"`
+
+	RequestScannerTypeExpression *CustomSignatureClauseFieldsRequestScannerTypeExpressionCustomSignatureRuleRequestScannerTypeExpression `json:"requestScannerTypeExpression"`
+
+	ScopeExpression *CustomSignatureClauseFieldsScopeExpressionCustomSignatureRuleScopeExpression `json:"scopeExpression"`
+}
+
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest) __premarshalJSON() (*__premarshalCustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest, error) {
+	var retval __premarshalCustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequestClauseGroupCustomSignatureRuleClauseGroupClausesCustomSignatureRuleClauseRequest
+
+	retval.ClauseType = v.CustomSignatureClauseFields.ClauseType
+	retval.MatchExpression = v.CustomSignatureClauseFields.MatchExpression
+	retval.KeyValueExpression = v.CustomSignatureClauseFields.KeyValueExpression
+	retval.AttributeKeyValueExpression = v.CustomSignatureClauseFields.AttributeKeyValueExpression
+	retval.CustomSecRule = v.CustomSignatureClauseFields.CustomSecRule
+	retval.EventCondition = v.CustomSignatureClauseFields.EventCondition
+	retval.LhsRhsKeysExpression = v.CustomSignatureClauseFields.LhsRhsKeysExpression
+	retval.RegionExpression = v.CustomSignatureClauseFields.RegionExpression
+	retval.IpAddressExpression = v.CustomSignatureClauseFields.IpAddressExpression
+	retval.IpTypeExpression = v.CustomSignatureClauseFields.IpTypeExpression
+	retval.IpReputationExpression = v.CustomSignatureClauseFields.IpReputationExpression
+	retval.IpConnectionTypeExpression = v.CustomSignatureClauseFields.IpConnectionTypeExpression
+	retval.IpOrganisationExpression = v.CustomSignatureClauseFields.IpOrganisationExpression
+	retval.IpAsnExpression = v.CustomSignatureClauseFields.IpAsnExpression
+	retval.IpAbuseVelocityExpression = v.CustomSignatureClauseFields.IpAbuseVelocityExpression
+	retval.UserIdExpression = v.CustomSignatureClauseFields.UserIdExpression
+	retval.EmailDomainExpression = v.CustomSignatureClauseFields.EmailDomainExpression
+	retval.UserAgentExpression = v.CustomSignatureClauseFields.UserAgentExpression
+	retval.RequestScannerTypeExpression = v.CustomSignatureClauseFields.RequestScannerTypeExpression
+	retval.ScopeExpression = v.CustomSignatureClauseFields.ScopeExpression
+	return &retval, nil
 }
 
 // CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionLabelsCustomSignatureRuleLabel includes the requested fields of the GraphQL type CustomSignatureRuleLabel.
@@ -2518,9 +4097,10 @@ func (v *CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinitionLabelsC
 
 // CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect includes the requested fields of the GraphQL type CustomSignatureRuleEffect.
 type CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect struct {
-	EventType     CustomSignatureRuleEventType                                                                                `json:"eventType"`
-	EventSeverity *CustomSignatureRuleEventSeverity                                                                           `json:"eventSeverity"`
-	Effects       []*CustomSignatureFieldsRuleEffectCustomSignatureRuleEffectEffectsCustomSignatureRuleEffectWithModification `json:"effects"`
+	EventType            CustomSignatureRuleEventType                                                                                `json:"eventType"`
+	EventSeverity        *CustomSignatureRuleEventSeverity                                                                           `json:"eventSeverity"`
+	RuleEvaluationPoints []*CustomSignatureRuleEvaluationPoint                                                                       `json:"ruleEvaluationPoints"`
+	Effects              []*CustomSignatureFieldsRuleEffectCustomSignatureRuleEffectEffectsCustomSignatureRuleEffectWithModification `json:"effects"`
 }
 
 // GetEventType returns CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect.EventType, and is useful for accessing the field via an interface.
@@ -2531,6 +4111,11 @@ func (v *CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect) GetEventType(
 // GetEventSeverity returns CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect.EventSeverity, and is useful for accessing the field via an interface.
 func (v *CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect) GetEventSeverity() *CustomSignatureRuleEventSeverity {
 	return v.EventSeverity
+}
+
+// GetRuleEvaluationPoints returns CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect.RuleEvaluationPoints, and is useful for accessing the field via an interface.
+func (v *CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect) GetRuleEvaluationPoints() []*CustomSignatureRuleEvaluationPoint {
+	return v.RuleEvaluationPoints
 }
 
 // GetEffects returns CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect.Effects, and is useful for accessing the field via an interface.
@@ -2623,6 +4208,32 @@ func (v *CustomSignatureFieldsRuleScopeCustomSignatureRuleScopeEnvironmentScopeC
 	return v.EnvironmentIds
 }
 
+// CustomSignatureMatchExpressionFields includes the GraphQL fields of CustomSignatureRuleMatchExpression requested by the fragment CustomSignatureMatchExpressionFields.
+type CustomSignatureMatchExpressionFields struct {
+	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
+	MatchKey      CustomSignatureRuleMatchKey       `json:"matchKey"`
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
+	MatchValue    *string                           `json:"matchValue"`
+}
+
+// GetMatchCategory returns CustomSignatureMatchExpressionFields.MatchCategory, and is useful for accessing the field via an interface.
+func (v *CustomSignatureMatchExpressionFields) GetMatchCategory() *CustomSignatureRuleMatchCategory {
+	return v.MatchCategory
+}
+
+// GetMatchKey returns CustomSignatureMatchExpressionFields.MatchKey, and is useful for accessing the field via an interface.
+func (v *CustomSignatureMatchExpressionFields) GetMatchKey() CustomSignatureRuleMatchKey {
+	return v.MatchKey
+}
+
+// GetMatchOperator returns CustomSignatureMatchExpressionFields.MatchOperator, and is useful for accessing the field via an interface.
+func (v *CustomSignatureMatchExpressionFields) GetMatchOperator() *CustomSignatureRuleMatchOperator {
+	return v.MatchOperator
+}
+
+// GetMatchValue returns CustomSignatureMatchExpressionFields.MatchValue, and is useful for accessing the field via an interface.
+func (v *CustomSignatureMatchExpressionFields) GetMatchValue() *string { return v.MatchValue }
+
 type CustomSignatureRuleAgentModificationType string
 
 const (
@@ -2632,6 +4243,18 @@ const (
 
 var AllCustomSignatureRuleAgentModificationType = []CustomSignatureRuleAgentModificationType{
 	CustomSignatureRuleAgentModificationTypeHeaderInjection,
+}
+
+// Category of the rule
+type CustomSignatureRuleCategory string
+
+const (
+	// CUSTOM_SIGNATURE
+	CustomSignatureRuleCategoryCustomSignature CustomSignatureRuleCategory = "CUSTOM_SIGNATURE"
+)
+
+var AllCustomSignatureRuleCategory = []CustomSignatureRuleCategory{
+	CustomSignatureRuleCategoryCustomSignature,
 }
 
 type CustomSignatureRuleClauseOperator string
@@ -2689,6 +4312,8 @@ const (
 	CustomSignatureRuleClauseTypeClauseGroup CustomSignatureRuleClauseType = "CLAUSE_GROUP"
 	// LHS_RHS_KEYS_EXPRESSION
 	CustomSignatureRuleClauseTypeLhsRhsKeysExpression CustomSignatureRuleClauseType = "LHS_RHS_KEYS_EXPRESSION"
+	// EVENT_CONDITION
+	CustomSignatureRuleClauseTypeEventCondition CustomSignatureRuleClauseType = "EVENT_CONDITION"
 )
 
 var AllCustomSignatureRuleClauseType = []CustomSignatureRuleClauseType{
@@ -2711,6 +4336,7 @@ var AllCustomSignatureRuleClauseType = []CustomSignatureRuleClauseType{
 	CustomSignatureRuleClauseTypeScopeExpression,
 	CustomSignatureRuleClauseTypeClauseGroup,
 	CustomSignatureRuleClauseTypeLhsRhsKeysExpression,
+	CustomSignatureRuleClauseTypeEventCondition,
 }
 
 type CustomSignatureRuleEffectModificationType string
@@ -2947,10 +4573,14 @@ const (
 	CustomSignatureRuleMatchKeyUrl CustomSignatureRuleMatchKey = "URL"
 	// HEADER_NAME
 	CustomSignatureRuleMatchKeyHeaderName CustomSignatureRuleMatchKey = "HEADER_NAME"
+	// HEADER
+	CustomSignatureRuleMatchKeyHeader CustomSignatureRuleMatchKey = "HEADER"
 	// HEADER_VALUE
 	CustomSignatureRuleMatchKeyHeaderValue CustomSignatureRuleMatchKey = "HEADER_VALUE"
 	// PARAMETER_NAME
 	CustomSignatureRuleMatchKeyParameterName CustomSignatureRuleMatchKey = "PARAMETER_NAME"
+	// PARAMETER
+	CustomSignatureRuleMatchKeyParameter CustomSignatureRuleMatchKey = "PARAMETER"
 	// PARAMETER_VALUE
 	CustomSignatureRuleMatchKeyParameterValue CustomSignatureRuleMatchKey = "PARAMETER_VALUE"
 	// HTTP_METHOD
@@ -2967,6 +4597,8 @@ const (
 	CustomSignatureRuleMatchKeyBodySize CustomSignatureRuleMatchKey = "BODY_SIZE"
 	// COOKIE_NAME
 	CustomSignatureRuleMatchKeyCookieName CustomSignatureRuleMatchKey = "COOKIE_NAME"
+	// COOKIE
+	CustomSignatureRuleMatchKeyCookie CustomSignatureRuleMatchKey = "COOKIE"
 	// COOKIE_VALUE
 	CustomSignatureRuleMatchKeyCookieValue CustomSignatureRuleMatchKey = "COOKIE_VALUE"
 	// QUERY_PARAMS_COUNT
@@ -2975,13 +4607,19 @@ const (
 	CustomSignatureRuleMatchKeyHeadersCount CustomSignatureRuleMatchKey = "HEADERS_COUNT"
 	// COOKIES_COUNT
 	CustomSignatureRuleMatchKeyCookiesCount CustomSignatureRuleMatchKey = "COOKIES_COUNT"
+	// BODY_PARAMETER_NAME
+	CustomSignatureRuleMatchKeyBodyParameterName CustomSignatureRuleMatchKey = "BODY_PARAMETER_NAME"
+	// QUERY_PARAMETER_NAME
+	CustomSignatureRuleMatchKeyQueryParameterName CustomSignatureRuleMatchKey = "QUERY_PARAMETER_NAME"
 )
 
 var AllCustomSignatureRuleMatchKey = []CustomSignatureRuleMatchKey{
 	CustomSignatureRuleMatchKeyUrl,
 	CustomSignatureRuleMatchKeyHeaderName,
+	CustomSignatureRuleMatchKeyHeader,
 	CustomSignatureRuleMatchKeyHeaderValue,
 	CustomSignatureRuleMatchKeyParameterName,
+	CustomSignatureRuleMatchKeyParameter,
 	CustomSignatureRuleMatchKeyParameterValue,
 	CustomSignatureRuleMatchKeyHttpMethod,
 	CustomSignatureRuleMatchKeyHost,
@@ -2990,10 +4628,13 @@ var AllCustomSignatureRuleMatchKey = []CustomSignatureRuleMatchKey{
 	CustomSignatureRuleMatchKeyBody,
 	CustomSignatureRuleMatchKeyBodySize,
 	CustomSignatureRuleMatchKeyCookieName,
+	CustomSignatureRuleMatchKeyCookie,
 	CustomSignatureRuleMatchKeyCookieValue,
 	CustomSignatureRuleMatchKeyQueryParamsCount,
 	CustomSignatureRuleMatchKeyHeadersCount,
 	CustomSignatureRuleMatchKeyCookiesCount,
+	CustomSignatureRuleMatchKeyBodyParameterName,
+	CustomSignatureRuleMatchKeyQueryParameterName,
 }
 
 type CustomSignatureRuleMatchOperator string
@@ -3015,6 +4656,8 @@ const (
 	CustomSignatureRuleMatchOperatorGreaterThan CustomSignatureRuleMatchOperator = "GREATER_THAN"
 	// LESS_THAN
 	CustomSignatureRuleMatchOperatorLessThan CustomSignatureRuleMatchOperator = "LESS_THAN"
+	// KEY_NOT_EXISTS
+	CustomSignatureRuleMatchOperatorKeyNotExists CustomSignatureRuleMatchOperator = "KEY_NOT_EXISTS"
 )
 
 var AllCustomSignatureRuleMatchOperator = []CustomSignatureRuleMatchOperator{
@@ -3026,6 +4669,24 @@ var AllCustomSignatureRuleMatchOperator = []CustomSignatureRuleMatchOperator{
 	CustomSignatureRuleMatchOperatorNotMatchRegex,
 	CustomSignatureRuleMatchOperatorGreaterThan,
 	CustomSignatureRuleMatchOperatorLessThan,
+	CustomSignatureRuleMatchOperatorKeyNotExists,
+}
+
+type CustomSignatureRuleRegionIdentifierType string
+
+const (
+	// COUNTRY
+	CustomSignatureRuleRegionIdentifierTypeCountry CustomSignatureRuleRegionIdentifierType = "COUNTRY"
+	// STATE
+	CustomSignatureRuleRegionIdentifierTypeState CustomSignatureRuleRegionIdentifierType = "STATE"
+	// CITY
+	CustomSignatureRuleRegionIdentifierTypeCity CustomSignatureRuleRegionIdentifierType = "CITY"
+)
+
+var AllCustomSignatureRuleRegionIdentifierType = []CustomSignatureRuleRegionIdentifierType{
+	CustomSignatureRuleRegionIdentifierTypeCountry,
+	CustomSignatureRuleRegionIdentifierTypeState,
+	CustomSignatureRuleRegionIdentifierTypeCity,
 }
 
 // The source of the rule, or who created the rule
@@ -3038,12 +4699,57 @@ const (
 	CustomSignatureRuleSourceTraceable CustomSignatureRuleSource = "TRACEABLE"
 	// Rule created by the Traceable system
 	CustomSignatureRuleSourceSystem CustomSignatureRuleSource = "SYSTEM"
+	// Rule created by default
+	CustomSignatureRuleSourceDefault CustomSignatureRuleSource = "DEFAULT"
 )
 
 var AllCustomSignatureRuleSource = []CustomSignatureRuleSource{
 	CustomSignatureRuleSourceCustomer,
 	CustomSignatureRuleSourceTraceable,
 	CustomSignatureRuleSourceSystem,
+	CustomSignatureRuleSourceDefault,
+}
+
+// The family of a system-defined event used in a virtual-patch EventCondition
+type CustomSignatureRuleSystemDefinedEventFamily string
+
+const (
+	// ModSecurity CRS rules
+	CustomSignatureRuleSystemDefinedEventFamilyModsec CustomSignatureRuleSystemDefinedEventFamily = "MODSEC"
+)
+
+var AllCustomSignatureRuleSystemDefinedEventFamily = []CustomSignatureRuleSystemDefinedEventFamily{
+	CustomSignatureRuleSystemDefinedEventFamilyModsec,
+}
+
+// Discriminator for a system-defined event type id
+type CustomSignatureRuleSystemDefinedEventTypeIdType string
+
+const (
+	// References a threat-type category
+	CustomSignatureRuleSystemDefinedEventTypeIdTypeType CustomSignatureRuleSystemDefinedEventTypeIdType = "TYPE"
+	// References a specific rule within a category
+	CustomSignatureRuleSystemDefinedEventTypeIdTypeSubType CustomSignatureRuleSystemDefinedEventTypeIdType = "SUB_TYPE"
+)
+
+var AllCustomSignatureRuleSystemDefinedEventTypeIdType = []CustomSignatureRuleSystemDefinedEventTypeIdType{
+	CustomSignatureRuleSystemDefinedEventTypeIdTypeType,
+	CustomSignatureRuleSystemDefinedEventTypeIdTypeSubType,
+}
+
+// The origin of the custom signature rule
+type CustomSignatureSource string
+
+const (
+	// Rule created via custom policies
+	CustomSignatureSourceCustomPolicies CustomSignatureSource = "CUSTOM_POLICIES"
+	// Rule created as a virtual patch from a DAST scan
+	CustomSignatureSourceVirtualPatch CustomSignatureSource = "VIRTUAL_PATCH"
+)
+
+var AllCustomSignatureSource = []CustomSignatureSource{
+	CustomSignatureSourceCustomPolicies,
+	CustomSignatureSourceVirtualPatch,
 }
 
 type DataSensitivity string
@@ -3401,6 +5107,8 @@ const (
 	FilterOperatorTypeGreaterThanOrEqualTo FilterOperatorType = "GREATER_THAN_OR_EQUAL_TO"
 	// LIKE
 	FilterOperatorTypeLike FilterOperatorType = "LIKE"
+	// NOT_LIKE
+	FilterOperatorTypeNotLike FilterOperatorType = "NOT_LIKE"
 	// IN
 	FilterOperatorTypeIn FilterOperatorType = "IN"
 	// NOT_IN
@@ -3413,6 +5121,10 @@ const (
 	FilterOperatorTypeContainsKeyLike FilterOperatorType = "CONTAINS_KEY_LIKE"
 	// NOT_CONTAINS_KEY
 	FilterOperatorTypeNotContainsKey FilterOperatorType = "NOT_CONTAINS_KEY"
+	// MATCH_ALL
+	FilterOperatorTypeMatchAll FilterOperatorType = "MATCH_ALL"
+	// MATCH_EXACTLY_ONE
+	FilterOperatorTypeMatchExactlyOne FilterOperatorType = "MATCH_EXACTLY_ONE"
 )
 
 var AllFilterOperatorType = []FilterOperatorType{
@@ -3423,12 +5135,15 @@ var AllFilterOperatorType = []FilterOperatorType{
 	FilterOperatorTypeGreaterThan,
 	FilterOperatorTypeGreaterThanOrEqualTo,
 	FilterOperatorTypeLike,
+	FilterOperatorTypeNotLike,
 	FilterOperatorTypeIn,
 	FilterOperatorTypeNotIn,
 	FilterOperatorTypeContainsKey,
 	FilterOperatorTypeContainsKeyValue,
 	FilterOperatorTypeContainsKeyLike,
 	FilterOperatorTypeNotContainsKey,
+	FilterOperatorTypeMatchAll,
+	FilterOperatorTypeMatchExactlyOne,
 }
 
 type FilterType string
@@ -3443,6 +5158,59 @@ const (
 var AllFilterType = []FilterType{
 	FilterTypeAttribute,
 	FilterTypeId,
+}
+
+type GenAiAnomalyDetectionConfigName string
+
+const (
+	// PROMPT_TEXT_EVASION_AND_MISDIRECTION
+	GenAiAnomalyDetectionConfigNamePromptTextEvasionAndMisdirection GenAiAnomalyDetectionConfigName = "PROMPT_TEXT_EVASION_AND_MISDIRECTION"
+	// PROMPT_INJECTION
+	GenAiAnomalyDetectionConfigNamePromptInjection GenAiAnomalyDetectionConfigName = "PROMPT_INJECTION"
+	// LLM_RATE_LIMITING
+	GenAiAnomalyDetectionConfigNameLlmRateLimiting GenAiAnomalyDetectionConfigName = "LLM_RATE_LIMITING"
+	// PII_DETECTED_IN_PROMPT
+	GenAiAnomalyDetectionConfigNamePiiDetectedInPrompt GenAiAnomalyDetectionConfigName = "PII_DETECTED_IN_PROMPT"
+	// LLM_INPUT_EXPLOSION
+	GenAiAnomalyDetectionConfigNameLlmInputExplosion GenAiAnomalyDetectionConfigName = "LLM_INPUT_EXPLOSION"
+	// LLM_MODEL_GOVERNANCE
+	GenAiAnomalyDetectionConfigNameLlmModelGovernance GenAiAnomalyDetectionConfigName = "LLM_MODEL_GOVERNANCE"
+	// CODE_DETECTED_IN_PROMPT
+	GenAiAnomalyDetectionConfigNameCodeDetectedInPrompt GenAiAnomalyDetectionConfigName = "CODE_DETECTED_IN_PROMPT"
+	// TOXIC_UNSAFE_CONTENT
+	GenAiAnomalyDetectionConfigNameToxicUnsafeContent GenAiAnomalyDetectionConfigName = "TOXIC_UNSAFE_CONTENT"
+	// AI_SENSITIVE_DATA_PROTECTION
+	GenAiAnomalyDetectionConfigNameAiSensitiveDataProtection GenAiAnomalyDetectionConfigName = "AI_SENSITIVE_DATA_PROTECTION"
+	// MCP_IP_GEO_DETECTION
+	GenAiAnomalyDetectionConfigNameMcpIpGeoDetection GenAiAnomalyDetectionConfigName = "MCP_IP_GEO_DETECTION"
+	// MCP_SCHEMA_VALIDATION
+	GenAiAnomalyDetectionConfigNameMcpSchemaValidation GenAiAnomalyDetectionConfigName = "MCP_SCHEMA_VALIDATION"
+	// MCP_TOOL_OUTPUT_INFO_DISCLOSURE
+	GenAiAnomalyDetectionConfigNameMcpToolOutputInfoDisclosure GenAiAnomalyDetectionConfigName = "MCP_TOOL_OUTPUT_INFO_DISCLOSURE"
+	// TOOL_CALL_RESPONSE_EXPLOSION
+	GenAiAnomalyDetectionConfigNameToolCallResponseExplosion GenAiAnomalyDetectionConfigName = "TOOL_CALL_RESPONSE_EXPLOSION"
+	// MCP_UNAUTHENTICATED_ACCESS
+	GenAiAnomalyDetectionConfigNameMcpUnauthenticatedAccess GenAiAnomalyDetectionConfigName = "MCP_UNAUTHENTICATED_ACCESS"
+	// PII_DETECTED_IN_TOOL_RESPONSE
+	GenAiAnomalyDetectionConfigNamePiiDetectedInToolResponse GenAiAnomalyDetectionConfigName = "PII_DETECTED_IN_TOOL_RESPONSE"
+)
+
+var AllGenAiAnomalyDetectionConfigName = []GenAiAnomalyDetectionConfigName{
+	GenAiAnomalyDetectionConfigNamePromptTextEvasionAndMisdirection,
+	GenAiAnomalyDetectionConfigNamePromptInjection,
+	GenAiAnomalyDetectionConfigNameLlmRateLimiting,
+	GenAiAnomalyDetectionConfigNamePiiDetectedInPrompt,
+	GenAiAnomalyDetectionConfigNameLlmInputExplosion,
+	GenAiAnomalyDetectionConfigNameLlmModelGovernance,
+	GenAiAnomalyDetectionConfigNameCodeDetectedInPrompt,
+	GenAiAnomalyDetectionConfigNameToxicUnsafeContent,
+	GenAiAnomalyDetectionConfigNameAiSensitiveDataProtection,
+	GenAiAnomalyDetectionConfigNameMcpIpGeoDetection,
+	GenAiAnomalyDetectionConfigNameMcpSchemaValidation,
+	GenAiAnomalyDetectionConfigNameMcpToolOutputInfoDisclosure,
+	GenAiAnomalyDetectionConfigNameToolCallResponseExplosion,
+	GenAiAnomalyDetectionConfigNameMcpUnauthenticatedAccess,
+	GenAiAnomalyDetectionConfigNamePiiDetectedInToolResponse,
 }
 
 // GetAgentTokenAgentTokenMetadataAgentTokenMetadataResultSet includes the requested fields of the GraphQL type AgentTokenMetadataResultSet.
@@ -3774,6 +5542,11 @@ func (v *GetCustomSignatureCustomSignatureRulesCustomSignatureRuleResultSetResul
 	return v.CustomSignatureFields.RuleSource
 }
 
+// GetAuditDetails returns GetCustomSignatureCustomSignatureRulesCustomSignatureRuleResultSetResultsCustomSignatureRule.AuditDetails, and is useful for accessing the field via an interface.
+func (v *GetCustomSignatureCustomSignatureRulesCustomSignatureRuleResultSetResultsCustomSignatureRule) GetAuditDetails() *CustomSignatureFieldsAuditDetails {
+	return v.CustomSignatureFields.AuditDetails
+}
+
 // GetRuleEffect returns GetCustomSignatureCustomSignatureRulesCustomSignatureRuleResultSetResultsCustomSignatureRule.RuleEffect, and is useful for accessing the field via an interface.
 func (v *GetCustomSignatureCustomSignatureRulesCustomSignatureRuleResultSetResultsCustomSignatureRule) GetRuleEffect() CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect {
 	return v.CustomSignatureFields.RuleEffect
@@ -3831,6 +5604,8 @@ type __premarshalGetCustomSignatureCustomSignatureRulesCustomSignatureRuleResult
 
 	RuleSource *CustomSignatureRuleSource `json:"ruleSource"`
 
+	AuditDetails *CustomSignatureFieldsAuditDetails `json:"auditDetails"`
+
 	RuleEffect CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect `json:"ruleEffect"`
 
 	RuleDefinition CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinition `json:"ruleDefinition"`
@@ -3857,6 +5632,7 @@ func (v *GetCustomSignatureCustomSignatureRulesCustomSignatureRuleResultSetResul
 	retval.BlockingExpirationDuration = v.CustomSignatureFields.BlockingExpirationDuration
 	retval.BlockingExpirationTime = v.CustomSignatureFields.BlockingExpirationTime
 	retval.RuleSource = v.CustomSignatureFields.RuleSource
+	retval.AuditDetails = v.CustomSignatureFields.AuditDetails
 	retval.RuleEffect = v.CustomSignatureFields.RuleEffect
 	retval.RuleDefinition = v.CustomSignatureFields.RuleDefinition
 	retval.RuleScope = v.CustomSignatureFields.RuleScope
@@ -5193,6 +6969,8 @@ type InputAnomalyDetectionConfig struct {
 	AccountTakeoverAnomalyDetectionConfig *InputAccountTakeoverAnomalyDetectionConfig `json:"accountTakeoverAnomalyDetectionConfig"`
 	// AnomalyDetectionConfig for API Definition Metadata
 	ApiDefinitionMetadataAnomalyDetectionConfig *InputApiDefinitionMetadataAnomalyDetectionConfig `json:"apiDefinitionMetadataAnomalyDetectionConfig"`
+	// AnomalyDetectionConfig for API Protection
+	ApiProtectAnomalyDetectionConfig *InputApiProtectAnomalyDetectionConfig `json:"apiProtectAnomalyDetectionConfig"`
 	// AnomalyDetectionConfig for API State Based detections
 	ApiStateBasedAnomalyDetectionConfig *InputApiStateBasedAnomalyDetectionConfig `json:"apiStateBasedAnomalyDetectionConfig"`
 	// AnomalyDetectionConfig for Blocking Metadata
@@ -5205,6 +6983,8 @@ type InputAnomalyDetectionConfig struct {
 	CredentialStuffingAnomalyDetectionConfig *InputCredentialStuffingAnomalyDetectionConfig `json:"credentialStuffingAnomalyDetectionConfig"`
 	// AnomalyDetectionConfig for Custom Rules
 	CustomRulesAnomalyDetectionConfig *InputCustomRulesAnomalyDetectionConfig `json:"customRulesAnomalyDetectionConfig"`
+	// AnomalyDetectionConfig for GenAI Detection
+	GenAiAnomalyDetectionConfig *InputGenAiAnomalyDetectionConfig `json:"genAiAnomalyDetectionConfig"`
 	// AnomalyDetectionConfig for modsecurity
 	ModSecurityAnomalyDetectionConfig *InputModsecurityAnomalyDetectionConfig `json:"modSecurityAnomalyDetectionConfig"`
 	// AnomalyDetectionConfig for Session Definition Metadata
@@ -5223,6 +7003,11 @@ func (v *InputAnomalyDetectionConfig) GetAccountTakeoverAnomalyDetectionConfig()
 // GetApiDefinitionMetadataAnomalyDetectionConfig returns InputAnomalyDetectionConfig.ApiDefinitionMetadataAnomalyDetectionConfig, and is useful for accessing the field via an interface.
 func (v *InputAnomalyDetectionConfig) GetApiDefinitionMetadataAnomalyDetectionConfig() *InputApiDefinitionMetadataAnomalyDetectionConfig {
 	return v.ApiDefinitionMetadataAnomalyDetectionConfig
+}
+
+// GetApiProtectAnomalyDetectionConfig returns InputAnomalyDetectionConfig.ApiProtectAnomalyDetectionConfig, and is useful for accessing the field via an interface.
+func (v *InputAnomalyDetectionConfig) GetApiProtectAnomalyDetectionConfig() *InputApiProtectAnomalyDetectionConfig {
+	return v.ApiProtectAnomalyDetectionConfig
 }
 
 // GetApiStateBasedAnomalyDetectionConfig returns InputAnomalyDetectionConfig.ApiStateBasedAnomalyDetectionConfig, and is useful for accessing the field via an interface.
@@ -5249,6 +7034,11 @@ func (v *InputAnomalyDetectionConfig) GetCredentialStuffingAnomalyDetectionConfi
 // GetCustomRulesAnomalyDetectionConfig returns InputAnomalyDetectionConfig.CustomRulesAnomalyDetectionConfig, and is useful for accessing the field via an interface.
 func (v *InputAnomalyDetectionConfig) GetCustomRulesAnomalyDetectionConfig() *InputCustomRulesAnomalyDetectionConfig {
 	return v.CustomRulesAnomalyDetectionConfig
+}
+
+// GetGenAiAnomalyDetectionConfig returns InputAnomalyDetectionConfig.GenAiAnomalyDetectionConfig, and is useful for accessing the field via an interface.
+func (v *InputAnomalyDetectionConfig) GetGenAiAnomalyDetectionConfig() *InputGenAiAnomalyDetectionConfig {
+	return v.GenAiAnomalyDetectionConfig
 }
 
 // GetModSecurityAnomalyDetectionConfig returns InputAnomalyDetectionConfig.ModSecurityAnomalyDetectionConfig, and is useful for accessing the field via an interface.
@@ -5304,11 +7094,30 @@ func (v *InputAnomalyDetectionConfigKeyValuePair) GetConfigValue() InputAnomalyD
 	return v.ConfigValue
 }
 
+type InputAnomalyDetectionConfigKeyValuePairForSubRule struct {
+	KeyValuePairs []*InputAnomalyDetectionConfigKeyValuePair `json:"keyValuePairs"`
+	SubRuleId     *string                                    `json:"subRuleId"`
+}
+
+// GetKeyValuePairs returns InputAnomalyDetectionConfigKeyValuePairForSubRule.KeyValuePairs, and is useful for accessing the field via an interface.
+func (v *InputAnomalyDetectionConfigKeyValuePairForSubRule) GetKeyValuePairs() []*InputAnomalyDetectionConfigKeyValuePair {
+	return v.KeyValuePairs
+}
+
+// GetSubRuleId returns InputAnomalyDetectionConfigKeyValuePairForSubRule.SubRuleId, and is useful for accessing the field via an interface.
+func (v *InputAnomalyDetectionConfigKeyValuePairForSubRule) GetSubRuleId() *string {
+	return v.SubRuleId
+}
+
 type InputAnomalyDetectionConfigValue struct {
 	// API Call Spike tuning config list
 	ApiCallSpikeTuningConfigList []*InputApiCallSpikeTuningConfig `json:"apiCallSpikeTuningConfigList"`
+	// BOLA family sub rules configs
+	BolaRuleConfig *InputBolaRuleConfig `json:"bolaRuleConfig"`
 	// Credential Stuffing tuning config list
 	CredentialStuffingTuningConfigList []*InputCredentialStuffingTuningConfig `json:"credentialStuffingTuningConfigList"`
+	// CSRF sub rule config
+	CsrfSubRuleConfig *InputCsrfSubRuleConfig `json:"csrfSubRuleConfig"`
 	// Anomaly Config for Email Domain
 	EmailDomainAnomalyConfig *InputEmailDomainAnomalyConfig `json:"emailDomainAnomalyConfig"`
 	// Anomaly Config for Ip Type
@@ -5338,9 +7147,19 @@ func (v *InputAnomalyDetectionConfigValue) GetApiCallSpikeTuningConfigList() []*
 	return v.ApiCallSpikeTuningConfigList
 }
 
+// GetBolaRuleConfig returns InputAnomalyDetectionConfigValue.BolaRuleConfig, and is useful for accessing the field via an interface.
+func (v *InputAnomalyDetectionConfigValue) GetBolaRuleConfig() *InputBolaRuleConfig {
+	return v.BolaRuleConfig
+}
+
 // GetCredentialStuffingTuningConfigList returns InputAnomalyDetectionConfigValue.CredentialStuffingTuningConfigList, and is useful for accessing the field via an interface.
 func (v *InputAnomalyDetectionConfigValue) GetCredentialStuffingTuningConfigList() []*InputCredentialStuffingTuningConfig {
 	return v.CredentialStuffingTuningConfigList
+}
+
+// GetCsrfSubRuleConfig returns InputAnomalyDetectionConfigValue.CsrfSubRuleConfig, and is useful for accessing the field via an interface.
+func (v *InputAnomalyDetectionConfigValue) GetCsrfSubRuleConfig() *InputCsrfSubRuleConfig {
+	return v.CsrfSubRuleConfig
 }
 
 // GetEmailDomainAnomalyConfig returns InputAnomalyDetectionConfigValue.EmailDomainAnomalyConfig, and is useful for accessing the field via an interface.
@@ -5547,6 +7366,7 @@ type InputAnomalySubRuleConfigUpdate struct {
 	AnomalySubRuleAction *AnomalySubRuleAction           `json:"anomalySubRuleAction"`
 	BlockingEnabled      *bool                           `json:"blockingEnabled"`
 	ConfigStatus         *InputAnomalyConfigStatusChange `json:"configStatus"`
+	Internal             *bool                           `json:"internal"`
 	SubRuleId            string                          `json:"subRuleId"`
 }
 
@@ -5562,6 +7382,9 @@ func (v *InputAnomalySubRuleConfigUpdate) GetBlockingEnabled() *bool { return v.
 func (v *InputAnomalySubRuleConfigUpdate) GetConfigStatus() *InputAnomalyConfigStatusChange {
 	return v.ConfigStatus
 }
+
+// GetInternal returns InputAnomalySubRuleConfigUpdate.Internal, and is useful for accessing the field via an interface.
+func (v *InputAnomalySubRuleConfigUpdate) GetInternal() *bool { return v.Internal }
 
 // GetSubRuleId returns InputAnomalySubRuleConfigUpdate.SubRuleId, and is useful for accessing the field via an interface.
 func (v *InputAnomalySubRuleConfigUpdate) GetSubRuleId() string { return v.SubRuleId }
@@ -5686,6 +7509,19 @@ func (v *InputApiNamingRuleUpdate) GetSpanFilter() InputTraceableSpanProcessingR
 	return v.SpanFilter
 }
 
+type InputApiProtectAnomalyDetectionConfig struct {
+	KeyValuePairsForSubRules []*InputAnomalyDetectionConfigKeyValuePairForSubRule `json:"keyValuePairsForSubRules"`
+	RuleId                   *string                                              `json:"ruleId"`
+}
+
+// GetKeyValuePairsForSubRules returns InputApiProtectAnomalyDetectionConfig.KeyValuePairsForSubRules, and is useful for accessing the field via an interface.
+func (v *InputApiProtectAnomalyDetectionConfig) GetKeyValuePairsForSubRules() []*InputAnomalyDetectionConfigKeyValuePairForSubRule {
+	return v.KeyValuePairsForSubRules
+}
+
+// GetRuleId returns InputApiProtectAnomalyDetectionConfig.RuleId, and is useful for accessing the field via an interface.
+func (v *InputApiProtectAnomalyDetectionConfig) GetRuleId() *string { return v.RuleId }
+
 type InputApiStateBasedAnomalyDetectionConfig struct {
 	KeyValuePairs []*InputAnomalyDetectionConfigKeyValuePair `json:"keyValuePairs"`
 	Name          ApiStateBasedAnomalyDetectionConfigName    `json:"name"`
@@ -5712,6 +7548,46 @@ func (v *InputAttributeExpression) GetKey() string { return v.Key }
 // GetSubpath returns InputAttributeExpression.Subpath, and is useful for accessing the field via an interface.
 func (v *InputAttributeExpression) GetSubpath() *string { return v.Subpath }
 
+// Audit information for a rule including creation and update details
+type InputAuditDetails struct {
+	// Details about when and by whom the rule was created
+	CreationDetails *InputCreationDetails `json:"creationDetails"`
+	// Details about when and by whom the rule was last updated
+	LastUpdateDetails *InputLastUpdateDetails `json:"lastUpdateDetails"`
+}
+
+// GetCreationDetails returns InputAuditDetails.CreationDetails, and is useful for accessing the field via an interface.
+func (v *InputAuditDetails) GetCreationDetails() *InputCreationDetails { return v.CreationDetails }
+
+// GetLastUpdateDetails returns InputAuditDetails.LastUpdateDetails, and is useful for accessing the field via an interface.
+func (v *InputAuditDetails) GetLastUpdateDetails() *InputLastUpdateDetails {
+	return v.LastUpdateDetails
+}
+
+// Filter for rules based on audit properties
+type InputAuditFilter struct {
+	// Filter by partial match on creator's email (case-insensitive)
+	CreatedByContains *string `json:"createdByContains"`
+	// Filter by creation timestamp range
+	CreatedRange *InputTimestampRange `json:"createdRange"`
+	// Filter by partial match on last updater's email (case-insensitive)
+	LastUpdatedByUserContains *string `json:"lastUpdatedByUserContains"`
+	// Filter by last update timestamp range
+	UpdatedRange *InputTimestampRange `json:"updatedRange"`
+}
+
+// GetCreatedByContains returns InputAuditFilter.CreatedByContains, and is useful for accessing the field via an interface.
+func (v *InputAuditFilter) GetCreatedByContains() *string { return v.CreatedByContains }
+
+// GetCreatedRange returns InputAuditFilter.CreatedRange, and is useful for accessing the field via an interface.
+func (v *InputAuditFilter) GetCreatedRange() *InputTimestampRange { return v.CreatedRange }
+
+// GetLastUpdatedByUserContains returns InputAuditFilter.LastUpdatedByUserContains, and is useful for accessing the field via an interface.
+func (v *InputAuditFilter) GetLastUpdatedByUserContains() *string { return v.LastUpdatedByUserContains }
+
+// GetUpdatedRange returns InputAuditFilter.UpdatedRange, and is useful for accessing the field via an interface.
+func (v *InputAuditFilter) GetUpdatedRange() *InputTimestampRange { return v.UpdatedRange }
+
 type InputBlockingMetadataAnomalyDetectionConfig struct {
 	KeyValuePairs []*InputAnomalyDetectionConfigKeyValuePair `json:"keyValuePairs"`
 	Name          BlockingMetadataAnomalyDetectionConfigName `json:"name"`
@@ -5727,12 +7603,51 @@ func (v *InputBlockingMetadataAnomalyDetectionConfig) GetName() BlockingMetadata
 	return v.Name
 }
 
+// Bola subrule configs
+type InputBolaRuleConfig struct {
+	// OBola sub rule param key config
+	ObolaParamKeyConfig *InputParamKeyConfig `json:"obolaParamKeyConfig"`
+	// OBola sub rule param value config
+	ObolaParamValueConfig *InputParamValueConfig `json:"obolaParamValueConfig"`
+	// OBola sub rule user role span filter config
+	ObolaUserRoleSpanFilterConfig *InputUserRoleSpanFilterConfig `json:"obolaUserRoleSpanFilterConfig"`
+}
+
+// GetObolaParamKeyConfig returns InputBolaRuleConfig.ObolaParamKeyConfig, and is useful for accessing the field via an interface.
+func (v *InputBolaRuleConfig) GetObolaParamKeyConfig() *InputParamKeyConfig {
+	return v.ObolaParamKeyConfig
+}
+
+// GetObolaParamValueConfig returns InputBolaRuleConfig.ObolaParamValueConfig, and is useful for accessing the field via an interface.
+func (v *InputBolaRuleConfig) GetObolaParamValueConfig() *InputParamValueConfig {
+	return v.ObolaParamValueConfig
+}
+
+// GetObolaUserRoleSpanFilterConfig returns InputBolaRuleConfig.ObolaUserRoleSpanFilterConfig, and is useful for accessing the field via an interface.
+func (v *InputBolaRuleConfig) GetObolaUserRoleSpanFilterConfig() *InputUserRoleSpanFilterConfig {
+	return v.ObolaUserRoleSpanFilterConfig
+}
+
 type InputCreateAgentTokenInput struct {
 	Name string `json:"name"`
 }
 
 // GetName returns InputCreateAgentTokenInput.Name, and is useful for accessing the field via an interface.
 func (v *InputCreateAgentTokenInput) GetName() string { return v.Name }
+
+// Details about when and by whom a rule was created
+type InputCreationDetails struct {
+	// Timestamp when the rule was created
+	CreatedAt *string `json:"createdAt"`
+	// Email address of the user who created the rule
+	CreatedBy *string `json:"createdBy"`
+}
+
+// GetCreatedAt returns InputCreationDetails.CreatedAt, and is useful for accessing the field via an interface.
+func (v *InputCreationDetails) GetCreatedAt() *string { return v.CreatedAt }
+
+// GetCreatedBy returns InputCreationDetails.CreatedBy, and is useful for accessing the field via an interface.
+func (v *InputCreationDetails) GetCreatedBy() *string { return v.CreatedBy }
 
 type InputCredentialStuffingAnomalyDetectionConfig struct {
 	KeyValuePairs []*InputAnomalyDetectionConfigKeyValuePair   `json:"keyValuePairs"`
@@ -5787,6 +7702,16 @@ func (v *InputCredentialStuffingTuningConfig) GetUniqueUsersThreshold() int64 {
 // GetUsernameExtractionConfig returns InputCredentialStuffingTuningConfig.UsernameExtractionConfig, and is useful for accessing the field via an interface.
 func (v *InputCredentialStuffingTuningConfig) GetUsernameExtractionConfig() InputParameterExtractionConfig {
 	return v.UsernameExtractionConfig
+}
+
+type InputCsrfSubRuleConfig struct {
+	// URL regex to required param regex list
+	UrlRegexToReqdParamRegexList []*InputUrlRegexToReqdParamRegex `json:"urlRegexToReqdParamRegexList"`
+}
+
+// GetUrlRegexToReqdParamRegexList returns InputCsrfSubRuleConfig.UrlRegexToReqdParamRegexList, and is useful for accessing the field via an interface.
+func (v *InputCsrfSubRuleConfig) GetUrlRegexToReqdParamRegexList() []*InputUrlRegexToReqdParamRegex {
+	return v.UrlRegexToReqdParamRegexList
 }
 
 // AnomalyDetectionConfig for Custom Rules
@@ -5883,6 +7808,26 @@ func (v *InputCustomSignatureRuleAttributeKeyValueExpression) GetValueMatchOpera
 	return v.ValueMatchOperator
 }
 
+type InputCustomSignatureRuleCityRegionIdentifier struct {
+	// Exact city name
+	Name *string `json:"name"`
+	// Regex pattern for city name matching
+	NameRegex *string `json:"nameRegex"`
+	// Optional parent state for hierarchical region matching
+	State *InputCustomSignatureRuleStateRegionIdentifier `json:"state"`
+}
+
+// GetName returns InputCustomSignatureRuleCityRegionIdentifier.Name, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleCityRegionIdentifier) GetName() *string { return v.Name }
+
+// GetNameRegex returns InputCustomSignatureRuleCityRegionIdentifier.NameRegex, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleCityRegionIdentifier) GetNameRegex() *string { return v.NameRegex }
+
+// GetState returns InputCustomSignatureRuleCityRegionIdentifier.State, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleCityRegionIdentifier) GetState() *InputCustomSignatureRuleStateRegionIdentifier {
+	return v.State
+}
+
 type InputCustomSignatureRuleClauseGroup struct {
 	ClauseOperator CustomSignatureRuleClauseOperator        `json:"clauseOperator"`
 	Clauses        []*InputCustomSignatureRuleClauseRequest `json:"clauses"`
@@ -5907,6 +7852,8 @@ type InputCustomSignatureRuleClauseRequest struct {
 	CustomSecRule *InputCustomSignatureSecRule `json:"customSecRule"`
 	// Email domain expression applicable on a custom signature rule
 	EmailDomainExpression *InputCustomSignatureRuleEmailDomainExpression `json:"emailDomainExpression"`
+	// Event condition referencing system-defined events matched by this rule
+	EventCondition *InputCustomSignatureRuleEventCondition `json:"eventCondition"`
 	// Ip abuse velocity expression applicable on a custom signature rule
 	IpAbuseVelocityExpression *InputCustomSignatureRuleIpAbuseVelocityExpression `json:"ipAbuseVelocityExpression"`
 	// IP address expression applicable on a custom signature rule
@@ -5960,6 +7907,11 @@ func (v *InputCustomSignatureRuleClauseRequest) GetCustomSecRule() *InputCustomS
 // GetEmailDomainExpression returns InputCustomSignatureRuleClauseRequest.EmailDomainExpression, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRuleClauseRequest) GetEmailDomainExpression() *InputCustomSignatureRuleEmailDomainExpression {
 	return v.EmailDomainExpression
+}
+
+// GetEventCondition returns InputCustomSignatureRuleClauseRequest.EventCondition, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleClauseRequest) GetEventCondition() *InputCustomSignatureRuleEventCondition {
+	return v.EventCondition
 }
 
 // GetIpAbuseVelocityExpression returns InputCustomSignatureRuleClauseRequest.IpAbuseVelocityExpression, and is useful for accessing the field via an interface.
@@ -6037,6 +7989,14 @@ func (v *InputCustomSignatureRuleClauseRequest) GetUserIdExpression() *InputCust
 	return v.UserIdExpression
 }
 
+type InputCustomSignatureRuleCountryRegionIdentifier struct {
+	// Country ISO code
+	IsoCode string `json:"isoCode"`
+}
+
+// GetIsoCode returns InputCustomSignatureRuleCountryRegionIdentifier.IsoCode, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleCountryRegionIdentifier) GetIsoCode() string { return v.IsoCode }
+
 type InputCustomSignatureRuleDefinition struct {
 	ClauseGroup InputCustomSignatureRuleClauseGroup `json:"clauseGroup"`
 	Labels      []*InputCustomSignatureRuleLabel    `json:"labels"`
@@ -6065,6 +8025,7 @@ type InputCustomSignatureRuleDescriptor struct {
 	Disabled                   *bool                              `json:"disabled"`
 	Internal                   *bool                              `json:"internal"`
 	Name                       string                             `json:"name"`
+	RuleCategory               *CustomSignatureRuleCategory       `json:"ruleCategory"`
 	RuleDefinition             InputCustomSignatureRuleDefinition `json:"ruleDefinition"`
 	RuleEffect                 InputCustomSignatureRuleEffect     `json:"ruleEffect"`
 	RuleScope                  *InputCustomSignatureRuleScope     `json:"ruleScope"`
@@ -6087,6 +8048,11 @@ func (v *InputCustomSignatureRuleDescriptor) GetInternal() *bool { return v.Inte
 
 // GetName returns InputCustomSignatureRuleDescriptor.Name, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRuleDescriptor) GetName() string { return v.Name }
+
+// GetRuleCategory returns InputCustomSignatureRuleDescriptor.RuleCategory, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleDescriptor) GetRuleCategory() *CustomSignatureRuleCategory {
+	return v.RuleCategory
+}
 
 // GetRuleDefinition returns InputCustomSignatureRuleDescriptor.RuleDefinition, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRuleDescriptor) GetRuleDefinition() InputCustomSignatureRuleDefinition {
@@ -6186,6 +8152,17 @@ func (v *InputCustomSignatureRuleEntityScopeExpression) GetEntityIds() []*string
 // GetEntityType returns InputCustomSignatureRuleEntityScopeExpression.EntityType, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRuleEntityScopeExpression) GetEntityType() CustomSignatureRuleEntityType {
 	return v.EntityType
+}
+
+// An event condition clause referencing system-defined events matched by this rule
+type InputCustomSignatureRuleEventCondition struct {
+	// The list of system-defined events this condition references
+	SystemDefinedEvents []*InputCustomSignatureRuleSystemDefinedEvent `json:"systemDefinedEvents"`
+}
+
+// GetSystemDefinedEvents returns InputCustomSignatureRuleEventCondition.SystemDefinedEvents, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleEventCondition) GetSystemDefinedEvents() []*InputCustomSignatureRuleSystemDefinedEvent {
+	return v.SystemDefinedEvents
 }
 
 type InputCustomSignatureRuleHeaderInjection struct {
@@ -6381,13 +8358,44 @@ func (v *InputCustomSignatureRuleLabelScopeExpression) GetLabelType() CustomSign
 }
 
 type InputCustomSignatureRuleLhsRhsKeysExpression struct {
-	LhsKeyExpression InputCustomSignatureRuleMatchExpression `json:"lhsKeyExpression"`
-	MatchOperator    CustomSignatureRuleMatchOperator        `json:"matchOperator"`
-	RhsKeyExpression InputCustomSignatureRuleMatchExpression `json:"rhsKeyExpression"`
+	// Either of attributeLhsExpression or keyLhsExpression needs to be present
+	AttributeLhsExpression *InputCustomSignatureStringMatchCondition `json:"attributeLhsExpression"`
+	// Either of attributeRhsExpression or keyRhsExpression needs to be present
+	AttributeRhsExpression *InputCustomSignatureStringMatchCondition `json:"attributeRhsExpression"`
+	// Either of keyLhsExpression or attributeLhsExpression needs to be present
+	KeyLhsExpression *InputCustomSignatureRuleMatchExpression `json:"keyLhsExpression"`
+	// Either of keyRhsExpression or attributeRhsExpression needs to be present
+	KeyRhsExpression *InputCustomSignatureRuleMatchExpression `json:"keyRhsExpression"`
+	// The now-deprecated lhs component of the LhsRhsKeysExpression
+	LhsKeyExpression *InputCustomSignatureRuleMatchExpression `json:"lhsKeyExpression"`
+	// This is the outer level match operator between the lhs and the rhs expressions
+	MatchOperator CustomSignatureRuleMatchOperator `json:"matchOperator"`
+	// The now-deprecated rhs component of the LhsRhsKeysExpression
+	RhsKeyExpression *InputCustomSignatureRuleMatchExpression `json:"rhsKeyExpression"`
+}
+
+// GetAttributeLhsExpression returns InputCustomSignatureRuleLhsRhsKeysExpression.AttributeLhsExpression, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetAttributeLhsExpression() *InputCustomSignatureStringMatchCondition {
+	return v.AttributeLhsExpression
+}
+
+// GetAttributeRhsExpression returns InputCustomSignatureRuleLhsRhsKeysExpression.AttributeRhsExpression, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetAttributeRhsExpression() *InputCustomSignatureStringMatchCondition {
+	return v.AttributeRhsExpression
+}
+
+// GetKeyLhsExpression returns InputCustomSignatureRuleLhsRhsKeysExpression.KeyLhsExpression, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetKeyLhsExpression() *InputCustomSignatureRuleMatchExpression {
+	return v.KeyLhsExpression
+}
+
+// GetKeyRhsExpression returns InputCustomSignatureRuleLhsRhsKeysExpression.KeyRhsExpression, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetKeyRhsExpression() *InputCustomSignatureRuleMatchExpression {
+	return v.KeyRhsExpression
 }
 
 // GetLhsKeyExpression returns InputCustomSignatureRuleLhsRhsKeysExpression.LhsKeyExpression, and is useful for accessing the field via an interface.
-func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetLhsKeyExpression() InputCustomSignatureRuleMatchExpression {
+func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetLhsKeyExpression() *InputCustomSignatureRuleMatchExpression {
 	return v.LhsKeyExpression
 }
 
@@ -6397,14 +8405,14 @@ func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetMatchOperator() Custom
 }
 
 // GetRhsKeyExpression returns InputCustomSignatureRuleLhsRhsKeysExpression.RhsKeyExpression, and is useful for accessing the field via an interface.
-func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetRhsKeyExpression() InputCustomSignatureRuleMatchExpression {
+func (v *InputCustomSignatureRuleLhsRhsKeysExpression) GetRhsKeyExpression() *InputCustomSignatureRuleMatchExpression {
 	return v.RhsKeyExpression
 }
 
 type InputCustomSignatureRuleMatchExpression struct {
 	MatchCategory *CustomSignatureRuleMatchCategory `json:"matchCategory"`
 	MatchKey      CustomSignatureRuleMatchKey       `json:"matchKey"`
-	MatchOperator CustomSignatureRuleMatchOperator  `json:"matchOperator"`
+	MatchOperator *CustomSignatureRuleMatchOperator `json:"matchOperator"`
 	MatchValue    *string                           `json:"matchValue"`
 	Value         *interface{}                      `json:"value"`
 }
@@ -6420,7 +8428,7 @@ func (v *InputCustomSignatureRuleMatchExpression) GetMatchKey() CustomSignatureR
 }
 
 // GetMatchOperator returns InputCustomSignatureRuleMatchExpression.MatchOperator, and is useful for accessing the field via an interface.
-func (v *InputCustomSignatureRuleMatchExpression) GetMatchOperator() CustomSignatureRuleMatchOperator {
+func (v *InputCustomSignatureRuleMatchExpression) GetMatchOperator() *CustomSignatureRuleMatchOperator {
 	return v.MatchOperator
 }
 
@@ -6446,13 +8454,41 @@ func (v *InputCustomSignatureRuleRegionExpression) GetRegionIdentifiers() []*Inp
 }
 
 type InputCustomSignatureRuleRegionIdentifier struct {
-	// Country ISO code for region identifier
-	CountryIsoCode string `json:"countryIsoCode"`
+	// City region identifier, set when regionIdentifierType is CITY
+	CityRegionIdentifier *InputCustomSignatureRuleCityRegionIdentifier `json:"cityRegionIdentifier"`
+	// Country ISO code for region identifier. Deprecated - Use countryRegionIdentifier instead
+	CountryIsoCode *string `json:"countryIsoCode"`
+	// Country region identifier, set when regionIdentifierType is COUNTRY
+	CountryRegionIdentifier *InputCustomSignatureRuleCountryRegionIdentifier `json:"countryRegionIdentifier"`
+	// Type of region identifier: COUNTRY, STATE, or CITY
+	RegionIdentifierType *CustomSignatureRuleRegionIdentifierType `json:"regionIdentifierType"`
+	// State region identifier, set when regionIdentifierType is STATE
+	StateRegionIdentifier *InputCustomSignatureRuleStateRegionIdentifier `json:"stateRegionIdentifier"`
+}
+
+// GetCityRegionIdentifier returns InputCustomSignatureRuleRegionIdentifier.CityRegionIdentifier, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleRegionIdentifier) GetCityRegionIdentifier() *InputCustomSignatureRuleCityRegionIdentifier {
+	return v.CityRegionIdentifier
 }
 
 // GetCountryIsoCode returns InputCustomSignatureRuleRegionIdentifier.CountryIsoCode, and is useful for accessing the field via an interface.
-func (v *InputCustomSignatureRuleRegionIdentifier) GetCountryIsoCode() string {
+func (v *InputCustomSignatureRuleRegionIdentifier) GetCountryIsoCode() *string {
 	return v.CountryIsoCode
+}
+
+// GetCountryRegionIdentifier returns InputCustomSignatureRuleRegionIdentifier.CountryRegionIdentifier, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleRegionIdentifier) GetCountryRegionIdentifier() *InputCustomSignatureRuleCountryRegionIdentifier {
+	return v.CountryRegionIdentifier
+}
+
+// GetRegionIdentifierType returns InputCustomSignatureRuleRegionIdentifier.RegionIdentifierType, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleRegionIdentifier) GetRegionIdentifierType() *CustomSignatureRuleRegionIdentifierType {
+	return v.RegionIdentifierType
+}
+
+// GetStateRegionIdentifier returns InputCustomSignatureRuleRegionIdentifier.StateRegionIdentifier, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleRegionIdentifier) GetStateRegionIdentifier() *InputCustomSignatureRuleStateRegionIdentifier {
+	return v.StateRegionIdentifier
 }
 
 type InputCustomSignatureRuleRequestScannerTypeExpression struct {
@@ -6508,6 +8544,69 @@ func (v *InputCustomSignatureRuleScopeExpression) GetUrlScope() *InputCustomSign
 	return v.UrlScope
 }
 
+type InputCustomSignatureRuleStateRegionIdentifier struct {
+	// Optional parent country for hierarchical region matching
+	Country *InputCustomSignatureRuleCountryRegionIdentifier `json:"country"`
+	// Exact state name
+	Name *string `json:"name"`
+	// Regex pattern for state name matching
+	NameRegex *string `json:"nameRegex"`
+}
+
+// GetCountry returns InputCustomSignatureRuleStateRegionIdentifier.Country, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleStateRegionIdentifier) GetCountry() *InputCustomSignatureRuleCountryRegionIdentifier {
+	return v.Country
+}
+
+// GetName returns InputCustomSignatureRuleStateRegionIdentifier.Name, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleStateRegionIdentifier) GetName() *string { return v.Name }
+
+// GetNameRegex returns InputCustomSignatureRuleStateRegionIdentifier.NameRegex, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleStateRegionIdentifier) GetNameRegex() *string { return v.NameRegex }
+
+// A system-defined event reference in an EventCondition
+type InputCustomSignatureRuleSystemDefinedEvent struct {
+	// The event family (e.g. MODSEC)
+	SystemDefinedEventFamily CustomSignatureRuleSystemDefinedEventFamily `json:"systemDefinedEventFamily"`
+	// The type id identifying either a threat-type category or a specific rule
+	TypeId InputCustomSignatureRuleSystemDefinedEventTypeId `json:"typeId"`
+}
+
+// GetSystemDefinedEventFamily returns InputCustomSignatureRuleSystemDefinedEvent.SystemDefinedEventFamily, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleSystemDefinedEvent) GetSystemDefinedEventFamily() CustomSignatureRuleSystemDefinedEventFamily {
+	return v.SystemDefinedEventFamily
+}
+
+// GetTypeId returns InputCustomSignatureRuleSystemDefinedEvent.TypeId, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleSystemDefinedEvent) GetTypeId() InputCustomSignatureRuleSystemDefinedEventTypeId {
+	return v.TypeId
+}
+
+// Identifies a threat-type category (TYPE) or a specific rule (SUB_TYPE)
+type InputCustomSignatureRuleSystemDefinedEventTypeId struct {
+	// Specific rule id within a category (set when typeIdType is SUB_TYPE)
+	EventSubTypeId *string `json:"eventSubTypeId"`
+	// Threat-type category id (set when typeIdType is TYPE)
+	EventTypeId *string `json:"eventTypeId"`
+	// Discriminator: TYPE for a threat-type category, SUB_TYPE for a specific rule
+	TypeIdType CustomSignatureRuleSystemDefinedEventTypeIdType `json:"typeIdType"`
+}
+
+// GetEventSubTypeId returns InputCustomSignatureRuleSystemDefinedEventTypeId.EventSubTypeId, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleSystemDefinedEventTypeId) GetEventSubTypeId() *string {
+	return v.EventSubTypeId
+}
+
+// GetEventTypeId returns InputCustomSignatureRuleSystemDefinedEventTypeId.EventTypeId, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleSystemDefinedEventTypeId) GetEventTypeId() *string {
+	return v.EventTypeId
+}
+
+// GetTypeIdType returns InputCustomSignatureRuleSystemDefinedEventTypeId.TypeIdType, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleSystemDefinedEventTypeId) GetTypeIdType() CustomSignatureRuleSystemDefinedEventTypeIdType {
+	return v.TypeIdType
+}
+
 type InputCustomSignatureRuleUpdate struct {
 	BlockingExpirationDuration *string                            `json:"blockingExpirationDuration"`
 	Description                string                             `json:"description"`
@@ -6515,6 +8614,7 @@ type InputCustomSignatureRuleUpdate struct {
 	Id                         string                             `json:"id"`
 	Internal                   *bool                              `json:"internal"`
 	Name                       string                             `json:"name"`
+	RuleCategory               *CustomSignatureRuleCategory       `json:"ruleCategory"`
 	RuleDefinition             InputCustomSignatureRuleDefinition `json:"ruleDefinition"`
 	RuleEffect                 InputCustomSignatureRuleEffect     `json:"ruleEffect"`
 	RuleScope                  *InputCustomSignatureRuleScope     `json:"ruleScope"`
@@ -6540,6 +8640,11 @@ func (v *InputCustomSignatureRuleUpdate) GetInternal() *bool { return v.Internal
 
 // GetName returns InputCustomSignatureRuleUpdate.Name, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRuleUpdate) GetName() string { return v.Name }
+
+// GetRuleCategory returns InputCustomSignatureRuleUpdate.RuleCategory, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRuleUpdate) GetRuleCategory() *CustomSignatureRuleCategory {
+	return v.RuleCategory
+}
 
 // GetRuleDefinition returns InputCustomSignatureRuleUpdate.RuleDefinition, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRuleUpdate) GetRuleDefinition() InputCustomSignatureRuleDefinition {
@@ -6602,13 +8707,33 @@ func (v *InputCustomSignatureRuleUserIdExpression) GetUserIdRegexes() []*string 
 func (v *InputCustomSignatureRuleUserIdExpression) GetUserIds() []*string { return v.UserIds }
 
 type InputCustomSignatureRulesFilter struct {
-	RuleScope InputCustomSignatureRuleScope `json:"ruleScope"`
+	AuditFilter *InputAuditFilter                `json:"auditFilter"`
+	Categories  []*CustomSignatureRuleCategory   `json:"categories"`
+	Labels      []*InputCustomSignatureRuleLabel `json:"labels"`
+	RuleScope   InputCustomSignatureRuleScope    `json:"ruleScope"`
+	Sources     []*CustomSignatureSource         `json:"sources"`
+}
+
+// GetAuditFilter returns InputCustomSignatureRulesFilter.AuditFilter, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRulesFilter) GetAuditFilter() *InputAuditFilter { return v.AuditFilter }
+
+// GetCategories returns InputCustomSignatureRulesFilter.Categories, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRulesFilter) GetCategories() []*CustomSignatureRuleCategory {
+	return v.Categories
+}
+
+// GetLabels returns InputCustomSignatureRulesFilter.Labels, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRulesFilter) GetLabels() []*InputCustomSignatureRuleLabel {
+	return v.Labels
 }
 
 // GetRuleScope returns InputCustomSignatureRulesFilter.RuleScope, and is useful for accessing the field via an interface.
 func (v *InputCustomSignatureRulesFilter) GetRuleScope() InputCustomSignatureRuleScope {
 	return v.RuleScope
 }
+
+// GetSources returns InputCustomSignatureRulesFilter.Sources, and is useful for accessing the field via an interface.
+func (v *InputCustomSignatureRulesFilter) GetSources() []*CustomSignatureSource { return v.Sources }
 
 type InputCustomSignatureSecRule struct {
 	// Input sec rule string
@@ -6865,6 +8990,29 @@ func (v *InputFilter) GetType() FilterType { return v.Type }
 // GetValue returns InputFilter.Value, and is useful for accessing the field via an interface.
 func (v *InputFilter) GetValue() interface{} { return v.Value }
 
+type InputGenAiAnomalyDetectionConfig struct {
+	KeyValuePairs            []*InputAnomalyDetectionConfigKeyValuePair           `json:"keyValuePairs"`
+	KeyValuePairsForSubRules []*InputAnomalyDetectionConfigKeyValuePairForSubRule `json:"keyValuePairsForSubRules"`
+	Name                     GenAiAnomalyDetectionConfigName                      `json:"name"`
+	RuleId                   *string                                              `json:"ruleId"`
+}
+
+// GetKeyValuePairs returns InputGenAiAnomalyDetectionConfig.KeyValuePairs, and is useful for accessing the field via an interface.
+func (v *InputGenAiAnomalyDetectionConfig) GetKeyValuePairs() []*InputAnomalyDetectionConfigKeyValuePair {
+	return v.KeyValuePairs
+}
+
+// GetKeyValuePairsForSubRules returns InputGenAiAnomalyDetectionConfig.KeyValuePairsForSubRules, and is useful for accessing the field via an interface.
+func (v *InputGenAiAnomalyDetectionConfig) GetKeyValuePairsForSubRules() []*InputAnomalyDetectionConfigKeyValuePairForSubRule {
+	return v.KeyValuePairsForSubRules
+}
+
+// GetName returns InputGenAiAnomalyDetectionConfig.Name, and is useful for accessing the field via an interface.
+func (v *InputGenAiAnomalyDetectionConfig) GetName() GenAiAnomalyDetectionConfigName { return v.Name }
+
+// GetRuleId returns InputGenAiAnomalyDetectionConfig.RuleId, and is useful for accessing the field via an interface.
+func (v *InputGenAiAnomalyDetectionConfig) GetRuleId() *string { return v.RuleId }
+
 type InputIpRangeEnvironmentScope struct {
 	EnvironmentIds []*string `json:"environmentIds"`
 }
@@ -7034,8 +9182,12 @@ func (v *InputIpRangeRuleUpdate) GetRuleDetails() InputIpRangeRuleDetailsRequest
 func (v *InputIpRangeRuleUpdate) GetRuleScope() *InputIpRangeRuleScope { return v.RuleScope }
 
 type InputIpRangeRulesFilter struct {
-	RuleScope InputIpRangeRuleScope `json:"ruleScope"`
+	AuditFilter *InputAuditFilter     `json:"auditFilter"`
+	RuleScope   InputIpRangeRuleScope `json:"ruleScope"`
 }
+
+// GetAuditFilter returns InputIpRangeRulesFilter.AuditFilter, and is useful for accessing the field via an interface.
+func (v *InputIpRangeRulesFilter) GetAuditFilter() *InputAuditFilter { return v.AuditFilter }
 
 // GetRuleScope returns InputIpRangeRulesFilter.RuleScope, and is useful for accessing the field via an interface.
 func (v *InputIpRangeRulesFilter) GetRuleScope() InputIpRangeRuleScope { return v.RuleScope }
@@ -7108,10 +9260,26 @@ func (v *InputLandSpeedViolationConfig) GetUniqueUserCitiesMinCount() *int64 {
 	return v.UniqueUserCitiesMinCount
 }
 
+// Details about when and by whom a rule was last updated
+type InputLastUpdateDetails struct {
+	// Timestamp of the last update
+	UpdatedAt *string `json:"updatedAt"`
+	// Email address of the user who last updated the rule
+	UpdatedBy *string `json:"updatedBy"`
+}
+
+// GetUpdatedAt returns InputLastUpdateDetails.UpdatedAt, and is useful for accessing the field via an interface.
+func (v *InputLastUpdateDetails) GetUpdatedAt() *string { return v.UpdatedAt }
+
+// GetUpdatedBy returns InputLastUpdateDetails.UpdatedBy, and is useful for accessing the field via an interface.
+func (v *InputLastUpdateDetails) GetUpdatedBy() *string { return v.UpdatedBy }
+
 // Custom Rule to identify malicious sources like IP addresses, IP regions, IP location types and IP reputation
 type InputMaliciousSourcesRule struct {
 	// Rule ID
 	Id string `json:"id"`
+	// Audit details including creation and last update information
+	AuditDetails *InputAuditDetails `json:"auditDetails"`
 	// Malicious Sources rule information
 	Info InputMaliciousSourcesRuleInfo `json:"info"`
 	// Malicious Sources rule scope
@@ -7122,6 +9290,9 @@ type InputMaliciousSourcesRule struct {
 
 // GetId returns InputMaliciousSourcesRule.Id, and is useful for accessing the field via an interface.
 func (v *InputMaliciousSourcesRule) GetId() string { return v.Id }
+
+// GetAuditDetails returns InputMaliciousSourcesRule.AuditDetails, and is useful for accessing the field via an interface.
+func (v *InputMaliciousSourcesRule) GetAuditDetails() *InputAuditDetails { return v.AuditDetails }
 
 // GetInfo returns InputMaliciousSourcesRule.Info, and is useful for accessing the field via an interface.
 func (v *InputMaliciousSourcesRule) GetInfo() InputMaliciousSourcesRuleInfo { return v.Info }
@@ -7546,9 +9717,14 @@ func (v *InputMaliciousSourcesRuleUpdate) GetRule() InputMaliciousSourcesRule { 
 
 // Filter to fetch malicious source rule
 type InputMaliciousSourcesRulesFilter struct {
+	// Filter by audit details like created/updated time and user
+	AuditFilter *InputAuditFilter `json:"auditFilter"`
 	// Rule Scope
 	RuleScope InputMaliciousSourcesRuleScope `json:"ruleScope"`
 }
+
+// GetAuditFilter returns InputMaliciousSourcesRulesFilter.AuditFilter, and is useful for accessing the field via an interface.
+func (v *InputMaliciousSourcesRulesFilter) GetAuditFilter() *InputAuditFilter { return v.AuditFilter }
 
 // GetRuleScope returns InputMaliciousSourcesRulesFilter.RuleScope, and is useful for accessing the field via an interface.
 func (v *InputMaliciousSourcesRulesFilter) GetRuleScope() InputMaliciousSourcesRuleScope {
@@ -7588,6 +9764,34 @@ func (v *InputMultiValuedStringParamRule) GetValueDelimiter() string { return v.
 
 // GetValueRegex returns InputMultiValuedStringParamRule.ValueRegex, and is useful for accessing the field via an interface.
 func (v *InputMultiValuedStringParamRule) GetValueRegex() *string { return v.ValueRegex }
+
+// Param key regex config
+type InputParamKeyConfig struct {
+	// Filter mode for param key config
+	FilterMode *ParamFilterMode `json:"filterMode"`
+	// List of param key regexes
+	ParamKeyRegexes []*string `json:"paramKeyRegexes"`
+}
+
+// GetFilterMode returns InputParamKeyConfig.FilterMode, and is useful for accessing the field via an interface.
+func (v *InputParamKeyConfig) GetFilterMode() *ParamFilterMode { return v.FilterMode }
+
+// GetParamKeyRegexes returns InputParamKeyConfig.ParamKeyRegexes, and is useful for accessing the field via an interface.
+func (v *InputParamKeyConfig) GetParamKeyRegexes() []*string { return v.ParamKeyRegexes }
+
+// Param value regex config
+type InputParamValueConfig struct {
+	// Filter mode for param value config
+	FilterMode *ParamFilterMode `json:"filterMode"`
+	// List of param value regexes
+	ParamValueRegexes []*string `json:"paramValueRegexes"`
+}
+
+// GetFilterMode returns InputParamValueConfig.FilterMode, and is useful for accessing the field via an interface.
+func (v *InputParamValueConfig) GetFilterMode() *ParamFilterMode { return v.FilterMode }
+
+// GetParamValueRegexes returns InputParamValueConfig.ParamValueRegexes, and is useful for accessing the field via an interface.
+func (v *InputParamValueConfig) GetParamValueRegexes() []*string { return v.ParamValueRegexes }
 
 type InputParamValueTypeModsecExclude struct {
 	ExcludedModsecRuleIds []*string      `json:"excludedModsecRuleIds"`
@@ -7656,6 +9860,8 @@ func (v *InputRateLimitingRegionIdentifier) GetCountryIsoCode() string { return 
 type InputRateLimitingRule struct {
 	// Rate limit rule ID
 	Id string `json:"id"`
+	// Audit details including creation and last update information
+	AuditDetails *InputAuditDetails `json:"auditDetails"`
 	// Rate limit rule category
 	Category RateLimitingRuleCategory `json:"category"`
 	// List of rate limit rule conditions
@@ -7684,6 +9890,9 @@ type InputRateLimitingRule struct {
 
 // GetId returns InputRateLimitingRule.Id, and is useful for accessing the field via an interface.
 func (v *InputRateLimitingRule) GetId() string { return v.Id }
+
+// GetAuditDetails returns InputRateLimitingRule.AuditDetails, and is useful for accessing the field via an interface.
+func (v *InputRateLimitingRule) GetAuditDetails() *InputAuditDetails { return v.AuditDetails }
 
 // GetCategory returns InputRateLimitingRule.Category, and is useful for accessing the field via an interface.
 func (v *InputRateLimitingRule) GetCategory() RateLimitingRuleCategory { return v.Category }
@@ -8707,14 +10916,23 @@ func (v *InputRateLimitingRuleUserIdCondition) GetUserIdRegexes() []*string { re
 func (v *InputRateLimitingRuleUserIdCondition) GetUserIds() []*string { return v.UserIds }
 
 type InputRateLimitingRulesFilter struct {
-	Categories []*RateLimitingRuleCategory `json:"categories"`
-	Scope      *InputRuleConfigScope       `json:"scope"`
+	// Filter by audit details like created/updated time and user
+	AuditFilter *InputAuditFilter             `json:"auditFilter"`
+	Categories  []*RateLimitingRuleCategory   `json:"categories"`
+	Labels      []*InputRateLimitingRuleLabel `json:"labels"`
+	Scope       *InputRuleConfigScope         `json:"scope"`
 }
+
+// GetAuditFilter returns InputRateLimitingRulesFilter.AuditFilter, and is useful for accessing the field via an interface.
+func (v *InputRateLimitingRulesFilter) GetAuditFilter() *InputAuditFilter { return v.AuditFilter }
 
 // GetCategories returns InputRateLimitingRulesFilter.Categories, and is useful for accessing the field via an interface.
 func (v *InputRateLimitingRulesFilter) GetCategories() []*RateLimitingRuleCategory {
 	return v.Categories
 }
+
+// GetLabels returns InputRateLimitingRulesFilter.Labels, and is useful for accessing the field via an interface.
+func (v *InputRateLimitingRulesFilter) GetLabels() []*InputRateLimitingRuleLabel { return v.Labels }
 
 // GetScope returns InputRateLimitingRulesFilter.Scope, and is useful for accessing the field via an interface.
 func (v *InputRateLimitingRulesFilter) GetScope() *InputRuleConfigScope { return v.Scope }
@@ -8908,8 +11126,13 @@ func (v *InputRegionRuleUpdate) GetRuleScope() *InputRegionRuleScope { return v.
 func (v *InputRegionRuleUpdate) GetType() RegionRuleActionType { return v.Type }
 
 type InputRegionRulesFilter struct {
-	RuleScope InputRegionRuleScope `json:"ruleScope"`
+	// Filter by audit details like created/updated time and user
+	AuditFilter *InputAuditFilter    `json:"auditFilter"`
+	RuleScope   InputRegionRuleScope `json:"ruleScope"`
 }
+
+// GetAuditFilter returns InputRegionRulesFilter.AuditFilter, and is useful for accessing the field via an interface.
+func (v *InputRegionRulesFilter) GetAuditFilter() *InputAuditFilter { return v.AuditFilter }
 
 // GetRuleScope returns InputRegionRulesFilter.RuleScope, and is useful for accessing the field via an interface.
 func (v *InputRegionRulesFilter) GetRuleScope() InputRegionRuleScope { return v.RuleScope }
@@ -9014,6 +11237,20 @@ func (v *InputTimeRange) GetEndTime() string { return v.EndTime }
 // GetStartTime returns InputTimeRange.StartTime, and is useful for accessing the field via an interface.
 func (v *InputTimeRange) GetStartTime() string { return v.StartTime }
 
+// A time range with optional start and end bounds
+type InputTimestampRange struct {
+	// Inclusive end of the range
+	End *string `json:"end"`
+	// Inclusive start of the range
+	Start *string `json:"start"`
+}
+
+// GetEnd returns InputTimestampRange.End, and is useful for accessing the field via an interface.
+func (v *InputTimestampRange) GetEnd() *string { return v.End }
+
+// GetStart returns InputTimestampRange.Start, and is useful for accessing the field via an interface.
+func (v *InputTimestampRange) GetStart() *string { return v.Start }
+
 type InputTraceableSpanProcessingLogicalFilter struct {
 	LogicalOperator LogicalOperator                           `json:"logicalOperator"`
 	SpanFilters     []*InputTraceableSpanProcessingRuleFilter `json:"spanFilters"`
@@ -9087,6 +11324,40 @@ func (v *InputUpdateAgentTokenMetadataInput) GetId() string { return v.Id }
 
 // GetName returns InputUpdateAgentTokenMetadataInput.Name, and is useful for accessing the field via an interface.
 func (v *InputUpdateAgentTokenMetadataInput) GetName() string { return v.Name }
+
+type InputUrlRegexToReqdParamRegex struct {
+	// Required param regex
+	ReqdParamRegex *string `json:"reqdParamRegex"`
+	// Url Regex
+	UrlRegex *string `json:"urlRegex"`
+}
+
+// GetReqdParamRegex returns InputUrlRegexToReqdParamRegex.ReqdParamRegex, and is useful for accessing the field via an interface.
+func (v *InputUrlRegexToReqdParamRegex) GetReqdParamRegex() *string { return v.ReqdParamRegex }
+
+// GetUrlRegex returns InputUrlRegexToReqdParamRegex.UrlRegex, and is useful for accessing the field via an interface.
+func (v *InputUrlRegexToReqdParamRegex) GetUrlRegex() *string { return v.UrlRegex }
+
+// User role span filter config for OBola sub rule
+type InputUserRoleSpanFilterConfig struct {
+	// Filter mode for user roles, applicable only for SPECIFIED_ROLES
+	FilterMode *UserRoleFilterMode `json:"filterMode"`
+	// Mode that determines how spans are filtered based on user roles
+	SpanFilteringMode *UserRoleSpanFilteringMode `json:"spanFilteringMode"`
+	// List of user roles, applicable only for SPECIFIED_ROLES
+	UserRoles []*string `json:"userRoles"`
+}
+
+// GetFilterMode returns InputUserRoleSpanFilterConfig.FilterMode, and is useful for accessing the field via an interface.
+func (v *InputUserRoleSpanFilterConfig) GetFilterMode() *UserRoleFilterMode { return v.FilterMode }
+
+// GetSpanFilteringMode returns InputUserRoleSpanFilterConfig.SpanFilteringMode, and is useful for accessing the field via an interface.
+func (v *InputUserRoleSpanFilterConfig) GetSpanFilteringMode() *UserRoleSpanFilteringMode {
+	return v.SpanFilteringMode
+}
+
+// GetUserRoles returns InputUserRoleSpanFilterConfig.UserRoles, and is useful for accessing the field via an interface.
+func (v *InputUserRoleSpanFilterConfig) GetUserRoles() []*string { return v.UserRoles }
 
 // Threshold config which specifies unique values allowed over the given time range
 type InputValueBasedThresholdConfig struct {
@@ -10988,6 +13259,24 @@ const (
 var AllOrderDirection = []OrderDirection{
 	OrderDirectionAsc,
 	OrderDirectionDesc,
+}
+
+// Filter mode to be applied on config
+type ParamFilterMode string
+
+const (
+	// PARAM_FILTER_MODE_UNSPECIFIED
+	ParamFilterModeParamFilterModeUnspecified ParamFilterMode = "PARAM_FILTER_MODE_UNSPECIFIED"
+	// PARAM_FILTER_MODE_INCLUDE
+	ParamFilterModeParamFilterModeInclude ParamFilterMode = "PARAM_FILTER_MODE_INCLUDE"
+	// PARAM_FILTER_MODE_EXCLUDE
+	ParamFilterModeParamFilterModeExclude ParamFilterMode = "PARAM_FILTER_MODE_EXCLUDE"
+)
+
+var AllParamFilterMode = []ParamFilterMode{
+	ParamFilterModeParamFilterModeUnspecified,
+	ParamFilterModeParamFilterModeInclude,
+	ParamFilterModeParamFilterModeExclude,
 }
 
 type ParamValueType string
@@ -13056,6 +15345,11 @@ func (v *UpdateCustomSignatureUpdateCustomSignatureRule) GetRuleSource() *Custom
 	return v.CustomSignatureFields.RuleSource
 }
 
+// GetAuditDetails returns UpdateCustomSignatureUpdateCustomSignatureRule.AuditDetails, and is useful for accessing the field via an interface.
+func (v *UpdateCustomSignatureUpdateCustomSignatureRule) GetAuditDetails() *CustomSignatureFieldsAuditDetails {
+	return v.CustomSignatureFields.AuditDetails
+}
+
 // GetRuleEffect returns UpdateCustomSignatureUpdateCustomSignatureRule.RuleEffect, and is useful for accessing the field via an interface.
 func (v *UpdateCustomSignatureUpdateCustomSignatureRule) GetRuleEffect() CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect {
 	return v.CustomSignatureFields.RuleEffect
@@ -13113,6 +15407,8 @@ type __premarshalUpdateCustomSignatureUpdateCustomSignatureRule struct {
 
 	RuleSource *CustomSignatureRuleSource `json:"ruleSource"`
 
+	AuditDetails *CustomSignatureFieldsAuditDetails `json:"auditDetails"`
+
 	RuleEffect CustomSignatureFieldsRuleEffectCustomSignatureRuleEffect `json:"ruleEffect"`
 
 	RuleDefinition CustomSignatureFieldsRuleDefinitionCustomSignatureRuleDefinition `json:"ruleDefinition"`
@@ -13139,6 +15435,7 @@ func (v *UpdateCustomSignatureUpdateCustomSignatureRule) __premarshalJSON() (*__
 	retval.BlockingExpirationDuration = v.CustomSignatureFields.BlockingExpirationDuration
 	retval.BlockingExpirationTime = v.CustomSignatureFields.BlockingExpirationTime
 	retval.RuleSource = v.CustomSignatureFields.RuleSource
+	retval.AuditDetails = v.CustomSignatureFields.AuditDetails
 	retval.RuleEffect = v.CustomSignatureFields.RuleEffect
 	retval.RuleDefinition = v.CustomSignatureFields.RuleDefinition
 	retval.RuleScope = v.CustomSignatureFields.RuleScope
@@ -13743,6 +16040,48 @@ func (v *UpdateRateLimitingRuleUpdateRateLimitingRule) __premarshalJSON() (*__pr
 	retval.RuleStatus = v.RateLimitingRuleFields.RuleStatus
 	retval.Conditions = v.RateLimitingRuleFields.Conditions
 	return &retval, nil
+}
+
+// Filter mode for user role config
+type UserRoleFilterMode string
+
+const (
+	// USER_ROLE_FILTER_MODE_UNSPECIFIED
+	UserRoleFilterModeUserRoleFilterModeUnspecified UserRoleFilterMode = "USER_ROLE_FILTER_MODE_UNSPECIFIED"
+	// USER_ROLE_FILTER_MODE_IN
+	UserRoleFilterModeUserRoleFilterModeIn UserRoleFilterMode = "USER_ROLE_FILTER_MODE_IN"
+	// USER_ROLE_FILTER_MODE_NOT_IN
+	UserRoleFilterModeUserRoleFilterModeNotIn UserRoleFilterMode = "USER_ROLE_FILTER_MODE_NOT_IN"
+)
+
+var AllUserRoleFilterMode = []UserRoleFilterMode{
+	UserRoleFilterModeUserRoleFilterModeUnspecified,
+	UserRoleFilterModeUserRoleFilterModeIn,
+	UserRoleFilterModeUserRoleFilterModeNotIn,
+}
+
+// Mode that determines how spans are filtered based on user roles
+type UserRoleSpanFilteringMode string
+
+const (
+	// USER_ROLE_SPAN_FILTERING_MODE_UNSPECIFIED
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeUnspecified UserRoleSpanFilteringMode = "USER_ROLE_SPAN_FILTERING_MODE_UNSPECIFIED"
+	// USER_ROLE_SPAN_FILTERING_MODE_ALL_SPANS
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeAllSpans UserRoleSpanFilteringMode = "USER_ROLE_SPAN_FILTERING_MODE_ALL_SPANS"
+	// USER_ROLE_SPAN_FILTERING_MODE_SPANS_WITH_SOME_ROLE
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeSpansWithSomeRole UserRoleSpanFilteringMode = "USER_ROLE_SPAN_FILTERING_MODE_SPANS_WITH_SOME_ROLE"
+	// USER_ROLE_SPAN_FILTERING_MODE_USER_DEFINED_ROLES
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeUserDefinedRoles UserRoleSpanFilteringMode = "USER_ROLE_SPAN_FILTERING_MODE_USER_DEFINED_ROLES"
+	// USER_ROLE_SPAN_FILTERING_MODE_SPECIFIED_ROLES
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeSpecifiedRoles UserRoleSpanFilteringMode = "USER_ROLE_SPAN_FILTERING_MODE_SPECIFIED_ROLES"
+)
+
+var AllUserRoleSpanFilteringMode = []UserRoleSpanFilteringMode{
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeUnspecified,
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeAllSpans,
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeSpansWithSomeRole,
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeUserDefinedRoles,
+	UserRoleSpanFilteringModeUserRoleSpanFilteringModeSpecifiedRoles,
 }
 
 // Type of value based threshold config
@@ -14407,9 +16746,16 @@ fragment CustomSignatureFields on CustomSignatureRule {
 	blockingExpirationDuration
 	blockingExpirationTime
 	ruleSource
+	auditDetails {
+		creationDetails {
+			createdAt
+			createdBy
+		}
+	}
 	ruleEffect {
 		eventType
 		eventSeverity
+		ruleEvaluationPoints
 		effects {
 			ruleEffectType
 			agentEffect {
@@ -14432,33 +16778,12 @@ fragment CustomSignatureFields on CustomSignatureRule {
 		clauseGroup {
 			clauseOperator
 			clauses {
-				clauseType
-				matchExpression {
-					matchKey
-					matchOperator
-					matchValue
-					matchCategory
-				}
-				keyValueExpression {
-					keyValueTag
-					matchKey
-					matchValue
-					keyMatchOperator
-					valueMatchOperator
-					matchCategory
-				}
-				attributeKeyValueExpression {
-					keyCondition {
-						operator
-						value
+				... CustomSignatureClauseFields
+				clauseGroup {
+					clauseOperator
+					clauses {
+						... CustomSignatureClauseFields
 					}
-					valueCondition {
-						operator
-						value
-					}
-				}
-				customSecRule {
-					inputSecRuleString
 				}
 			}
 		}
@@ -14468,6 +16793,164 @@ fragment CustomSignatureFields on CustomSignatureRule {
 			environmentIds
 		}
 	}
+}
+fragment CustomSignatureClauseFields on CustomSignatureRuleClauseRequest {
+	clauseType
+	matchExpression {
+		matchKey
+		matchOperator
+		matchValue
+		matchCategory
+	}
+	keyValueExpression {
+		keyValueTag
+		matchKey
+		matchValue
+		keyMatchOperator
+		valueMatchOperator
+		matchCategory
+	}
+	attributeKeyValueExpression {
+		keyCondition {
+			operator
+			value
+		}
+		valueCondition {
+			operator
+			value
+		}
+	}
+	customSecRule {
+		inputSecRuleString
+	}
+	eventCondition {
+		systemDefinedEvents {
+			systemDefinedEventFamily
+			typeId {
+				typeIdType
+				eventTypeId
+				eventSubTypeId
+			}
+		}
+	}
+	lhsRhsKeysExpression {
+		matchOperator
+		keyLhsExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		keyRhsExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		lhsKeyExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		rhsKeyExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		attributeLhsExpression {
+			operator
+			value
+		}
+		attributeRhsExpression {
+			operator
+			value
+		}
+	}
+	regionExpression {
+		exclude
+		regionIdentifiers {
+			regionIdentifierType
+			countryIsoCode
+			countryRegionIdentifier {
+				isoCode
+			}
+			stateRegionIdentifier {
+				name
+				nameRegex
+				country {
+					isoCode
+				}
+			}
+			cityRegionIdentifier {
+				name
+				nameRegex
+				state {
+					name
+					nameRegex
+					country {
+						isoCode
+					}
+				}
+			}
+		}
+	}
+	ipAddressExpression {
+		ipAddresses
+		cidrIpRanges
+		ipAddressExpressionType
+		exclude
+	}
+	ipTypeExpression {
+		ipTypes
+		exclude
+	}
+	ipReputationExpression {
+		minIpReputationSeverity
+	}
+	ipConnectionTypeExpression {
+		ipConnectionTypes
+		exclude
+	}
+	ipOrganisationExpression {
+		ipOrganisationRegexes
+		exclude
+	}
+	ipAsnExpression {
+		ipAsnRegexes
+		exclude
+	}
+	ipAbuseVelocityExpression {
+		minIpAbuseVelocity
+	}
+	userIdExpression {
+		userIds
+		userIdRegexes
+		exclude
+	}
+	emailDomainExpression {
+		emailDomains
+		emailRegexes
+		exclude
+	}
+	userAgentExpression {
+		userAgents
+		userAgentRegexes
+		exclude
+	}
+	requestScannerTypeExpression {
+		scannerTypes
+		exclude
+	}
+	scopeExpression {
+		exclude
+		urlScope {
+			urlRegexes
+		}
+		entityScope {
+			entityType
+			entityIds
+		}
+		labelScope {
+			labelType
+			labelIds
+		}
+	}
+}
+fragment CustomSignatureMatchExpressionFields on CustomSignatureRuleMatchExpression {
+	matchCategory
+	matchKey
+	matchOperator
+	matchValue
 }
 `
 
@@ -15607,9 +18090,16 @@ fragment CustomSignatureFields on CustomSignatureRule {
 	blockingExpirationDuration
 	blockingExpirationTime
 	ruleSource
+	auditDetails {
+		creationDetails {
+			createdAt
+			createdBy
+		}
+	}
 	ruleEffect {
 		eventType
 		eventSeverity
+		ruleEvaluationPoints
 		effects {
 			ruleEffectType
 			agentEffect {
@@ -15632,33 +18122,12 @@ fragment CustomSignatureFields on CustomSignatureRule {
 		clauseGroup {
 			clauseOperator
 			clauses {
-				clauseType
-				matchExpression {
-					matchKey
-					matchOperator
-					matchValue
-					matchCategory
-				}
-				keyValueExpression {
-					keyValueTag
-					matchKey
-					matchValue
-					keyMatchOperator
-					valueMatchOperator
-					matchCategory
-				}
-				attributeKeyValueExpression {
-					keyCondition {
-						operator
-						value
+				... CustomSignatureClauseFields
+				clauseGroup {
+					clauseOperator
+					clauses {
+						... CustomSignatureClauseFields
 					}
-					valueCondition {
-						operator
-						value
-					}
-				}
-				customSecRule {
-					inputSecRuleString
 				}
 			}
 		}
@@ -15668,6 +18137,164 @@ fragment CustomSignatureFields on CustomSignatureRule {
 			environmentIds
 		}
 	}
+}
+fragment CustomSignatureClauseFields on CustomSignatureRuleClauseRequest {
+	clauseType
+	matchExpression {
+		matchKey
+		matchOperator
+		matchValue
+		matchCategory
+	}
+	keyValueExpression {
+		keyValueTag
+		matchKey
+		matchValue
+		keyMatchOperator
+		valueMatchOperator
+		matchCategory
+	}
+	attributeKeyValueExpression {
+		keyCondition {
+			operator
+			value
+		}
+		valueCondition {
+			operator
+			value
+		}
+	}
+	customSecRule {
+		inputSecRuleString
+	}
+	eventCondition {
+		systemDefinedEvents {
+			systemDefinedEventFamily
+			typeId {
+				typeIdType
+				eventTypeId
+				eventSubTypeId
+			}
+		}
+	}
+	lhsRhsKeysExpression {
+		matchOperator
+		keyLhsExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		keyRhsExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		lhsKeyExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		rhsKeyExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		attributeLhsExpression {
+			operator
+			value
+		}
+		attributeRhsExpression {
+			operator
+			value
+		}
+	}
+	regionExpression {
+		exclude
+		regionIdentifiers {
+			regionIdentifierType
+			countryIsoCode
+			countryRegionIdentifier {
+				isoCode
+			}
+			stateRegionIdentifier {
+				name
+				nameRegex
+				country {
+					isoCode
+				}
+			}
+			cityRegionIdentifier {
+				name
+				nameRegex
+				state {
+					name
+					nameRegex
+					country {
+						isoCode
+					}
+				}
+			}
+		}
+	}
+	ipAddressExpression {
+		ipAddresses
+		cidrIpRanges
+		ipAddressExpressionType
+		exclude
+	}
+	ipTypeExpression {
+		ipTypes
+		exclude
+	}
+	ipReputationExpression {
+		minIpReputationSeverity
+	}
+	ipConnectionTypeExpression {
+		ipConnectionTypes
+		exclude
+	}
+	ipOrganisationExpression {
+		ipOrganisationRegexes
+		exclude
+	}
+	ipAsnExpression {
+		ipAsnRegexes
+		exclude
+	}
+	ipAbuseVelocityExpression {
+		minIpAbuseVelocity
+	}
+	userIdExpression {
+		userIds
+		userIdRegexes
+		exclude
+	}
+	emailDomainExpression {
+		emailDomains
+		emailRegexes
+		exclude
+	}
+	userAgentExpression {
+		userAgents
+		userAgentRegexes
+		exclude
+	}
+	requestScannerTypeExpression {
+		scannerTypes
+		exclude
+	}
+	scopeExpression {
+		exclude
+		urlScope {
+			urlRegexes
+		}
+		entityScope {
+			entityType
+			entityIds
+		}
+		labelScope {
+			labelType
+			labelIds
+		}
+	}
+}
+fragment CustomSignatureMatchExpressionFields on CustomSignatureRuleMatchExpression {
+	matchCategory
+	matchKey
+	matchOperator
+	matchValue
 }
 `
 
@@ -16777,9 +19404,16 @@ fragment CustomSignatureFields on CustomSignatureRule {
 	blockingExpirationDuration
 	blockingExpirationTime
 	ruleSource
+	auditDetails {
+		creationDetails {
+			createdAt
+			createdBy
+		}
+	}
 	ruleEffect {
 		eventType
 		eventSeverity
+		ruleEvaluationPoints
 		effects {
 			ruleEffectType
 			agentEffect {
@@ -16802,33 +19436,12 @@ fragment CustomSignatureFields on CustomSignatureRule {
 		clauseGroup {
 			clauseOperator
 			clauses {
-				clauseType
-				matchExpression {
-					matchKey
-					matchOperator
-					matchValue
-					matchCategory
-				}
-				keyValueExpression {
-					keyValueTag
-					matchKey
-					matchValue
-					keyMatchOperator
-					valueMatchOperator
-					matchCategory
-				}
-				attributeKeyValueExpression {
-					keyCondition {
-						operator
-						value
+				... CustomSignatureClauseFields
+				clauseGroup {
+					clauseOperator
+					clauses {
+						... CustomSignatureClauseFields
 					}
-					valueCondition {
-						operator
-						value
-					}
-				}
-				customSecRule {
-					inputSecRuleString
 				}
 			}
 		}
@@ -16838,6 +19451,164 @@ fragment CustomSignatureFields on CustomSignatureRule {
 			environmentIds
 		}
 	}
+}
+fragment CustomSignatureClauseFields on CustomSignatureRuleClauseRequest {
+	clauseType
+	matchExpression {
+		matchKey
+		matchOperator
+		matchValue
+		matchCategory
+	}
+	keyValueExpression {
+		keyValueTag
+		matchKey
+		matchValue
+		keyMatchOperator
+		valueMatchOperator
+		matchCategory
+	}
+	attributeKeyValueExpression {
+		keyCondition {
+			operator
+			value
+		}
+		valueCondition {
+			operator
+			value
+		}
+	}
+	customSecRule {
+		inputSecRuleString
+	}
+	eventCondition {
+		systemDefinedEvents {
+			systemDefinedEventFamily
+			typeId {
+				typeIdType
+				eventTypeId
+				eventSubTypeId
+			}
+		}
+	}
+	lhsRhsKeysExpression {
+		matchOperator
+		keyLhsExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		keyRhsExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		lhsKeyExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		rhsKeyExpression {
+			... CustomSignatureMatchExpressionFields
+		}
+		attributeLhsExpression {
+			operator
+			value
+		}
+		attributeRhsExpression {
+			operator
+			value
+		}
+	}
+	regionExpression {
+		exclude
+		regionIdentifiers {
+			regionIdentifierType
+			countryIsoCode
+			countryRegionIdentifier {
+				isoCode
+			}
+			stateRegionIdentifier {
+				name
+				nameRegex
+				country {
+					isoCode
+				}
+			}
+			cityRegionIdentifier {
+				name
+				nameRegex
+				state {
+					name
+					nameRegex
+					country {
+						isoCode
+					}
+				}
+			}
+		}
+	}
+	ipAddressExpression {
+		ipAddresses
+		cidrIpRanges
+		ipAddressExpressionType
+		exclude
+	}
+	ipTypeExpression {
+		ipTypes
+		exclude
+	}
+	ipReputationExpression {
+		minIpReputationSeverity
+	}
+	ipConnectionTypeExpression {
+		ipConnectionTypes
+		exclude
+	}
+	ipOrganisationExpression {
+		ipOrganisationRegexes
+		exclude
+	}
+	ipAsnExpression {
+		ipAsnRegexes
+		exclude
+	}
+	ipAbuseVelocityExpression {
+		minIpAbuseVelocity
+	}
+	userIdExpression {
+		userIds
+		userIdRegexes
+		exclude
+	}
+	emailDomainExpression {
+		emailDomains
+		emailRegexes
+		exclude
+	}
+	userAgentExpression {
+		userAgents
+		userAgentRegexes
+		exclude
+	}
+	requestScannerTypeExpression {
+		scannerTypes
+		exclude
+	}
+	scopeExpression {
+		exclude
+		urlScope {
+			urlRegexes
+		}
+		entityScope {
+			entityType
+			entityIds
+		}
+		labelScope {
+			labelType
+			labelIds
+		}
+	}
+}
+fragment CustomSignatureMatchExpressionFields on CustomSignatureRuleMatchExpression {
+	matchCategory
+	matchKey
+	matchOperator
+	matchValue
 }
 `
 
