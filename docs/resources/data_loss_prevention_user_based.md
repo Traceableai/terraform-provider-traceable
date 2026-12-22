@@ -224,7 +224,7 @@ Each **Static Condition** is one entry in `threshold_configs` with `threshold_co
 
 - `description` (String) Description of the DLP User Based Rule
 - `environments` (Set of String) Environments the rule is applicable to
-- `sources` (Attributes) Rule conditions. UI **Payload**, **Source** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`. (see [below for nested schema](#nestedatt--sources))
+- `sources` (Attributes) Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`. (see [below for nested schema](#nestedatt--sources))
 
 ### Read-Only
 
@@ -271,8 +271,8 @@ Optional:
 
 Optional:
 
-- `data_set` (Attributes Set) UI **Data Sets / Data Types** > **Datasets**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required. (see [below for nested schema](#nestedatt--sources--data_set))
-- `data_type` (Attributes Set) UI **Data Sets / Data Types** > **Datatypes**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required. (see [below for nested schema](#nestedatt--sources--data_type))
+- `data_set` (Attributes Set) UI **Data Sets / Data Types** > **Datasets**. Required (at least one of `data_set`, `data_type`, `min_sensitivity`) for DLP user-based rules; optional for enumeration. (see [below for nested schema](#nestedatt--sources--data_set))
+- `data_type` (Attributes Set) UI **Data Sets / Data Types** > **Datatypes**. Required (at least one of `data_set`, `data_type`, `min_sensitivity`) for DLP user-based rules; optional for enumeration. (see [below for nested schema](#nestedatt--sources--data_type))
 - `email_domain` (Attributes) Email domains as a source. (see [below for nested schema](#nestedatt--sources--email_domain))
 - `endpoint_labels` (Set of String) Endpoint label IDs to apply the rule to. Use the `traceable_endpoint_labels` data source to look up IDs. Cannot be combined with `endpoints`.
 - `endpoints` (Set of String) List of endpoint IDs. Use the `traceable_endpoints` data source to look up IDs. Cannot be combined with `endpoint_labels`.

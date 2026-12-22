@@ -104,5 +104,11 @@ resource "traceable_enumeration" "test"{
               value = "value"
             }
         ]
+
+        # Payload: Data Sets / Data Types (optional). Pick one of:
+        # data_type = [{ data_types_ids = ["<data type id>"] }]   # Datatypes
+        # data_set  = [{ data_sets_ids  = ["<data set id>"] }]    # Datasets
+        # min_sensitivity = { level = "HIGH" }                     # Minimum Sensitivity
+        # Add data_location = "REQUEST" or "RESPONSE"; omit for Request & Response.
     }
 }

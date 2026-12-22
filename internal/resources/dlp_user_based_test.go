@@ -31,18 +31,20 @@ func TestDlpUserBasedSchemaShape(t *testing.T) {
 	if _, ok := nested(schemas.RuleResourceSchema(schemas.EnumerationLabels), "action")["header_injections"]; !ok {
 		t.Error("enumeration schema lost action.header_injections")
 	}
-	for name, s := range map[string]schema.Schema{
-		"rate limiting": schemas.RateLimitingResourceSchema(),
-		"enumeration":   schemas.RuleResourceSchema(schemas.EnumerationLabels),
-	} {
-		if _, ok := nested(s, "sources")["min_sensitivity"]; ok {
-			t.Errorf("%s schema should not have sources.min_sensitivity", name)
-		}
+	if _, ok := nested(schemas.RateLimitingResourceSchema(), "sources")["min_sensitivity"]; ok {
+		t.Error("rate limiting schema should not have sources.min_sensitivity")
+	}
+	if _, ok := nested(schemas.RuleResourceSchema(schemas.EnumerationLabels), "sources")["min_sensitivity"]; !ok {
+		t.Error("enumeration schema should have sources.min_sensitivity")
 	}
 }
 
-func dlpRule(t *testing.T, minSensitivity *models.DlpMinSensitivity) *models.DlpUserBasedRuleModel {
-	rule := &models.RateLimitingRuleModel{
+func dlpRule(t *testing.T, minSensitivity *models.MinSensitivity) *models.DlpUserBasedRuleModel {
+	return models.DlpUserBasedFromRule(sharedRule(t), minSensitivity)
+}
+
+func sharedRule(t *testing.T) *models.RateLimitingRuleModel {
+	return &models.RateLimitingRuleModel{
 		Id: str("id"), Name: str("n"), Description: types.StringNull(), Enabled: types.BoolValue(true),
 		Environments:     types.SetNull(types.StringType),
 		ThresholdConfigs: thresholdSet(t, "PER_ENDPOINT", "PER_USER"),
@@ -60,13 +62,12 @@ func dlpRule(t *testing.T, minSensitivity *models.DlpMinSensitivity) *models.Dlp
 			DataType: types.SetNull(dataTypeObjectType),
 		},
 	}
-	return models.DlpUserBasedFromRule(rule, minSensitivity)
 }
 
 func TestDlpUserBasedModelMatchesSchema(t *testing.T) {
 	ctx := context.Background()
 	sch := schemas.RuleResourceSchema(schemas.DlpUserBasedLabels)
-	in := dlpRule(t, &models.DlpMinSensitivity{DataLocation: str("RESPONSE"), Level: str("HIGH")})
+	in := dlpRule(t, &models.MinSensitivity{DataLocation: str("RESPONSE"), Level: str("HIGH")})
 	state := tfsdk.State{Schema: sch, Raw: tftypes.NewValue(sch.Type().TerraformType(ctx), nil)}
 	if diags := state.Set(ctx, in); diags.HasError() {
 		t.Fatalf("DlpUserBasedRuleModel does not match schema: %v", diags)
@@ -84,13 +85,13 @@ func TestDlpUserBasedModelMatchesSchema(t *testing.T) {
 }
 
 func TestDlpUserBasedRequiresDataSource(t *testing.T) {
-	if err := validateDlpUserBasedSources(dlpRule(t, nil)); err == nil {
+	if err := validateSensitivitySources(dlpRule(t, nil)); err == nil {
 		t.Error("expected error when no data_set, data_type or min_sensitivity is set")
 	}
-	if err := validateDlpUserBasedSources(&models.DlpUserBasedRuleModel{}); err == nil {
+	if err := validateSensitivitySources(&models.DlpUserBasedRuleModel{}); err == nil {
 		t.Error("expected error when sources is missing")
 	}
-	if err := validateDlpUserBasedSources(dlpRule(t, &models.DlpMinSensitivity{Level: str("LOW"), DataLocation: types.StringNull()})); err != nil {
+	if err := validateSensitivitySources(dlpRule(t, &models.MinSensitivity{Level: str("LOW"), DataLocation: types.StringNull()})); err != nil {
 		t.Errorf("min_sensitivity alone should be enough: %v", err)
 	}
 	withDataSet := dlpRule(t, nil)
@@ -100,13 +101,13 @@ func TestDlpUserBasedRequiresDataSource(t *testing.T) {
 			"data_sets_ids": types.SetValueMust(types.StringType, []attr.Value{str("ds1")}),
 		}),
 	})
-	if err := validateDlpUserBasedSources(withDataSet); err != nil {
+	if err := validateSensitivitySources(withDataSet); err != nil {
 		t.Errorf("data_set alone should be enough: %v", err)
 	}
 }
 
-func TestDlpMinSensitivityCondition(t *testing.T) {
-	c, err := dlpMinSensitivityCondition(&models.DlpMinSensitivity{DataLocation: str("REQUEST"), Level: str("CRITICAL")})
+func TestMinSensitivityCondition(t *testing.T) {
+	c, err := minSensitivityCondition(&models.MinSensitivity{DataLocation: str("REQUEST"), Level: str("CRITICAL")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,13 +118,13 @@ func TestDlpMinSensitivityCondition(t *testing.T) {
 		len(dc.DatasetIds) != 0 || len(dc.DatatypeIds) != 0 {
 		t.Errorf("unexpected condition: %+v", dc)
 	}
-	if c, err := dlpMinSensitivityCondition(&models.DlpMinSensitivity{Level: str("HIGH"), DataLocation: types.StringNull()}); err != nil || c.LeafCondition.DatatypeCondition.DataLocation != nil {
+	if c, err := minSensitivityCondition(&models.MinSensitivity{Level: str("HIGH"), DataLocation: types.StringNull()}); err != nil || c.LeafCondition.DatatypeCondition.DataLocation != nil {
 		t.Errorf("omitted data_location should mean Request & Response: %v %+v", err, c)
 	}
-	if _, err := dlpMinSensitivityCondition(&models.DlpMinSensitivity{Level: str("SEVERE")}); err == nil {
+	if _, err := minSensitivityCondition(&models.MinSensitivity{Level: str("SEVERE")}); err == nil {
 		t.Error("expected error for invalid level")
 	}
-	if c, err := dlpMinSensitivityCondition(nil); c != nil || err != nil {
+	if c, err := minSensitivityCondition(nil); c != nil || err != nil {
 		t.Error("nil min_sensitivity should produce no condition")
 	}
 
@@ -140,7 +141,7 @@ func TestDlpMinSensitivityCondition(t *testing.T) {
 			},
 		}},
 	}}
-	m := dlpMinSensitivityFromRule(rule)
+	m := minSensitivityFromRule(rule)
 	if m == nil || m.Level.ValueString() != "MEDIUM" || m.DataLocation.ValueString() != "RESPONSE" {
 		t.Errorf("unexpected min_sensitivity read back: %+v", m)
 	}
@@ -156,3 +157,54 @@ var (
 		"data_types_ids": types.SetType{ElemType: types.StringType},
 	}}
 )
+
+func TestEnumerationModelMatchesSchema(t *testing.T) {
+	ctx := context.Background()
+	sch := schemas.RuleResourceSchema(schemas.EnumerationLabels)
+	for _, ms := range []*models.MinSensitivity{nil, {DataLocation: types.StringNull(), Level: str("LOW")}} {
+		in := models.EnumerationFromRule(sharedRule(t), ms)
+		state := tfsdk.State{Schema: sch, Raw: tftypes.NewValue(sch.Type().TerraformType(ctx), nil)}
+		if diags := state.Set(ctx, in); diags.HasError() {
+			t.Fatalf("EnumerationRuleModel does not match schema: %v", diags)
+		}
+		var back *models.EnumerationRuleModel
+		if diags := state.Get(ctx, &back); diags.HasError() {
+			t.Fatalf("reading back: %v", diags)
+		}
+		if (ms == nil) != (back.Sources.MinSensitivity == nil) {
+			t.Errorf("min_sensitivity round trip: in %v, out %v", ms, back.Sources.MinSensitivity)
+		}
+	}
+}
+
+func TestBlockNotAllowedAcrossUsersValueBased(t *testing.T) {
+	mk := func(actionType, userAgg string) *models.RateLimitingRuleModel {
+		v, diags := types.SetValueFrom(context.Background(), thresholdObjectTypeForTest(t), []models.RateLimitingThresholdConfig{{
+			ThresholdConfigType: str("VALUE_BASED"), ApiAggregateType: str("PER_ENDPOINT"), UserAggregateType: str(userAgg),
+			ValueType: str("SENSITIVE_PARAMS"), UniqueValuesAllowed: types.Int64Value(5), Duration: str("PT1M"),
+			SensitiveParamsEvaluationType: str("ALL"),
+			RollingWindowCountAllowed:     types.Int64Null(), RollingWindowDuration: types.StringNull(),
+			DynamicMeanCalculationDuration: types.StringNull(), DynamicDuration: types.StringNull(),
+			DynamicPercentageExcedingMeanAllowed: types.Int64Null(), DynamicPercentageExceedingMeanAllowed: types.Int64Null(),
+		}})
+		if diags.HasError() {
+			t.Fatal(diags)
+		}
+		return &models.RateLimitingRuleModel{ThresholdConfigs: v, Action: models.RateLimitingAction{
+			RateLimitingCommonAction: models.RateLimitingCommonAction{ActionType: str(actionType), EventSeverity: str("LOW")},
+		}}
+	}
+	if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("BLOCK", "ACROSS_USERS")); err == nil {
+		t.Error("BLOCK with ACROSS_USERS (value based): expected error")
+	}
+	if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("BLOCK", "PER_USER")); err != nil {
+		t.Errorf("BLOCK with PER_USER (value based): unexpected error %v", err)
+	}
+	if _, err := convertToRateLimitingRuleThresholdActionConfigType(mk("ALERT", "ACROSS_USERS")); err != nil {
+		t.Errorf("ALERT with ACROSS_USERS (value based): unexpected error %v", err)
+	}
+}
+
+func thresholdObjectTypeForTest(t *testing.T) attr.Type {
+	return schemas.RuleResourceSchema(schemas.EnumerationLabels).Attributes["threshold_configs"].(schema.SetNestedAttribute).NestedObject.Type()
+}

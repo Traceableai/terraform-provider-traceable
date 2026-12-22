@@ -16,17 +16,7 @@ type DlpUserBasedRuleModel struct {
 	Enabled          types.Bool               `tfsdk:"enabled"`
 	ThresholdConfigs types.Set                `tfsdk:"threshold_configs"`
 	Action           RateLimitingCommonAction `tfsdk:"action"`
-	Sources          *DlpUserBasedSources     `tfsdk:"sources"`
-}
-
-type DlpUserBasedSources struct {
-	RateLimitingSources
-	MinSensitivity *DlpMinSensitivity `tfsdk:"min_sensitivity"`
-}
-
-type DlpMinSensitivity struct {
-	DataLocation types.String `tfsdk:"data_location"`
-	Level        types.String `tfsdk:"level"`
+	Sources          *SensitivitySources      `tfsdk:"sources"`
 }
 
 // ToRule converts to the shared model used by the conversion code.
@@ -52,7 +42,7 @@ func (m *DlpUserBasedRuleModel) ToRule() *RateLimitingRuleModel {
 
 // DlpUserBasedFromRule converts the shared model back, dropping
 // header_injections and setting min_sensitivity.
-func DlpUserBasedFromRule(r *RateLimitingRuleModel, minSensitivity *DlpMinSensitivity) *DlpUserBasedRuleModel {
+func DlpUserBasedFromRule(r *RateLimitingRuleModel, minSensitivity *MinSensitivity) *DlpUserBasedRuleModel {
 	if r == nil {
 		return nil
 	}
@@ -63,7 +53,7 @@ func DlpUserBasedFromRule(r *RateLimitingRuleModel, minSensitivity *DlpMinSensit
 	// Sources is always set when the rule has conditions, and a minimum
 	// sensitivity is a condition, so minSensitivity is never dropped here.
 	if r.Sources != nil {
-		m.Sources = &DlpUserBasedSources{RateLimitingSources: *r.Sources, MinSensitivity: minSensitivity}
+		m.Sources = &SensitivitySources{RateLimitingSources: *r.Sources, MinSensitivity: minSensitivity}
 	}
 	return m
 }

@@ -19,7 +19,8 @@ type RuleSchemaLabels struct {
 	ThresholdTypes      string // description of threshold_config_type for this resource
 	NoDataSources       bool   // drop the DLP-only sources.data_set / sources.data_type
 	NoHeaderInjections  bool   // drop action.header_injections (not offered by the rate limiting / DLP UIs)
-	MinSensitivity      bool   // add sources.min_sensitivity (DLP user based only)
+	MinSensitivity      bool   // add sources.min_sensitivity (enumeration, DLP user based)
+	DataSourceRequired  bool   // Data Sets / Data Types is required (DLP user based)
 }
 
 var (
@@ -33,6 +34,7 @@ var (
 	EnumerationLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable Enumeration Resource",
 		RuleName:            "Enumeration Rule",
+		MinSensitivity:      true,
 		ThresholdTypes:      "Threshold config type. Enumeration supports only `VALUE_BASED` (uses `value_type`, `unique_values_allowed`, `sensitive_params_evaluation_type` and `duration`); the `rolling_window_*` and `dynamic_*` fields do not apply.",
 	}
 	DlpUserBasedLabels = RuleSchemaLabels{
@@ -40,6 +42,7 @@ var (
 		RuleName:            "DLP User Based Rule",
 		NoHeaderInjections:  true,
 		MinSensitivity:      true,
+		DataSourceRequired:  true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.",
 	}
 )
@@ -67,7 +70,10 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 	if l.MinSensitivity {
 		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
 		sources.Attributes["min_sensitivity"] = minSensitivityAttribute
-		sources.MarkdownDescription = "Rule conditions. UI **Payload**, **Source** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`."
+		sources.MarkdownDescription = "Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's **Data Sets / Data Types** section is `data_set`, `data_type` or `min_sensitivity`; it is optional."
+		if l.DataSourceRequired {
+			sources.MarkdownDescription = "Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`."
+		}
 		s.Attributes["sources"] = sources
 	}
 	return s
@@ -481,7 +487,7 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"data_set": schema.SetNestedAttribute{
-						MarkdownDescription: "UI **Data Sets / Data Types** > **Datasets**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required.",
+						MarkdownDescription: "UI **Data Sets / Data Types** > **Datasets**. Required (at least one of `data_set`, `data_type`, `min_sensitivity`) for DLP user-based rules; optional for enumeration.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
@@ -498,7 +504,7 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"data_type": schema.SetNestedAttribute{
-						MarkdownDescription: "UI **Data Sets / Data Types** > **Datatypes**. For DLP user-based rules at least one of `data_set`, `data_type` or `min_sensitivity` is required.",
+						MarkdownDescription: "UI **Data Sets / Data Types** > **Datatypes**. Required (at least one of `data_set`, `data_type`, `min_sensitivity`) for DLP user-based rules; optional for enumeration.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{

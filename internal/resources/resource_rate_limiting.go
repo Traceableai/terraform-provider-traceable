@@ -1061,6 +1061,9 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if !exists {
 					return nil, utils.NewInvalidError("threshold_configs user_aggregate_type", fmt.Sprintf("%s is not a valid user_aggregate_type", config.UserAggregateType.ValueString()))
 				}
+				if userAggregateType == generated.RateLimitingRuleUserAggregateTypeAcrossUsers && data.Action.ActionType.ValueString() == "BLOCK" {
+					return nil, utils.NewInvalidError("action action_type", "BLOCK cannot be used with user_aggregate_type ACROSS_USERS (UI: \"Across all users\"); use ALERT or PER_USER")
+				}
 				if !HasValue(config.ValueType) {
 					return nil, utils.NewInvalidError("threshold_configs value_type", "ValueType must be present and not empty")
 				}

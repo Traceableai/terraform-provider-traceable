@@ -115,7 +115,7 @@ func (r *DataLossPreventionUserBasedResource) Read(ctx context.Context, req reso
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	updatedData := models.DlpUserBasedFromRule(updatedRule, dlpMinSensitivityFromRule(response))
+	updatedData := models.DlpUserBasedFromRule(updatedRule, minSensitivityFromRule(response))
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
 	if resp.Diagnostics.HasError() {
@@ -196,7 +196,7 @@ func (r *DataLossPreventionUserBasedResource) ImportState(ctx context.Context, r
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	data := models.DlpUserBasedFromRule(rule, dlpMinSensitivityFromRule(response))
+	data := models.DlpUserBasedFromRule(rule, minSensitivityFromRule(response))
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -242,7 +242,7 @@ func getDataLossPreventionRateLimitingRuleId(ruleName string, ctx context.Contex
 
 }
 func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context, dlp *models.DlpUserBasedRuleModel, client *graphql.Client) (*generated.InputRateLimitingRuleData, error) {
-	if err := validateDlpUserBasedSources(dlp); err != nil {
+	if err := validateSensitivitySources(dlp); err != nil {
 		return nil, err
 	}
 	data := dlp.ToRule()
@@ -285,12 +285,8 @@ func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
-	minSensitivity, err := dlpMinSensitivityCondition(dlp.Sources.MinSensitivity)
-	if err != nil {
+	if conditions, err = appendMinSensitivity(conditions, dlp.Sources); err != nil {
 		return nil, err
-	}
-	if minSensitivity != nil {
-		conditions = append(conditions, minSensitivity)
 	}
 	input.Conditions = conditions
 
@@ -302,7 +298,7 @@ func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context
 }
 
 func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context, dlp *models.DlpUserBasedRuleModel, id string, client *graphql.Client) (*generated.InputRateLimitingRule, error) {
-	if err := validateDlpUserBasedSources(dlp); err != nil {
+	if err := validateSensitivitySources(dlp); err != nil {
 		return nil, err
 	}
 	data := dlp.ToRule()
@@ -351,12 +347,8 @@ func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
-	minSensitivity, err := dlpMinSensitivityCondition(dlp.Sources.MinSensitivity)
-	if err != nil {
+	if conditions, err = appendMinSensitivity(conditions, dlp.Sources); err != nil {
 		return nil, err
-	}
-	if minSensitivity != nil {
-		conditions = append(conditions, minSensitivity)
 	}
 	input.Conditions = conditions
 
@@ -368,70 +360,12 @@ func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context
 
 }
 
-// validateDlpUserBasedSources enforces the UI's required Data Sets / Data
+// validateSensitivitySources enforces the UI's required Data Sets / Data
 // Types section: at least one of data_set, data_type or min_sensitivity.
-func validateDlpUserBasedSources(data *models.DlpUserBasedRuleModel) error {
+func validateSensitivitySources(data *models.DlpUserBasedRuleModel) error {
 	if data == nil || data.Sources == nil ||
 		(!HasValue(data.Sources.DataSet) && !HasValue(data.Sources.DataType) && data.Sources.MinSensitivity == nil) {
 		return utils.NewInvalidError("sources", "at least one of data_set, data_type or min_sensitivity is required (UI: Data Sets / Data Types)")
-	}
-	return nil
-}
-
-var dlpSensitivityLevels = map[string]generated.RateLimitingRuleDataSensitivityLevel{
-	"LOW":      generated.RateLimitingRuleDataSensitivityLevelLow,
-	"MEDIUM":   generated.RateLimitingRuleDataSensitivityLevelMedium,
-	"HIGH":     generated.RateLimitingRuleDataSensitivityLevelHigh,
-	"CRITICAL": generated.RateLimitingRuleDataSensitivityLevelCritical,
-}
-
-// dlpMinSensitivityCondition builds the datatype condition for
-// sources.min_sensitivity, or nil when it is not set.
-func dlpMinSensitivityCondition(m *models.DlpMinSensitivity) (*generated.InputRateLimitingRuleCondition, error) {
-	if m == nil {
-		return nil, nil
-	}
-	level, ok := dlpSensitivityLevels[m.Level.ValueString()]
-	if !ok {
-		return nil, utils.NewInvalidError("min_sensitivity level", fmt.Sprintf("%q is invalid; use LOW, MEDIUM, HIGH or CRITICAL", m.Level.ValueString()))
-	}
-	cond := &generated.InputRateLimitingRuleDatatypeCondition{MinDataSensitivityLevel: &level}
-	if HasValue(m.DataLocation) {
-		loc, ok := RateLimitingDataLocationMap[m.DataLocation.ValueString()]
-		if !ok {
-			return nil, utils.NewInvalidError("min_sensitivity data_location", fmt.Sprintf("%q is invalid; use REQUEST or RESPONSE, or omit for both", m.DataLocation.ValueString()))
-		}
-		cond.DataLocation = &loc
-	}
-	return &generated.InputRateLimitingRuleCondition{
-		LeafCondition: &generated.InputRateLimitingRuleLeafCondition{
-			ConditionType:     generated.RateLimitingRuleLeafConditionTypeDatatype,
-			DatatypeCondition: cond,
-		},
-	}, nil
-}
-
-// dlpMinSensitivityFromRule reads sources.min_sensitivity back from the rule.
-func dlpMinSensitivityFromRule(rule *generated.RateLimitingRuleFields) *models.DlpMinSensitivity {
-	if rule == nil {
-		return nil
-	}
-	for _, c := range rule.GetConditions() {
-		if c.LeafCondition == nil || c.LeafCondition.DatatypeCondition == nil {
-			continue
-		}
-		dc := c.LeafCondition.DatatypeCondition
-		if dc.MinDataSensitivityLevel == nil {
-			continue
-		}
-		m := &models.DlpMinSensitivity{
-			Level:        types.StringValue(string(*dc.MinDataSensitivityLevel)),
-			DataLocation: types.StringNull(),
-		}
-		if dc.DataLocation != nil {
-			m.DataLocation = types.StringValue(string(*dc.DataLocation))
-		}
-		return m
 	}
 	return nil
 }
