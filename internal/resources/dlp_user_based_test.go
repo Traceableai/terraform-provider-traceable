@@ -25,13 +25,16 @@ func TestDlpUserBasedSchemaShape(t *testing.T) {
 	if _, ok := nested(dlp, "sources")["min_sensitivity"]; !ok {
 		t.Error("DLP user based schema should have sources.min_sensitivity")
 	}
+	if _, ok := nested(schemas.RateLimitingResourceSchema(), "action")["header_injections"]; ok {
+		t.Error("rate limiting schema should not have action.header_injections")
+	}
+	if _, ok := nested(schemas.RuleResourceSchema(schemas.EnumerationLabels), "action")["header_injections"]; !ok {
+		t.Error("enumeration schema lost action.header_injections")
+	}
 	for name, s := range map[string]schema.Schema{
 		"rate limiting": schemas.RateLimitingResourceSchema(),
 		"enumeration":   schemas.RuleResourceSchema(schemas.EnumerationLabels),
 	} {
-		if _, ok := nested(s, "action")["header_injections"]; !ok {
-			t.Errorf("%s schema lost action.header_injections", name)
-		}
 		if _, ok := nested(s, "sources")["min_sensitivity"]; ok {
 			t.Errorf("%s schema should not have sources.min_sensitivity", name)
 		}

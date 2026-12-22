@@ -18,7 +18,7 @@ type RuleSchemaLabels struct {
 	RuleName            string // e.g. "Enumeration Rule"
 	ThresholdTypes      string // description of threshold_config_type for this resource
 	NoDataSources       bool   // drop the DLP-only sources.data_set / sources.data_type
-	NoHeaderInjections  bool   // drop action.header_injections (not offered by the DLP UI)
+	NoHeaderInjections  bool   // drop action.header_injections (not offered by the rate limiting / DLP UIs)
 	MinSensitivity      bool   // add sources.min_sensitivity (DLP user based only)
 }
 
@@ -27,6 +27,7 @@ var (
 		ResourceDescription: "Traceable Rate Limiting Resource",
 		RuleName:            "Rate Limiting Rule",
 		NoDataSources:       true,
+		NoHeaderInjections:  true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW` (uses the `rolling_window_*` fields) or `DYNAMIC` (uses the `dynamic_*` fields). `VALUE_BASED` is not supported for rate limiting.",
 	}
 	EnumerationLabels = RuleSchemaLabels{

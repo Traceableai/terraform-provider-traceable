@@ -211,16 +211,6 @@ Optional:
 
 - `duration` (String) Duration for the action. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `event_severity` (String) One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.
-- `header_injections` (Attributes Set) Header fields to be injected (see [below for nested schema](#nestedatt--action--header_injections))
-
-<a id="nestedatt--action--header_injections"></a>
-### Nested Schema for `action.header_injections`
-
-Optional:
-
-- `key` (String) The header field name to inject (e.g., 'X-Custom-Header')
-- `value` (String) The value to set for the header field
-
 
 
 <a id="nestedatt--threshold_configs"></a>

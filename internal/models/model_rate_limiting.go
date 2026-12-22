@@ -39,8 +39,8 @@ type RateLimitingCommonAction struct {
 	EventSeverity types.String `tfsdk:"event_severity"`
 }
 
-// RateLimitingAction adds header_injections, which DLP user based rules do
-// not offer.
+// RateLimitingAction adds header_injections, which only enumeration offers
+// (the rate limiting and DLP user based UIs do not).
 type RateLimitingAction struct {
 	RateLimitingCommonAction
 	HeaderInjections types.Set `tfsdk:"header_injections"`
@@ -85,8 +85,9 @@ type RateLimitingSources struct {
 }
 
 // RateLimitingOnlyRuleModel is the traceable_rate_limiting resource model. It
-// matches RateLimitingRuleModel but its sources have no data_set / data_type,
-// which the rate limiting UI does not offer.
+// matches RateLimitingRuleModel but its sources have no data_set / data_type
+// and its action has no header_injections, which the rate limiting UI does
+// not offer.
 type RateLimitingOnlyRuleModel struct {
 	Id               types.String               `tfsdk:"id"`
 	Name             types.String               `tfsdk:"name"`
@@ -94,7 +95,7 @@ type RateLimitingOnlyRuleModel struct {
 	Description      types.String               `tfsdk:"description"`
 	Enabled          types.Bool                 `tfsdk:"enabled"`
 	ThresholdConfigs types.Set                  `tfsdk:"threshold_configs"`
-	Action           RateLimitingAction         `tfsdk:"action"`
+	Action           RateLimitingCommonAction   `tfsdk:"action"`
 	Sources          *RateLimitingCommonSources `tfsdk:"sources"`
 }
 
@@ -105,7 +106,11 @@ func (m *RateLimitingOnlyRuleModel) ToRule() *RateLimitingRuleModel {
 	}
 	r := &RateLimitingRuleModel{
 		Id: m.Id, Name: m.Name, Environments: m.Environments, Description: m.Description,
-		Enabled: m.Enabled, ThresholdConfigs: m.ThresholdConfigs, Action: m.Action,
+		Enabled: m.Enabled, ThresholdConfigs: m.ThresholdConfigs,
+		Action: RateLimitingAction{
+			RateLimitingCommonAction: m.Action,
+			HeaderInjections:         types.SetNull(HeaderInjectionObjectType),
+		},
 	}
 	if m.Sources != nil {
 		r.Sources = &RateLimitingSources{
@@ -118,14 +123,14 @@ func (m *RateLimitingOnlyRuleModel) ToRule() *RateLimitingRuleModel {
 }
 
 // RateLimitingOnlyFromRule converts the shared model back, dropping
-// data_set / data_type.
+// data_set / data_type and header_injections.
 func RateLimitingOnlyFromRule(r *RateLimitingRuleModel) *RateLimitingOnlyRuleModel {
 	if r == nil {
 		return nil
 	}
 	m := &RateLimitingOnlyRuleModel{
 		Id: r.Id, Name: r.Name, Environments: r.Environments, Description: r.Description,
-		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action,
+		Enabled: r.Enabled, ThresholdConfigs: r.ThresholdConfigs, Action: r.Action.RateLimitingCommonAction,
 	}
 	if r.Sources != nil {
 		s := r.Sources.RateLimitingCommonSources
