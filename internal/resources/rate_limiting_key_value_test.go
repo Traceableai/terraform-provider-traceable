@@ -257,3 +257,18 @@ func TestRateLimitingOnlyModelMatchesSchema(t *testing.T) {
 		t.Errorf("unexpected round trip result: %+v", got)
 	}
 }
+
+// A rule created without a description comes back with "", which must read
+// as null so a config without description shows no diff.
+func TestEmptyDescriptionReadsAsNull(t *testing.T) {
+	empty, set := "", "d"
+	for in, want := range map[*string]types.String{nil: types.StringNull(), &empty: types.StringNull(), &set: str("d")} {
+		m, err := convertRateLimitingRuleFieldsToModel(context.Background(), &generated.RateLimitingRuleFields{Id: "id", Name: "n", Description: in})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !m.Description.Equal(want) {
+			t.Errorf("description %v: got %v, want %v", in, m.Description, want)
+		}
+	}
+}

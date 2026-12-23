@@ -373,8 +373,12 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 	if data.Name != "" {
 		model.Name = types.StringValue(data.Name)
 	}
-	if data.Description != nil {
+	// The API returns "" for a rule created without a description; keep it
+	// null so a config that omits description shows no diff.
+	if data.Description != nil && *data.Description != "" {
 		model.Description = types.StringValue(*data.Description)
+	} else {
+		model.Description = types.StringNull()
 	}
 	if data.RuleConfigScope != nil && data.RuleConfigScope.EnvironmentScope != nil {
 		environments, err := utils.ConvertStringPtrToTerraformSet(data.RuleConfigScope.EnvironmentScope.EnvironmentIds)
