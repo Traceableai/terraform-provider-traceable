@@ -449,10 +449,6 @@ const DLP_REQ_BASED = `resource "traceable_data_loss_prevention_request_based" "
       region_ids = ["US", "CA"]
     }
 
-    ip_location_type = {
-      ip_location_types = ["BOT", "ANONYMOUS_VPN"]
-    }
-
     ip_address = {
       ip_address_list = ["192.0.2.10","1.1.1.1"]
     }

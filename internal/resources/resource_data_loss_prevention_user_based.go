@@ -50,7 +50,7 @@ func (r *DataLossPreventionUserBasedResource) Schema(ctx context.Context, req re
 
 func (r *DataLossPreventionUserBasedResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	tflog.Info(ctx, "Entering in Create Block")
-	var data *models.RateLimitingRuleModel
+	var data *models.DlpUserBasedRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -88,7 +88,7 @@ func (r *DataLossPreventionUserBasedResource) Create(ctx context.Context, req re
 }
 
 func (r *DataLossPreventionUserBasedResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.DlpUserBasedRuleModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -105,16 +105,17 @@ func (r *DataLossPreventionUserBasedResource) Read(ctx context.Context, req reso
 		return
 	}
 
-	updatedData, err := convertRateLimitingRuleFieldsToModel(ctx, response)
+	updatedRule, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	if err := keepLegacyThresholdSpelling(ctx, data, updatedData); err != nil {
+	if err := keepLegacyThresholdSpelling(ctx, data.ToRule(), updatedRule); err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	updatedData := models.DlpUserBasedFromRule(updatedRule, minSensitivityFromRule(response))
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
 	if resp.Diagnostics.HasError() {
@@ -124,13 +125,13 @@ func (r *DataLossPreventionUserBasedResource) Read(ctx context.Context, req reso
 }
 
 func (r *DataLossPreventionUserBasedResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.DlpUserBasedRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	var dataState *models.RateLimitingRuleModel
+	var dataState *models.DlpUserBasedRuleModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &dataState)...)
 
 	if resp.Diagnostics.HasError() {
@@ -138,14 +139,14 @@ func (r *DataLossPreventionUserBasedResource) Update(ctx context.Context, req re
 	}
 	input, err := convertDataLossPreventionRateLimitingModelToUpdateInput(ctx, data, dataState.Id.ValueString(), r.client)
 	if err != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 
 	}
 
 	resp1, err2 := generated.UpdateRateLimitingRule(ctx, *r.client, *input)
 	if err2 != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		utils.AddError(ctx, &resp.Diagnostics, err2)
 		return
 	}
 	data.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
@@ -156,7 +157,7 @@ func (r *DataLossPreventionUserBasedResource) Update(ctx context.Context, req re
 }
 
 func (r *DataLossPreventionUserBasedResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.DlpUserBasedRuleModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
@@ -189,12 +190,13 @@ func (r *DataLossPreventionUserBasedResource) ImportState(ctx context.Context, r
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	data, err := convertRateLimitingRuleFieldsToModel(ctx, response)
+	rule, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	data := models.DlpUserBasedFromRule(rule, minSensitivityFromRule(response))
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -239,7 +241,11 @@ func getDataLossPreventionRateLimitingRuleId(ruleName string, ctx context.Contex
 	return "", nil
 
 }
-func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context, data *models.RateLimitingRuleModel, client *graphql.Client) (*generated.InputRateLimitingRuleData, error) {
+func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context, dlp *models.DlpUserBasedRuleModel, client *graphql.Client) (*generated.InputRateLimitingRuleData, error) {
+	if err := validateSensitivitySources(dlp); err != nil {
+		return nil, err
+	}
+	data := dlp.ToRule()
 	var input = generated.InputRateLimitingRuleData{}
 	if HasValue(data.Name) {
 		name := data.Name.ValueString()
@@ -278,9 +284,11 @@ func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context
 	conditions, err := convertToRateLimitingRuleCondition(ctx, data, client)
 	if err != nil {
 		return nil, err
-	} else {
-		input.Conditions = conditions
 	}
+	if conditions, err = appendMinSensitivity(conditions, dlp.Sources); err != nil {
+		return nil, err
+	}
+	input.Conditions = conditions
 
 	if HasValue(data.Sources.EndpointLabels) && HasValue(data.Sources.Endpoints) {
 		return nil, utils.NewInvalidError("sources.endpoint", "endpoint_labels field must not be present at same time ")
@@ -289,7 +297,11 @@ func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context
 	return &input, nil
 }
 
-func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context, data *models.RateLimitingRuleModel, id string, client *graphql.Client) (*generated.InputRateLimitingRule, error) {
+func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context, dlp *models.DlpUserBasedRuleModel, id string, client *graphql.Client) (*generated.InputRateLimitingRule, error) {
+	if err := validateSensitivitySources(dlp); err != nil {
+		return nil, err
+	}
+	data := dlp.ToRule()
 	input := generated.InputRateLimitingRule{}
 
 	if id != "" {
@@ -334,9 +346,11 @@ func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context
 	conditions, err := convertToRateLimitingRuleCondition(ctx, data, client)
 	if err != nil {
 		return nil, err
-	} else {
-		input.Conditions = conditions
 	}
+	if conditions, err = appendMinSensitivity(conditions, dlp.Sources); err != nil {
+		return nil, err
+	}
+	input.Conditions = conditions
 
 	if HasValue(data.Sources.EndpointLabels) && HasValue(data.Sources.Endpoints) {
 		return nil, utils.NewInvalidError("sources.endpoint", "endpoint_labels field must not be present at same time ")
@@ -344,4 +358,14 @@ func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context
 
 	return &input, nil
 
+}
+
+// validateSensitivitySources enforces the UI's required Data Sets / Data
+// Types section: at least one of data_set, data_type or min_sensitivity.
+func validateSensitivitySources(data *models.DlpUserBasedRuleModel) error {
+	if data == nil || data.Sources == nil ||
+		(!HasValue(data.Sources.DataSet) && !HasValue(data.Sources.DataType) && data.Sources.MinSensitivity == nil) {
+		return utils.NewInvalidError("sources", "at least one of data_set, data_type or min_sensitivity is required (UI: Data Sets / Data Types)")
+	}
+	return nil
 }

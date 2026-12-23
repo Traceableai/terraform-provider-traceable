@@ -50,7 +50,7 @@ func (r *EnumerationResource) Schema(ctx context.Context, req resource.SchemaReq
 
 func (r *EnumerationResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	tflog.Info(ctx, "Entering in Create Block")
-	var data *models.RateLimitingRuleModel
+	var data *models.EnumerationRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -88,7 +88,7 @@ func (r *EnumerationResource) Create(ctx context.Context, req resource.CreateReq
 }
 
 func (r *EnumerationResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.EnumerationRuleModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -105,16 +105,17 @@ func (r *EnumerationResource) Read(ctx context.Context, req resource.ReadRequest
 		return
 	}
 
-	updatedData, err := convertRateLimitingRuleFieldsToModel(ctx, response)
+	updatedRule, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	if err := keepLegacyThresholdSpelling(ctx, data, updatedData); err != nil {
+	if err := keepLegacyThresholdSpelling(ctx, data.ToRule(), updatedRule); err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	updatedData := models.EnumerationFromRule(updatedRule, minSensitivityFromRule(response))
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
 	if resp.Diagnostics.HasError() {
@@ -124,13 +125,13 @@ func (r *EnumerationResource) Read(ctx context.Context, req resource.ReadRequest
 }
 
 func (r *EnumerationResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.EnumerationRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	var dataState *models.RateLimitingRuleModel
+	var dataState *models.EnumerationRuleModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &dataState)...)
 
 	if resp.Diagnostics.HasError() {
@@ -138,14 +139,14 @@ func (r *EnumerationResource) Update(ctx context.Context, req resource.UpdateReq
 	}
 	input, err := convertEnumerationRateLimitingModelToUpdateInput(ctx, data, dataState.Id.ValueString(), r.client)
 	if err != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 
 	}
 
 	resp1, err2 := generated.UpdateRateLimitingRule(ctx, *r.client, *input)
 	if err2 != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		utils.AddError(ctx, &resp.Diagnostics, err2)
 		return
 	}
 	data.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
@@ -156,7 +157,7 @@ func (r *EnumerationResource) Update(ctx context.Context, req resource.UpdateReq
 }
 
 func (r *EnumerationResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.EnumerationRuleModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
@@ -189,12 +190,13 @@ func (r *EnumerationResource) ImportState(ctx context.Context, req resource.Impo
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	data, err := convertRateLimitingRuleFieldsToModel(ctx, response)
+	rule, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	data := models.EnumerationFromRule(rule, minSensitivityFromRule(response))
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -239,7 +241,8 @@ func getEnumerationRateLimitingRuleId(ruleName string, ctx context.Context, r gr
 	return "", nil
 
 }
-func convertEnumerationRateLimitingModelToCreateInput(ctx context.Context, data *models.RateLimitingRuleModel, client *graphql.Client) (*generated.InputRateLimitingRuleData, error) {
+func convertEnumerationRateLimitingModelToCreateInput(ctx context.Context, enum *models.EnumerationRuleModel, client *graphql.Client) (*generated.InputRateLimitingRuleData, error) {
+	data := enum.ToRule()
 	var input = generated.InputRateLimitingRuleData{}
 	if HasValue(data.Name) {
 		name := data.Name.ValueString()
@@ -278,9 +281,11 @@ func convertEnumerationRateLimitingModelToCreateInput(ctx context.Context, data 
 	conditions, err := convertToRateLimitingRuleCondition(ctx, data, client)
 	if err != nil {
 		return nil, err
-	} else {
-		input.Conditions = conditions
 	}
+	if conditions, err = appendMinSensitivity(conditions, enum.Sources); err != nil {
+		return nil, err
+	}
+	input.Conditions = conditions
 
 	if HasValue(data.Sources.EndpointLabels) && HasValue(data.Sources.Endpoints) {
 		return nil, utils.NewInvalidError("sources.endpoint", "endpoint_labels field must not be present at same time ")
@@ -293,7 +298,8 @@ func convertEnumerationRateLimitingModelToCreateInput(ctx context.Context, data 
 	return &input, nil
 }
 
-func convertEnumerationRateLimitingModelToUpdateInput(ctx context.Context, data *models.RateLimitingRuleModel, id string, client *graphql.Client) (*generated.InputRateLimitingRule, error) {
+func convertEnumerationRateLimitingModelToUpdateInput(ctx context.Context, enum *models.EnumerationRuleModel, id string, client *graphql.Client) (*generated.InputRateLimitingRule, error) {
+	data := enum.ToRule()
 	input := generated.InputRateLimitingRule{}
 
 	if id != "" {
@@ -338,9 +344,11 @@ func convertEnumerationRateLimitingModelToUpdateInput(ctx context.Context, data 
 	conditions, err := convertToRateLimitingRuleCondition(ctx, data, client)
 	if err != nil {
 		return nil, err
-	} else {
-		input.Conditions = conditions
 	}
+	if conditions, err = appendMinSensitivity(conditions, enum.Sources); err != nil {
+		return nil, err
+	}
+	input.Conditions = conditions
 
 	if HasValue(data.Sources.EndpointLabels) && HasValue(data.Sources.Endpoints) {
 		return nil, utils.NewInvalidError("sources.endpoint", "endpoint_labels field must not be present at same time ")

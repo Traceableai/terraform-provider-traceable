@@ -17,24 +17,36 @@ type RuleSchemaLabels struct {
 	ResourceDescription string // e.g. "Traceable Enumeration Resource"
 	RuleName            string // e.g. "Enumeration Rule"
 	ThresholdTypes      string // description of threshold_config_type for this resource
+	NoDataSources       bool   // drop the DLP-only sources.data_set / sources.data_type
+	MinSensitivity      bool   // add sources.min_sensitivity (enumeration, DLP user based)
+	DataSourceRequired  bool   // Data Sets / Data Types is required (DLP user based)
 }
 
 var (
 	RateLimitingLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable Rate Limiting Resource",
 		RuleName:            "Rate Limiting Rule",
+		NoDataSources:       true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW` (uses the `rolling_window_*` fields) or `DYNAMIC` (uses the `dynamic_*` fields). `VALUE_BASED` is not supported for rate limiting.",
 	}
 	EnumerationLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable Enumeration Resource",
 		RuleName:            "Enumeration Rule",
+		MinSensitivity:      true,
 		ThresholdTypes:      "Threshold config type. Enumeration supports only `VALUE_BASED` (uses `value_type`, `unique_values_allowed`, `sensitive_params_evaluation_type` and `duration`); the `rolling_window_*` and `dynamic_*` fields do not apply.",
 	}
 	DlpUserBasedLabels = RuleSchemaLabels{
 		ResourceDescription: "Traceable DLP User Based",
 		RuleName:            "DLP User Based Rule",
+		MinSensitivity:      true,
+		DataSourceRequired:  true,
 		ThresholdTypes:      "Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.",
 	}
+)
+
+const (
+	requestResponseMetadataTypes = "Allowed values: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`."
+	requestResponseOperatorsUI   = "`EQUALS` (Matches exactly), `NOT_EQUAL` (Does not match exactly), `MATCHES_REGEX` (Matches pattern), `NOT_MATCH_REGEX` (Does not match pattern), `CONTAINS`, `NOT_CONTAIN`."
 )
 
 func RateLimitingResourceSchema() schema.Schema {
@@ -42,6 +54,41 @@ func RateLimitingResourceSchema() schema.Schema {
 }
 
 func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
+	s := ruleResourceSchema(l)
+	if l.NoDataSources {
+		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
+		delete(sources.Attributes, "data_set")
+		delete(sources.Attributes, "data_type")
+	}
+	if l.MinSensitivity {
+		sources := s.Attributes["sources"].(schema.SingleNestedAttribute)
+		sources.Attributes["min_sensitivity"] = minSensitivityAttribute
+		sources.MarkdownDescription = "Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's **Data Sets / Data Types** section is `data_set`, `data_type` or `min_sensitivity`; it is optional."
+		if l.DataSourceRequired {
+			sources.MarkdownDescription = "Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`."
+		}
+		s.Attributes["sources"] = sources
+	}
+	return s
+}
+
+// minSensitivityAttribute is UI Data Sets / Data Types > Minimum Sensitivity.
+var minSensitivityAttribute = schema.SingleNestedAttribute{
+	MarkdownDescription: "UI **Data Sets / Data Types** > **Minimum Sensitivity**: match any data type at or above this sensitivity level.",
+	Optional:            true,
+	Attributes: map[string]schema.Attribute{
+		"data_location": schema.StringAttribute{
+			MarkdownDescription: "UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.",
+			Optional:            true,
+		},
+		"level": schema.StringAttribute{
+			MarkdownDescription: "Minimum sensitivity level: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`.",
+			Required:            true,
+		},
+	},
+}
+
+func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: l.ResourceDescription,
 		Attributes: map[string]schema.Attribute{
@@ -78,11 +125,11 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"api_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "API aggregate type(PER_ENDPOINT,ACROSS_ENDPOINT)",
+							MarkdownDescription: "UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated.",
 							Optional:            true,
 						},
 						"user_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "User aggregate type(PER_USER,ACROSS_USER)",
+							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = \"BLOCK\"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.",
 							Optional:            true,
 						},
 						"rolling_window_count_allowed": schema.Int64Attribute{
@@ -180,22 +227,6 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 					"event_severity": schema.StringAttribute{
 						MarkdownDescription: "One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.",
 						Optional:            true,
-					},
-					"header_injections": schema.SetNestedAttribute{
-						MarkdownDescription: "Header fields to be injected",
-						Optional:            true,
-						NestedObject: schema.NestedAttributeObject{
-							Attributes: map[string]schema.Attribute{
-								"key": schema.StringAttribute{
-									MarkdownDescription: "The header field name to inject (e.g., 'X-Custom-Header')",
-									Optional:            true, // Make key optional
-								},
-								"value": schema.StringAttribute{
-									MarkdownDescription: "The value to set for the header field",
-									Optional:            true,
-								},
-							},
-						},
 					},
 				},
 			},
@@ -381,40 +412,64 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"request_response": schema.SetNestedAttribute{
-						MarkdownDescription: "Request/response attributes as source",
-						Optional:            true,
+						MarkdownDescription: "Request/response/attribute conditions (the **Payload** section in the UI). " +
+							"Each entry is one *Request/Response/Attribute* box. Without `dynamic_match` it is a static condition: the key and value are compared with fixed strings. " +
+							"With `dynamic_match` (the UI **Dynamic** toggle) the value at `metadata_type`/`key_value` is compared with the value at `dynamic_match.metadata_type`/`dynamic_match.key_value`.",
+						Optional: true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"metadata_type": schema.StringAttribute{
-									MarkdownDescription: "Metadata type to match: `URL`, `HOST`, `HTTP_METHOD`, `USER_AGENT`, `QUERY_PARAMETER`, `STATUS_CODE`, `REQUEST_BODY`, `RESPONSE_BODY`, `REQUEST_HEADER`, `RESPONSE_HEADER`, `REQUEST_COOKIE`, `RESPONSE_COOKIE`, `REQUEST_BODY_PARAMETER`, `RESPONSE_BODY_PARAMETER`, `TAG`, `REQUEST_BODY_SIZE`, `RESPONSE_BODY_SIZE`, `QUERY_PARAMS_COUNT`, `REQUEST_HEADERS_COUNT`, `RESPONSE_HEADERS_COUNT`, `REQUEST_COOKIES_COUNT`, `RESPONSE_COOKIES_COUNT`.",
+									MarkdownDescription: "UI **Category** + **Field**, for example Request + Cookie = `REQUEST_COOKIE`, Response + Body Parameter = `RESPONSE_BODY_PARAMETER`, Attribute = `TAG`. " + requestResponseMetadataTypes + " When `dynamic_match` is set this is the first (left-hand) key.",
 									Required:            true,
 								},
 								"key_operator": schema.StringAttribute{
-									MarkdownDescription: "Operator for the key match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.",
+									MarkdownDescription: "UI **Key operator**. " + requestResponseOperatorsUI + " `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.",
 									Optional:            true,
 								},
 								"key_value": schema.StringAttribute{
-									MarkdownDescription: "Key (for example the header or parameter name) to match. Set together with `key_operator`.",
+									MarkdownDescription: "Key (for example the header, cookie, parameter or attribute name) to match. Set together with `key_operator`.",
 									Optional:            true,
 								},
 								"value_operator": schema.StringAttribute{
-									MarkdownDescription: "Operator for the value match: `EQUALS`, `NOT_EQUAL`, `MATCHES_REGEX`, `NOT_MATCH_REGEX`, `CONTAINS`, `NOT_CONTAIN`, `GREATER_THAN`, `LESS_THAN`.",
+									MarkdownDescription: "UI **Value operator**. " + requestResponseOperatorsUI + " `GREATER_THAN` and `LESS_THAN` are also allowed. Static conditions only: must not be set with `dynamic_match`.",
 									Optional:            true,
 								},
 								"value": schema.StringAttribute{
-									MarkdownDescription: "Value to match.",
+									MarkdownDescription: "Value to match. Static conditions only: must not be set with `dynamic_match`.",
 									Optional:            true,
+								},
+								"dynamic_match": schema.SingleNestedAttribute{
+									MarkdownDescription: "Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. The two sides must differ (the API rejects comparing a field with itself, e.g. Request Body with Request Body). Leave unset for a static condition.",
+									Optional:            true,
+									Attributes: map[string]schema.Attribute{
+										"match_operator": schema.StringAttribute{
+											MarkdownDescription: "The operator between the two keys (the dropdown between the two boxes in the UI). " + requestResponseOperatorsUI,
+											Required:            true,
+										},
+										"metadata_type": schema.StringAttribute{
+											MarkdownDescription: "UI **Category** + **Field** of the second (right-hand) key. Same values as the parent `metadata_type`.",
+											Required:            true,
+										},
+										"key_operator": schema.StringAttribute{
+											MarkdownDescription: "UI **Key operator** of the second key. Set together with `key_value`.",
+											Optional:            true,
+										},
+										"key_value": schema.StringAttribute{
+											MarkdownDescription: "Name of the second key. Set together with `key_operator`.",
+											Optional:            true,
+										},
+									},
 								},
 							},
 						},
 					},
 					"data_set": schema.SetNestedAttribute{
-						MarkdownDescription: "Data sets as a source. At least one `data_set` or `data_type` is required for DLP user-based rules.",
+						MarkdownDescription: "UI **Data Sets / Data Types** > **Datasets**. Required (at least one of `data_set`, `data_type`, `min_sensitivity`) for DLP user-based rules; optional for enumeration.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"data_location": schema.StringAttribute{
-									MarkdownDescription: "Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.",
+									MarkdownDescription: "UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.",
 									Optional:            true,
 								},
 								"data_sets_ids": schema.SetAttribute{
@@ -426,12 +481,12 @@ func RuleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						},
 					},
 					"data_type": schema.SetNestedAttribute{
-						MarkdownDescription: "Data types as a source. At least one `data_set` or `data_type` is required for DLP user-based rules.",
+						MarkdownDescription: "UI **Data Sets / Data Types** > **Datatypes**. Required (at least one of `data_set`, `data_type`, `min_sensitivity`) for DLP user-based rules; optional for enumeration.",
 						Optional:            true,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"data_location": schema.StringAttribute{
-									MarkdownDescription: "Where to look for the data: `REQUEST` or `RESPONSE`. Both when omitted.",
+									MarkdownDescription: "UI **Data Location**: `REQUEST` (Request) or `RESPONSE` (Response). Omit for Request & Response.",
 									Optional:            true,
 								},
 								"data_types_ids": schema.SetAttribute{

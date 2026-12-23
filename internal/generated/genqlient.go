@@ -11611,6 +11611,8 @@ type LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition struc
 	DatatypeIds []*string `json:"datatypeIds"`
 	// data location type
 	DataLocation *RateLimitingRuleDataLocation `json:"dataLocation"`
+	// Minimum Data sensitivity level
+	MinDataSensitivityLevel *RateLimitingRuleDataSensitivityLevel `json:"minDataSensitivityLevel"`
 	// datatype matching
 	DatatypeMatching *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeConditionDatatypeMatchingRateLimitingRuleDatatypeMatching `json:"datatypeMatching"`
 }
@@ -11628,6 +11630,11 @@ func (v *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition) 
 // GetDataLocation returns LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition.DataLocation, and is useful for accessing the field via an interface.
 func (v *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition) GetDataLocation() *RateLimitingRuleDataLocation {
 	return v.DataLocation
+}
+
+// GetMinDataSensitivityLevel returns LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition.MinDataSensitivityLevel, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition) GetMinDataSensitivityLevel() *RateLimitingRuleDataSensitivityLevel {
+	return v.MinDataSensitivityLevel
 }
 
 // GetDatatypeMatching returns LeafConditionFieldsDatatypeConditionRateLimitingRuleDatatypeCondition.DatatypeMatching, and is useful for accessing the field via an interface.
@@ -11898,6 +11905,12 @@ type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition struc
 	MetadataType *RateLimitingRuleKeyValueConditionMetadataType `json:"metadataType"`
 	// Value condition
 	ValueCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionValueConditionRateLimitingRuleStringCondition `json:"valueCondition"`
+	// Type of key value condition - static value or lhs-rhs keys
+	KeyValueType *RateLimitingRuleKeyValueConditionType `json:"keyValueType"`
+	// LHS-RHS keys' values matching condition
+	LhsRhsCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition `json:"lhsRhsCondition"`
+	// Static values matching condition
+	StaticValueCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition `json:"staticValueCondition"`
 }
 
 // GetKeyCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition.KeyCondition, and is useful for accessing the field via an interface.
@@ -11913,6 +11926,21 @@ func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition) 
 // GetValueCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition.ValueCondition, and is useful for accessing the field via an interface.
 func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition) GetValueCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionValueConditionRateLimitingRuleStringCondition {
 	return v.ValueCondition
+}
+
+// GetKeyValueType returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition.KeyValueType, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition) GetKeyValueType() *RateLimitingRuleKeyValueConditionType {
+	return v.KeyValueType
+}
+
+// GetLhsRhsCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition.LhsRhsCondition, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition) GetLhsRhsCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition {
+	return v.LhsRhsCondition
+}
+
+// GetStaticValueCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition.StaticValueCondition, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueCondition) GetStaticValueCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition {
+	return v.StaticValueCondition
 }
 
 // LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionKeyConditionRateLimitingRuleStringCondition includes the requested fields of the GraphQL type RateLimitingRuleStringCondition.
@@ -11933,6 +11961,160 @@ func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionKe
 
 // GetValue returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionKeyConditionRateLimitingRuleStringCondition.Value, and is useful for accessing the field via an interface.
 func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionKeyConditionRateLimitingRuleStringCondition) GetValue() string {
+	return v.Value
+}
+
+// LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition includes the requested fields of the GraphQL type RateLimitingRuleLhsRhsKeysCondition.
+// The GraphQL type's documentation follows.
+//
+// Lhs-Rhs keys' values matching condition applicable on a rate limit rule
+type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition struct {
+	// LHS key metadata type
+	LhsMetadataType RateLimitingRuleKeyValueConditionMetadataType `json:"lhsMetadataType"`
+	// LHS Key condition
+	LhsKeyCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition `json:"lhsKeyCondition"`
+	// RHS Key condition
+	LhsRhsMatchOperator RateLimitingRuleKeyValueMatchOperator `json:"lhsRhsMatchOperator"`
+	// RHS key metadata type
+	RhsMetadataType RateLimitingRuleKeyValueConditionMetadataType `json:"rhsMetadataType"`
+	// RHS Key condition
+	RhsKeyCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition `json:"rhsKeyCondition"`
+}
+
+// GetLhsMetadataType returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition.LhsMetadataType, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition) GetLhsMetadataType() RateLimitingRuleKeyValueConditionMetadataType {
+	return v.LhsMetadataType
+}
+
+// GetLhsKeyCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition.LhsKeyCondition, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition) GetLhsKeyCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition {
+	return v.LhsKeyCondition
+}
+
+// GetLhsRhsMatchOperator returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition.LhsRhsMatchOperator, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition) GetLhsRhsMatchOperator() RateLimitingRuleKeyValueMatchOperator {
+	return v.LhsRhsMatchOperator
+}
+
+// GetRhsMetadataType returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition.RhsMetadataType, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition) GetRhsMetadataType() RateLimitingRuleKeyValueConditionMetadataType {
+	return v.RhsMetadataType
+}
+
+// GetRhsKeyCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition.RhsKeyCondition, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysCondition) GetRhsKeyCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition {
+	return v.RhsKeyCondition
+}
+
+// LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition includes the requested fields of the GraphQL type RateLimitingRuleStringCondition.
+// The GraphQL type's documentation follows.
+//
+// String condition which matches a string value using the specified operator
+type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition struct {
+	// Operator to be used to match the string value
+	Operator RateLimitingRuleKeyValueMatchOperator `json:"operator"`
+	// String value to be matched
+	Value string `json:"value"`
+}
+
+// GetOperator returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition.Operator, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition) GetOperator() RateLimitingRuleKeyValueMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition.Value, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionLhsKeyConditionRateLimitingRuleStringCondition) GetValue() string {
+	return v.Value
+}
+
+// LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition includes the requested fields of the GraphQL type RateLimitingRuleStringCondition.
+// The GraphQL type's documentation follows.
+//
+// String condition which matches a string value using the specified operator
+type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition struct {
+	// Operator to be used to match the string value
+	Operator RateLimitingRuleKeyValueMatchOperator `json:"operator"`
+	// String value to be matched
+	Value string `json:"value"`
+}
+
+// GetOperator returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition.Operator, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition) GetOperator() RateLimitingRuleKeyValueMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition.Value, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionLhsRhsConditionRateLimitingRuleLhsRhsKeysConditionRhsKeyConditionRateLimitingRuleStringCondition) GetValue() string {
+	return v.Value
+}
+
+// LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition includes the requested fields of the GraphQL type RateLimitingRuleStaticValueCondition.
+// The GraphQL type's documentation follows.
+//
+// Static value matching condition applicable on a rate limit rule
+type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition struct {
+	// Key value condition metadata type
+	MetadataType RateLimitingRuleKeyValueConditionMetadataType `json:"metadataType"`
+	// Key condition
+	KeyCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition `json:"keyCondition"`
+	// Value condition
+	ValueCondition *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition `json:"valueCondition"`
+}
+
+// GetMetadataType returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition.MetadataType, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition) GetMetadataType() RateLimitingRuleKeyValueConditionMetadataType {
+	return v.MetadataType
+}
+
+// GetKeyCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition.KeyCondition, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition) GetKeyCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition {
+	return v.KeyCondition
+}
+
+// GetValueCondition returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition.ValueCondition, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueCondition) GetValueCondition() *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition {
+	return v.ValueCondition
+}
+
+// LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition includes the requested fields of the GraphQL type RateLimitingRuleStringCondition.
+// The GraphQL type's documentation follows.
+//
+// String condition which matches a string value using the specified operator
+type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition struct {
+	// Operator to be used to match the string value
+	Operator RateLimitingRuleKeyValueMatchOperator `json:"operator"`
+	// String value to be matched
+	Value string `json:"value"`
+}
+
+// GetOperator returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition.Operator, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition) GetOperator() RateLimitingRuleKeyValueMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition.Value, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionKeyConditionRateLimitingRuleStringCondition) GetValue() string {
+	return v.Value
+}
+
+// LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition includes the requested fields of the GraphQL type RateLimitingRuleStringCondition.
+// The GraphQL type's documentation follows.
+//
+// String condition which matches a string value using the specified operator
+type LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition struct {
+	// Operator to be used to match the string value
+	Operator RateLimitingRuleKeyValueMatchOperator `json:"operator"`
+	// String value to be matched
+	Value string `json:"value"`
+}
+
+// GetOperator returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition.Operator, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition) GetOperator() RateLimitingRuleKeyValueMatchOperator {
+	return v.Operator
+}
+
+// GetValue returns LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition.Value, and is useful for accessing the field via an interface.
+func (v *LeafConditionFieldsKeyValueConditionRateLimitingRuleKeyValueConditionStaticValueConditionRateLimitingRuleStaticValueConditionValueConditionRateLimitingRuleStringCondition) GetValue() string {
 	return v.Value
 }
 
@@ -17412,6 +17594,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		datasetIds
 		datatypeIds
 		dataLocation
+		minDataSensitivityLevel
 		datatypeMatching {
 			datatypeMatchingType
 			regexBasedMatching {
@@ -17476,6 +17659,31 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		valueCondition {
 			operator
 			value
+		}
+		keyValueType
+		lhsRhsCondition {
+			lhsMetadataType
+			lhsKeyCondition {
+				operator
+				value
+			}
+			lhsRhsMatchOperator
+			rhsMetadataType
+			rhsKeyCondition {
+				operator
+				value
+			}
+		}
+		staticValueCondition {
+			metadataType
+			keyCondition {
+				operator
+				value
+			}
+			valueCondition {
+				operator
+				value
+			}
 		}
 	}
 	regionCondition {
@@ -19094,6 +19302,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		datasetIds
 		datatypeIds
 		dataLocation
+		minDataSensitivityLevel
 		datatypeMatching {
 			datatypeMatchingType
 			regexBasedMatching {
@@ -19158,6 +19367,31 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		valueCondition {
 			operator
 			value
+		}
+		keyValueType
+		lhsRhsCondition {
+			lhsMetadataType
+			lhsKeyCondition {
+				operator
+				value
+			}
+			lhsRhsMatchOperator
+			rhsMetadataType
+			rhsKeyCondition {
+				operator
+				value
+			}
+		}
+		staticValueCondition {
+			metadataType
+			keyCondition {
+				operator
+				value
+			}
+			valueCondition {
+				operator
+				value
+			}
 		}
 	}
 	regionCondition {
@@ -20070,6 +20304,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		datasetIds
 		datatypeIds
 		dataLocation
+		minDataSensitivityLevel
 		datatypeMatching {
 			datatypeMatchingType
 			regexBasedMatching {
@@ -20134,6 +20369,31 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
 		valueCondition {
 			operator
 			value
+		}
+		keyValueType
+		lhsRhsCondition {
+			lhsMetadataType
+			lhsKeyCondition {
+				operator
+				value
+			}
+			lhsRhsMatchOperator
+			rhsMetadataType
+			rhsKeyCondition {
+				operator
+				value
+			}
+		}
+		staticValueCondition {
+			metadataType
+			keyCondition {
+				operator
+				value
+			}
+			valueCondition {
+				operator
+				value
+			}
 		}
 	}
 	regionCondition {

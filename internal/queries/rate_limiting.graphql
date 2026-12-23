@@ -5,6 +5,7 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
     datasetIds
     datatypeIds
     dataLocation
+    minDataSensitivityLevel
     datatypeMatching {
       datatypeMatchingType
       regexBasedMatching {
@@ -69,6 +70,31 @@ fragment LeafConditionFields on RateLimitingRuleLeafCondition {
     valueCondition {
       operator
       value
+    }
+    keyValueType
+    lhsRhsCondition {
+      lhsMetadataType
+      lhsKeyCondition {
+        operator
+        value
+      }
+      lhsRhsMatchOperator
+      rhsMetadataType
+      rhsKeyCondition {
+        operator
+        value
+      }
+    }
+    staticValueCondition {
+      metadataType
+      keyCondition {
+        operator
+        value
+      }
+      valueCondition {
+        operator
+        value
+      }
     }
   }
   regionCondition {

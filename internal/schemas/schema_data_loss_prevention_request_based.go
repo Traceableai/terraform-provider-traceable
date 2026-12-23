@@ -47,11 +47,11 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 				Required: true,
 				Attributes: map[string]schema.Attribute{
 					"action_type": schema.StringAttribute{
-						MarkdownDescription: "One of `ALERT`, `BLOCK`, `ALLOW`.",
+						MarkdownDescription: "UI **Define action to be taken for this rule**: `ALERT` (Monitor only) or `BLOCK` (Monitor and block; omit `duration` for Block indefinitely, set it for Block user for a period of time). `ALLOW` is accepted by the API but not offered by the UI.",
 						Required:            true,
 					},
 					"duration": schema.StringAttribute{
-						MarkdownDescription: "How long the action applies, as an upper-case ISO-8601 duration (`PTnHnMnS`, for example `PT1M`). Only allowed with `ALLOW` and `BLOCK`.",
+						MarkdownDescription: "How long the action applies, as an upper-case ISO-8601 duration (`PTnHnMnS`, for example `PT1H`). Only allowed with `BLOCK` (Block user for a period of time) and `ALLOW`.",
 						Optional:            true,
 						Validators: []validator.String{
 							validators.ValidDurationFormat(),
@@ -61,7 +61,7 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 						},
 					},
 					"event_severity": schema.StringAttribute{
-						MarkdownDescription: "One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Only allowed with `BLOCK` and `ALERT`.",
+						MarkdownDescription: "UI **What is the severity of the generated event**: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`. Required with `ALERT` and `BLOCK`; not allowed with `ALLOW`.",
 						Optional:            true,
 					},
 				},
@@ -97,17 +97,6 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"region_ids": schema.SetAttribute{
 								MarkdownDescription: "List of upper-case ISO 3166-1 alpha-2 country codes, for example `AX`, `DZ`.",
-								Required:            true,
-								ElementType:         types.StringType,
-							},
-						},
-					},
-					"ip_location_type": schema.SingleNestedAttribute{
-						MarkdownDescription: "IP location types as a source.",
-						Optional:            true,
-						Attributes: map[string]schema.Attribute{
-							"ip_location_types": schema.SetAttribute{
-								MarkdownDescription: "List of IP location types: `BOT`, `ANONYMOUS_VPN`, `HOSTING_PROVIDER`, `TOR_EXIT_NODE`, `PUBLIC_PROXY`, `SCANNER`.",
 								Required:            true,
 								ElementType:         types.StringType,
 							},

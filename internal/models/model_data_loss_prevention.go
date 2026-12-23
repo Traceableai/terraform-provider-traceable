@@ -21,7 +21,6 @@ type DlpAction struct {
 }
 
 type DlpRequestBasedSources struct {
-	IpLocationType   *DlpRequestBasedIpLocationTypeSource   `tfsdk:"ip_location_type"`
 	Regions          *DlpRequestBasedRegionsSource          `tfsdk:"regions"`
 	IpAddress        *DlpRequestBasedIpAddressSource        `tfsdk:"ip_address"`
 	RequestPayload   types.Set                           `tfsdk:"request_payload"`
@@ -51,10 +50,6 @@ type DlpRequestBasedIpAddressSource struct {
 
 type DlpRequestBasedRegionsSource struct {
 	RegionIds types.Set  `tfsdk:"region_ids"`
-}
-
-type DlpRequestBasedIpLocationTypeSource struct {
-	IpLocationTypes types.Set  `tfsdk:"ip_location_types"`
 }
 
 // DlpRequestBasedDataSetDataTypeFilterSource is the deprecated, misspelled

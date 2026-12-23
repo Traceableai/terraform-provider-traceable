@@ -51,11 +51,12 @@ func (r *RateLimitingResource) Schema(ctx context.Context, req resource.SchemaRe
 
 func (r *RateLimitingResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	tflog.Info(ctx, "Entering in Create Block")
-	var data *models.RateLimitingRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
+	var plan *models.RateLimitingOnlyRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data := plan.ToRule()
 	ruleInput, err := convertRateLimitingModelToCreateInput(ctx, data, r.client)
 	if ruleInput == nil || err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
@@ -79,8 +80,8 @@ func (r *RateLimitingResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	data.Id = types.StringValue(rule.CreateRateLimitingRule.Id)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	plan.Id = types.StringValue(rule.CreateRateLimitingRule.Id)
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -89,12 +90,13 @@ func (r *RateLimitingResource) Create(ctx context.Context, req resource.CreateRe
 }
 
 func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data *models.RateLimitingRuleModel
+	var state *models.RateLimitingOnlyRuleModel
 
-	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data := state.ToRule()
 
 	response, err := getRateLimitingRule(data.Id.ValueString(), ctx, *r.client)
 	if err != nil {
@@ -113,7 +115,7 @@ func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	resp.Diagnostics.Append(resp.State.Set(ctx, &updatedData)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, models.RateLimitingOnlyFromRule(updatedData))...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -121,13 +123,14 @@ func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadReques
 }
 
 func (r *RateLimitingResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data *models.RateLimitingRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
+	var plan *models.RateLimitingOnlyRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data := plan.ToRule()
 
-	var dataState *models.RateLimitingRuleModel
+	var dataState *models.RateLimitingOnlyRuleModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &dataState)...)
 
 	if resp.Diagnostics.HasError() {
@@ -142,18 +145,18 @@ func (r *RateLimitingResource) Update(ctx context.Context, req resource.UpdateRe
 
 	resp1, err2 := generated.UpdateRateLimitingRule(ctx, *r.client, *input)
 	if err2 != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err2.Error())
 		return
 	}
-	data.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	plan.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 }
 
 func (r *RateLimitingResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var data *models.RateLimitingRuleModel
+	var data *models.RateLimitingOnlyRuleModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
@@ -192,7 +195,7 @@ func (r *RateLimitingResource) ImportState(ctx context.Context, req resource.Imp
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, models.RateLimitingOnlyFromRule(data))...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -370,8 +373,12 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 	if data.Name != "" {
 		model.Name = types.StringValue(data.Name)
 	}
-	if data.Description != nil {
+	// The API returns "" for a rule created without a description; keep it
+	// null so a config that omits description shows no diff.
+	if data.Description != nil && *data.Description != "" {
 		model.Description = types.StringValue(*data.Description)
+	} else {
+		model.Description = types.StringNull()
 	}
 	if data.RuleConfigScope != nil && data.RuleConfigScope.EnvironmentScope != nil {
 		environments, err := utils.ConvertStringPtrToTerraformSet(data.RuleConfigScope.EnvironmentScope.EnvironmentIds)
@@ -396,19 +403,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 			leafCondition := condition.LeafCondition.LeafConditionFields
 			switch string(leafCondition.ConditionType) {
 			case "KEY_VALUE":
-				reqres := models.RateLimitingRequestResponseCondition{}
-				if leafCondition.KeyValueCondition.GetMetadataType() != nil {
-					reqres.MetadataType = types.StringValue(string(*leafCondition.KeyValueCondition.GetMetadataType()))
-				}
-				if leafCondition.KeyValueCondition.GetValueCondition() != nil {
-					reqres.Value = types.StringValue(leafCondition.KeyValueCondition.GetValueCondition().GetValue())
-					reqres.ValueOperator = types.StringValue(string(leafCondition.KeyValueCondition.GetValueCondition().GetOperator()))
-				}
-				if leafCondition.KeyValueCondition.GetKeyCondition() != nil {
-					reqres.KeyOperator = types.StringValue(string(leafCondition.KeyValueCondition.GetKeyCondition().GetOperator()))
-					reqres.KeyValue = types.StringValue(leafCondition.KeyValueCondition.GetKeyCondition().GetValue())
-				}
-				reqresarr = append(reqresarr, reqres)
+				reqresarr = append(reqresarr, convertKeyValueConditionToModel(leafCondition.KeyValueCondition))
 
 			case "SCOPE":
 				if leafCondition.ScopeCondition.GetEntityScope() != nil {
@@ -593,41 +588,18 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 		if !endpointLabelScope {
 			sources.EndpointLabels = types.SetNull(types.StringType)
 		}
-		requestResponseObjectType := types.ObjectType{
-			AttrTypes: map[string]attr.Type{
-				"metadata_type":  types.StringType,
-				"value":          types.StringType,
-				"key_operator":   types.StringType,
-				"key_value":      types.StringType,
-				"value_operator": types.StringType,
-			},
-		}
 		if len(reqresarr) > 0 {
 			reqresset, diags := types.SetValueFrom(
 				ctx,
-				requestResponseObjectType,
+				rateLimitingRequestResponseObjectType,
 				reqresarr,
 			)
 			if diags.HasError() {
-				return nil, fmt.Errorf("request response conversion failed")
+				return nil, fmt.Errorf("request response conversion failed: %v", diags)
 			}
 			sources.RequestResponse = reqresset
 		} else {
-			sources.RequestResponse = types.SetNull(requestResponseObjectType)
-		}
-		if len(reqresarr) > 0 {
-			reqresset, diags := types.SetValueFrom(
-				ctx,
-				requestResponseObjectType,
-				reqresarr,
-			)
-
-			if diags.HasError() {
-				return nil, fmt.Errorf("request response conversion failed")
-			}
-			sources.RequestResponse = reqresset
-		} else {
-			sources.RequestResponse = types.SetNull(requestResponseObjectType)
+			sources.RequestResponse = types.SetNull(rateLimitingRequestResponseObjectType)
 		}
 
 		dataSetObjectType := types.ObjectType{
@@ -687,56 +659,13 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 
 				case "ALLOW":
 					actiontemp.ActionType = types.StringValue("ALLOW")
-					actions = append(actions, actiontemp)
-					actiontemp.HeaderInjections = types.SetNull(types.ObjectType{
-						AttrTypes: map[string]attr.Type{
-							"key":   types.StringType,
-							"value": types.StringType,
-						},
-					})
-					actions = append(actions, actiontemp)
 
 				case "ALERT":
 					actiontemp.ActionType = types.StringValue("ALERT")
 					if action.Alert != nil {
 						actiontemp.EventSeverity = types.StringValue(string(action.Alert.GetEventSeverity()))
 					}
-					if action.Alert.AgentEffect != nil {
-						headerInjections := []models.RateLimitingHeaderInjection{}
-						for _, header := range action.Alert.AgentEffect.GetAgentModifications() {
 
-							headerInj := models.RateLimitingHeaderInjection{
-								Key:   types.StringValue(header.HeaderInjection.GetKey()),
-								Value: types.StringValue(header.GetHeaderInjection().Value),
-							}
-
-							headerInjections = append(headerInjections, headerInj)
-						}
-						headerInjectionSet, diag := types.SetValueFrom(
-							ctx,
-							types.ObjectType{
-								AttrTypes: map[string]attr.Type{
-									"key":   types.StringType,
-									"value": types.StringType,
-								},
-							},
-							headerInjections,
-						)
-						if diag.HasError() {
-							return nil, fmt.Errorf("Threshold config conversion failed")
-						}
-						actiontemp.HeaderInjections = headerInjectionSet
-					} else {
-						actiontemp.HeaderInjections = types.SetNull(types.ObjectType{
-							AttrTypes: map[string]attr.Type{
-								"key":   types.StringType,
-								"value": types.StringType,
-							},
-						})
-					}
-
-					actions = append(actions, actiontemp)
-					//alow missing
 				case "BLOCK":
 					actiontemp.ActionType = types.StringValue("BLOCK")
 					if action.Block != nil {
@@ -744,42 +673,13 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 						if action.Block.GetUseThresholdDuration() != nil {
 							actiontemp.Duration = types.StringValue(*action.Block.GetDuration())
 						}
-						actiontemp.HeaderInjections = types.SetNull(types.ObjectType{
-							AttrTypes: map[string]attr.Type{
-								"key":   types.StringType,
-								"value": types.StringType,
-							},
-						})
 					}
-					actions = append(actions, actiontemp)
 
 				case "MARK_FOR_TESTING":
 					actiontemp.ActionType = types.StringValue("MARK_FOR_TESTING")
-					actiontemp.EventSeverity = types.StringValue(string(action.GetMarkForTesting().GetEventSeverity()))
-					headerInjections := []models.RateLimitingHeaderInjection{}
-					for _, header := range action.Alert.AgentEffect.GetAgentModifications() {
-
-						headerInj := models.RateLimitingHeaderInjection{
-							Key:   types.StringValue(header.HeaderInjection.GetKey()),
-							Value: types.StringValue(header.GetHeaderInjection().Value),
-						}
-						headerInjections = append(headerInjections, headerInj)
+					if action.MarkForTesting != nil {
+						actiontemp.EventSeverity = types.StringValue(string(action.MarkForTesting.GetEventSeverity()))
 					}
-					headerInjectionSet, diag := types.SetValueFrom(
-						ctx,
-						types.ObjectType{
-							AttrTypes: map[string]attr.Type{
-								"key":   types.StringType,
-								"value": types.StringType,
-							},
-						},
-						headerInjections,
-					)
-					if diag.HasError() {
-						return nil, fmt.Errorf("Header Injection  failed")
-					}
-					actiontemp.HeaderInjections = headerInjectionSet
-					actions = append(actions, actiontemp)
 
 				}
 				actions = append(actions, actiontemp)
@@ -826,19 +726,19 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 				ctx,
 				types.ObjectType{
 					AttrTypes: map[string]attr.Type{
-						"api_aggregate_type":                       types.StringType,
-						"user_aggregate_type":                      types.StringType,
-						"rolling_window_count_allowed":             types.Int64Type,
-						"rolling_window_duration":                  types.StringType,
-						"threshold_config_type":                    types.StringType,
-						"dynamic_mean_calculation_duration":        types.StringType,
-						"dynamic_duration":                         types.StringType,
-						"dynamic_percentage_exceding_mean_allowed": types.Int64Type,
+						"api_aggregate_type":                        types.StringType,
+						"user_aggregate_type":                       types.StringType,
+						"rolling_window_count_allowed":              types.Int64Type,
+						"rolling_window_duration":                   types.StringType,
+						"threshold_config_type":                     types.StringType,
+						"dynamic_mean_calculation_duration":         types.StringType,
+						"dynamic_duration":                          types.StringType,
+						"dynamic_percentage_exceding_mean_allowed":  types.Int64Type,
 						"dynamic_percentage_exceeding_mean_allowed": types.Int64Type,
-						"value_type":                               types.StringType,
-						"unique_values_allowed":                    types.Int64Type,
-						"duration":                                 types.StringType,
-						"sensitive_params_evaluation_type":         types.StringType,
+						"value_type":                                types.StringType,
+						"unique_values_allowed":                     types.Int64Type,
+						"duration":                                  types.StringType,
+						"sensitive_params_evaluation_type":          types.StringType,
 					},
 				},
 				thresholdConfigs,
@@ -880,10 +780,6 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if !HasValue(data.Action.EventSeverity) {
 					return nil, utils.NewInvalidError("action event_severity", "event_severity must present and must not be empty")
 				}
-				agentEffect, err := convertToRateLimitingRuleAgentEffect(data)
-				if err != nil {
-					return nil, err
-				}
 				eventSeverity, ok := RateLimitingRuleEventSeverityMap[data.Action.EventSeverity.ValueString()]
 				if !ok {
 					return nil, utils.NewInvalidError("action event_severity", fmt.Sprintf("%s, is not a valid type of event_severity", data.Action.EventSeverity.ValueString()))
@@ -893,7 +789,7 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 					ActionType: generated.RateLimitingRuleActionTypeAlert,
 					Alert: &generated.InputRateLimitingRuleAlertAction{
 						EventSeverity: eventSeverity,
-						AgentEffect:   agentEffect,
+						AgentEffect:   emptyAgentEffect(),
 					},
 				}
 				actions = append(actions, action)
@@ -901,9 +797,9 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if !HasValue(data.Action.EventSeverity) {
 					return nil, utils.NewInvalidError("Action EventSeverity", "EventSeverity must present and must not be empty")
 				}
-				
+
 				duration := data.Action.Duration.ValueString()
-				if duration!=""{
+				if duration != "" {
 					action := generated.InputRateLimitingRuleAction{
 						ActionType: generated.RateLimitingRuleActionTypeBlock,
 						Block: &generated.InputRateLimitingRuleBlockAction{
@@ -912,7 +808,7 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 						},
 					}
 					actions = append(actions, &action)
-				}else{
+				} else {
 					action := generated.InputRateLimitingRuleAction{
 						ActionType: generated.RateLimitingRuleActionTypeBlock,
 						Block: &generated.InputRateLimitingRuleBlockAction{
@@ -930,18 +826,18 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 					return nil, utils.NewInvalidError("Action Duration", "Duration must be present and must not be empty")
 				}
 				duration := data.Action.Duration.ValueString()
-				if duration!=""{
+				if duration != "" {
 					action := generated.InputRateLimitingRuleAction{
 						ActionType: generated.RateLimitingRuleActionTypeAllow,
 						Allow: &generated.InputRateLimitingRuleAllowAction{
-							Duration:      &duration,
+							Duration: &duration,
 						},
 					}
 					actions = append(actions, &action)
-				}else{
+				} else {
 					action := generated.InputRateLimitingRuleAction{
 						ActionType: generated.RateLimitingRuleActionTypeAllow,
-						Allow: &generated.InputRateLimitingRuleAllowAction{},
+						Allow:      &generated.InputRateLimitingRuleAllowAction{},
 					}
 					actions = append(actions, &action)
 				}
@@ -956,15 +852,11 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 					return nil, utils.NewInvalidError("Action EventSeverity", fmt.Sprintf("%s, is not a valid type of Event Severity", data.Action.EventSeverity.ValueString()))
 
 				}
-				agentEffect, err := convertToRateLimitingRuleAgentEffect(data)
-				if err != nil {
-					return configTypes, err
-				}
 				action := &generated.InputRateLimitingRuleAction{
 					ActionType: generated.RateLimitingRuleActionTypeMarkForTesting,
 					MarkForTesting: &generated.InputRateLimitingRuleMarkForTestingAction{
 						EventSeverity: eventSeverity,
-						AgentEffect:   agentEffect,
+						AgentEffect:   emptyAgentEffect(),
 					},
 				}
 				actions = append(actions, action)
@@ -994,11 +886,11 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 
 			switch config.ThresholdConfigType.ValueString() {
 			case "ROLLING_WINDOW":
-				if !HasValue(config.ApiAggregateType) && !(config.ApiAggregateType.ValueString() == "PER_ENDPOINT" || config.ApiAggregateType.ValueString() == "ACROSS_ENDPOINT") {
-					return nil, utils.NewInvalidError("threshold_configs api_aggregate_type", "ApiAggregateType must be present,not empty and of valid type")
+				if _, ok := RateLimitingApiAggregateMap[config.ApiAggregateType.ValueString()]; !ok {
+					return nil, utils.NewInvalidError("threshold_configs api_aggregate_type", "must be PER_ENDPOINT or ACROSS_ENDPOINTS")
 				}
-				if !HasValue(config.UserAggregateType) && !(config.UserAggregateType.ValueString() == "PER_USER" || config.UserAggregateType.ValueString() == "ACROSS_USER") {
-					return nil, utils.NewInvalidError("threshold_configs user_aggregate_type", "ApiAggregateType must be present,not empty and of valid type")
+				if _, ok := RateLimitingUserAggregateMap[config.UserAggregateType.ValueString()]; !ok {
+					return nil, utils.NewInvalidError("threshold_configs user_aggregate_type", "must be PER_USER or ACROSS_USERS")
 				}
 				if !HasValue(config.RollingWindowCountAllowed) {
 					return nil, utils.NewInvalidError("threshold_configs rolling_window_count_allowed", "RollingWindowCountAllowed must be present")
@@ -1015,6 +907,11 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 
 				apiAggregateType := RateLimitingApiAggregateMap[config.ApiAggregateType.ValueString()]
 				userAggregateType := RateLimitingUserAggregateMap[config.UserAggregateType.ValueString()]
+				// The UI disables Block for "By total requests across all users":
+				// there is no single user to block when counting across users.
+				if userAggregateType == generated.RateLimitingRuleUserAggregateTypeAcrossUsers && data.Action.ActionType.ValueString() == "BLOCK" {
+					return nil, utils.NewInvalidError("action action_type", "BLOCK cannot be used with user_aggregate_type ACROSS_USERS (UI: \"By total requests across all users\"); use ALERT or PER_USER")
+				}
 				cntAllowed := config.RollingWindowCountAllowed.ValueInt64()
 				duration := config.RollingWindowDuration.ValueString()
 
@@ -1087,6 +984,9 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				userAggregateType, exists := RateLimitingUserAggregateMap[config.UserAggregateType.ValueString()]
 				if !exists {
 					return nil, utils.NewInvalidError("threshold_configs user_aggregate_type", fmt.Sprintf("%s is not a valid user_aggregate_type", config.UserAggregateType.ValueString()))
+				}
+				if userAggregateType == generated.RateLimitingRuleUserAggregateTypeAcrossUsers && data.Action.ActionType.ValueString() == "BLOCK" {
+					return nil, utils.NewInvalidError("action action_type", "BLOCK cannot be used with user_aggregate_type ACROSS_USERS (UI: \"Across all users\"); use ALERT or PER_USER")
 				}
 				if !HasValue(config.ValueType) {
 					return nil, utils.NewInvalidError("threshold_configs value_type", "ValueType must be present and not empty")
@@ -1187,41 +1087,12 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 
 }
 
-func convertToRateLimitingRuleAgentEffect(data *models.RateLimitingRuleModel) (*generated.InputRateLimitingRuleAgentEffect, error) {
-	var agentEffect *generated.InputRateLimitingRuleAgentEffect
-	agentModifications := []*generated.InputRateLimitingRuleAgentModification{}
-
-	if HasValue(data.Action.HeaderInjections) {
-		headerInjectionsList := []models.RateLimitingHeaderInjection{}
-		err := utils.ConvertElementsSet(data.Action.HeaderInjections, &headerInjectionsList)
-		if err != nil {
-			return nil, fmt.Errorf("failed to convert header injections: %v", err)
-		}
-		for _, injection := range headerInjectionsList {
-			if !HasValue(injection.Key) {
-				return nil, utils.NewInvalidError("action header_injections key", "key must be present and not empty")
-			}
-			if !HasValue(injection.Value) {
-				return nil, utils.NewInvalidError("action header_injections value", "value must be present and not empty")
-			}
-			key := injection.Key.ValueString()
-			value := injection.Value.ValueString()
-			temp := &generated.InputRateLimitingRuleAgentModification{
-				AgentModificationType: generated.RateLimitingRuleAgentModificationTypeHeaderInjection,
-				HeaderInjection: generated.InputRateLimitingRuleHeaderInjection{
-					HeaderCategory: generated.RateLimitingRuleMatchCategoryRequest,
-					Key:            key,
-					Value:          value,
-				},
-			}
-			agentModifications = append(agentModifications, temp)
-		}
+// emptyAgentEffect is sent with ALERT and MARK_FOR_TESTING actions. Header
+// injection is not offered by the UI, so it never carries modifications.
+func emptyAgentEffect() *generated.InputRateLimitingRuleAgentEffect {
+	return &generated.InputRateLimitingRuleAgentEffect{
+		AgentModifications: []*generated.InputRateLimitingRuleAgentModification{},
 	}
-	agentEffect = &generated.InputRateLimitingRuleAgentEffect{
-		AgentModifications: agentModifications,
-	}
-	return agentEffect, nil
-
 }
 
 func convertToRateLimitingRuleCondition(ctx context.Context, data *models.RateLimitingRuleModel, client *graphql.Client) ([]*generated.InputRateLimitingRuleCondition, error) {
@@ -1687,56 +1558,18 @@ func convertToRateLimitingRuleCondition(ctx context.Context, data *models.RateLi
 			}
 
 			for _, requestResponse := range requestResponseElement {
-
-				keyValueCondition := generated.InputRateLimitingRuleKeyValueCondition{}
-				if !HasValue(requestResponse.MetadataType) {
-					return nil, utils.NewInvalidError("sources request_response metadata_type", " Must be present and not empty")
-				}
-				metadataType, exists := RateLimitingRuleKeyValueConditionMetadataTypeMap[requestResponse.MetadataType.ValueString()]
-				if !exists {
-					return nil, utils.NewInvalidError("sources request_response metadata_type", fmt.Sprintf(" %s Invalid MetadataType", requestResponse.MetadataType.ValueString()))
-				}
-				keyValueCondition.MetadataType = &metadataType
-
-				if HasValue(requestResponse.KeyValue) && HasValue(requestResponse.KeyOperator) {
-					keyConditionValue := requestResponse.KeyValue.ValueString()
-					keyConditionOperator, exist := RateLimitingKeyValueMatchOperatorMap[requestResponse.KeyOperator.ValueString()]
-
-					if !exist {
-						return nil, utils.NewInvalidError("sources request_response key_operator", fmt.Sprintf(" %s Invalid keyOperator", requestResponse.KeyOperator.ValueString()))
-					}
-
-					keyValueCondition.KeyCondition = &generated.InputRateLimitingRuleStringCondition{
-						Operator: keyConditionOperator,
-						Value:    keyConditionValue,
-					}
-
-				}
-
-				if HasValue(requestResponse.ValueOperator) && HasValue(requestResponse.Value) {
-					valueConditionValue := requestResponse.Value.ValueString()
-					valueConditionOperator, exist := RateLimitingKeyValueMatchOperatorMap[requestResponse.ValueOperator.ValueString()]
-
-					if !exist {
-						return nil, utils.NewInvalidError("sources request_response value_operator", fmt.Sprintf(" %s Invalid keyOperator", requestResponse.KeyOperator.ValueString()))
-					}
-
-					keyValueCondition.ValueCondition = &generated.InputRateLimitingRuleStringCondition{
-						Operator: valueConditionOperator,
-						Value:    valueConditionValue,
-					}
+				keyValueCondition, err := convertToRateLimitingKeyValueCondition(requestResponse)
+				if err != nil {
+					return nil, err
 				}
 				var input = generated.InputRateLimitingRuleCondition{
 					LeafCondition: &generated.InputRateLimitingRuleLeafCondition{
 						ConditionType:     generated.RateLimitingRuleLeafConditionTypeKeyValue,
-						KeyValueCondition: &keyValueCondition,
+						KeyValueCondition: keyValueCondition,
 					},
 				}
-
 				conditions = append(conditions, &input)
-
 			}
-
 		}
 
 		if HasValue(data.Sources.DataSet) {
@@ -1871,9 +1704,11 @@ func normalizeThresholdSpelling(configs []models.RateLimitingThresholdConfig) er
 	return nil
 }
 
-// keepLegacyThresholdSpelling makes Read report the dynamic percentage under
-// the deprecated attribute name when the prior state used it, so configs that
-// still use the old name do not show drift.
+// keepLegacyThresholdSpelling makes Read report values under the deprecated
+// spellings the prior state used, so configs that still use them do not show
+// drift: the misspelled dynamic_percentage_exceding_mean_allowed attribute and
+// the singular ACROSS_ENDPOINT / ACROSS_USER aggregate types (the API returns
+// ACROSS_ENDPOINTS / ACROSS_USERS).
 func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimitingRuleModel, updated *models.RateLimitingRuleModel) error {
 	if prior == nil || updated == nil || !HasValue(prior.ThresholdConfigs) || !HasValue(updated.ThresholdConfigs) {
 		return nil
@@ -1882,13 +1717,19 @@ func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimiting
 	if err := utils.ConvertElementsSet(prior.ThresholdConfigs, &priorConfigs); err != nil {
 		return err
 	}
-	legacy := false
+	legacyPercentage, legacyEndpoint, legacyUser := false, false, false
 	for _, c := range priorConfigs {
 		if HasValue(c.DynamicPercentageExcedingMeanAllowed) {
-			legacy = true
+			legacyPercentage = true
+		}
+		if c.ApiAggregateType.ValueString() == legacyAcrossEndpoint {
+			legacyEndpoint = true
+		}
+		if c.UserAggregateType.ValueString() == legacyAcrossUser {
+			legacyUser = true
 		}
 	}
-	if !legacy {
+	if !legacyPercentage && !legacyEndpoint && !legacyUser {
 		return nil
 	}
 	var configs []models.RateLimitingThresholdConfig
@@ -1896,8 +1737,16 @@ func keepLegacyThresholdSpelling(ctx context.Context, prior *models.RateLimiting
 		return err
 	}
 	for i := range configs {
-		configs[i].DynamicPercentageExcedingMeanAllowed = configs[i].DynamicPercentageExceedingMeanAllowed
-		configs[i].DynamicPercentageExceedingMeanAllowed = types.Int64Null()
+		if legacyPercentage {
+			configs[i].DynamicPercentageExcedingMeanAllowed = configs[i].DynamicPercentageExceedingMeanAllowed
+			configs[i].DynamicPercentageExceedingMeanAllowed = types.Int64Null()
+		}
+		if legacyEndpoint && configs[i].ApiAggregateType.ValueString() == string(generated.RateLimitingRuleApiAggregateTypeAcrossEndpoints) {
+			configs[i].ApiAggregateType = types.StringValue(legacyAcrossEndpoint)
+		}
+		if legacyUser && configs[i].UserAggregateType.ValueString() == string(generated.RateLimitingRuleUserAggregateTypeAcrossUsers) {
+			configs[i].UserAggregateType = types.StringValue(legacyAcrossUser)
+		}
 	}
 	set, diags := types.SetValueFrom(ctx, updated.ThresholdConfigs.ElementType(ctx), configs)
 	if diags.HasError() {
