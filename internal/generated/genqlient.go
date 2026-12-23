@@ -12911,6 +12911,8 @@ type TransactionActionConfigFieldsActionRateLimitingRuleAction struct {
 	Allow *TransactionActionConfigFieldsActionRateLimitingRuleActionAllowRateLimitingRuleAllowAction `json:"allow"`
 	// Details regarding block action
 	Block *TransactionActionConfigFieldsActionRateLimitingRuleActionBlockRateLimitingRuleBlockAction `json:"block"`
+	// Details regarding mark for testing action
+	MarkForTesting *TransactionActionConfigFieldsActionRateLimitingRuleActionMarkForTestingRateLimitingRuleMarkForTestingAction `json:"markForTesting"`
 }
 
 // GetActionType returns TransactionActionConfigFieldsActionRateLimitingRuleAction.ActionType, and is useful for accessing the field via an interface.
@@ -12931,6 +12933,11 @@ func (v *TransactionActionConfigFieldsActionRateLimitingRuleAction) GetAllow() *
 // GetBlock returns TransactionActionConfigFieldsActionRateLimitingRuleAction.Block, and is useful for accessing the field via an interface.
 func (v *TransactionActionConfigFieldsActionRateLimitingRuleAction) GetBlock() *TransactionActionConfigFieldsActionRateLimitingRuleActionBlockRateLimitingRuleBlockAction {
 	return v.Block
+}
+
+// GetMarkForTesting returns TransactionActionConfigFieldsActionRateLimitingRuleAction.MarkForTesting, and is useful for accessing the field via an interface.
+func (v *TransactionActionConfigFieldsActionRateLimitingRuleAction) GetMarkForTesting() *TransactionActionConfigFieldsActionRateLimitingRuleActionMarkForTestingRateLimitingRuleMarkForTestingAction {
+	return v.MarkForTesting
 }
 
 // TransactionActionConfigFieldsActionRateLimitingRuleActionAlertRateLimitingRuleAlertAction includes the requested fields of the GraphQL type RateLimitingRuleAlertAction.
@@ -12979,6 +12986,20 @@ func (v *TransactionActionConfigFieldsActionRateLimitingRuleActionBlockRateLimit
 
 // GetEventSeverity returns TransactionActionConfigFieldsActionRateLimitingRuleActionBlockRateLimitingRuleBlockAction.EventSeverity, and is useful for accessing the field via an interface.
 func (v *TransactionActionConfigFieldsActionRateLimitingRuleActionBlockRateLimitingRuleBlockAction) GetEventSeverity() RateLimitingRuleEventSeverity {
+	return v.EventSeverity
+}
+
+// TransactionActionConfigFieldsActionRateLimitingRuleActionMarkForTestingRateLimitingRuleMarkForTestingAction includes the requested fields of the GraphQL type RateLimitingRuleMarkForTestingAction.
+// The GraphQL type's documentation follows.
+//
+// Details regarding mark for testing action applicable on a rate limit rule
+type TransactionActionConfigFieldsActionRateLimitingRuleActionMarkForTestingRateLimitingRuleMarkForTestingAction struct {
+	// Severity of blocked event to be generated
+	EventSeverity RateLimitingRuleEventSeverity `json:"eventSeverity"`
+}
+
+// GetEventSeverity returns TransactionActionConfigFieldsActionRateLimitingRuleActionMarkForTestingRateLimitingRuleMarkForTestingAction.EventSeverity, and is useful for accessing the field via an interface.
+func (v *TransactionActionConfigFieldsActionRateLimitingRuleActionMarkForTestingRateLimitingRuleMarkForTestingAction) GetEventSeverity() RateLimitingRuleEventSeverity {
 	return v.EventSeverity
 }
 
@@ -15093,6 +15114,9 @@ fragment TransactionActionConfigFields on RateLimitingTransactionActionConfig {
 			duration
 			eventSeverity
 		}
+		markForTesting {
+			eventSeverity
+		}
 	}
 	expirationTimestamp
 }
@@ -16657,6 +16681,9 @@ fragment TransactionActionConfigFields on RateLimitingTransactionActionConfig {
 			duration
 			eventSeverity
 		}
+		markForTesting {
+			eventSeverity
+		}
 	}
 	expirationTimestamp
 }
@@ -17513,6 +17540,9 @@ fragment TransactionActionConfigFields on RateLimitingTransactionActionConfig {
 		}
 		block {
 			duration
+			eventSeverity
+		}
+		markForTesting {
 			eventSeverity
 		}
 	}

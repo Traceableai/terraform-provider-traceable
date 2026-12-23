@@ -143,7 +143,7 @@ func (r *DataLossPreventionRequestBasedResource) Update(ctx context.Context, req
 
 	resp1, err2 := generated.UpdateRateLimitingRule(ctx, *r.client, *input)
 	if err2 != nil {
-		resp.Diagnostics.AddError("Error in Updating rate limiting rule", err.Error())
+		utils.AddError(ctx, &resp.Diagnostics, err2)
 		return
 	}
 	data.Id = types.StringValue(resp1.UpdateRateLimitingRule.Id)
@@ -208,8 +208,11 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 	if data.Name != "" {
 		model.Name = types.StringValue(data.Name)
 	}
-	if data.Description != nil {
+	// The API returns "" for a rule created without a description.
+	if data.Description != nil && *data.Description != "" {
 		model.Description = types.StringValue(*data.Description)
+	} else {
+		model.Description = types.StringNull()
 	}
 	if data.RuleConfigScope != nil && data.RuleConfigScope.EnvironmentScope != nil {
 		environments, err := utils.ConvertStringPtrToTerraformSet(data.RuleConfigScope.EnvironmentScope.EnvironmentIds)
@@ -315,16 +318,6 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 					IpAddressList: ipAddressList,
 				}
 
-			case "IP_LOCATION_TYPE":
-				iplocationtypes, err := utils.ConvertCustomStringPtrsToTerraformSet(leafCondition.IpLocationTypeCondition.GetIpLocationTypes())
-				if err != nil {
-
-					return nil, fmt.Errorf("error converting ip location types to terraform list: %v", err)
-				}
-				sources.IpLocationType = &models.DlpRequestBasedIpLocationTypeSource{
-					IpLocationTypes: iplocationtypes,
-				}
-
 			case "REGION":
 				regionIdsPointer := []*string{}
 				for _, region := range leafCondition.RegionCondition.GetRegionIdentifiers() {
@@ -385,6 +378,12 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 				actions.EventSeverity = types.StringValue(string(config.Action.Alert.GetEventSeverity()))
 			}
 		
+		case "MARK_FOR_TESTING":
+			actions.ActionType = types.StringValue("MARK_FOR_TESTING")
+			if mft := config.Action.GetMarkForTesting(); mft != nil && mft.GetEventSeverity() != "" {
+				actions.EventSeverity = types.StringValue(string(mft.GetEventSeverity()))
+			}
+
 		case "BLOCK":
 			actions.ActionType = types.StringValue("BLOCK")
 			if HasValue(config.Action.Block.GetEventSeverity()) {
@@ -430,6 +429,23 @@ func convertToDlpRequestBasedTransactionActionConfigType(data *models.DataLossPr
 				actions = generated.InputRateLimitingRuleAction{
 					ActionType: generated.RateLimitingRuleActionTypeAlert,
 					Alert: &generated.InputRateLimitingRuleAlertAction{
+						EventSeverity: eventSeverity,
+					},
+				}
+			case "MARK_FOR_TESTING":
+				if HasValue(data.Action.Duration) {
+					return nil, utils.NewInvalidError("action duration", "duration not allowed with action_type MARK_FOR_TESTING")
+				}
+				if !HasValue(data.Action.EventSeverity) {
+					return nil, utils.NewInvalidError("action event_severity", "event_severity must present and must not be empty")
+				}
+				eventSeverity, ok := RateLimitingRuleEventSeverityMap[data.Action.EventSeverity.ValueString()]
+				if !ok {
+					return nil, utils.NewInvalidError("action event_severity", fmt.Sprintf("%s, is not a valid type of event_severity", data.Action.EventSeverity.ValueString()))
+				}
+				actions = generated.InputRateLimitingRuleAction{
+					ActionType: generated.RateLimitingRuleActionTypeMarkForTesting,
+					MarkForTesting: &generated.InputRateLimitingRuleMarkForTestingAction{
 						EventSeverity: eventSeverity,
 					},
 				}
@@ -538,36 +554,6 @@ func convertDLPRequestBasedModelToCreateInput(ctx context.Context, data *models.
 
 func convertToDlpRequestBasedCondition(ctx context.Context, data *models.DataLossPreventionRequestBasedRuleModel, client *graphql.Client) ([]*generated.InputRateLimitingRuleCondition, error) {
 	conditions := []*generated.InputRateLimitingRuleCondition{}
-
-	if HasValue(data.Sources.IpLocationType) {
-		if !HasValue(data.Sources.IpLocationType.IpLocationTypes) {
-			return nil, utils.NewInvalidError("sources ip_location_type ip_location_types", " Must be present and not empty")
-		}
-		
-		ipLocationTypes := []*generated.RateLimitingRuleIpLocationType{}
-		for _, ipLocationType := range data.Sources.IpLocationType.IpLocationTypes.Elements() {
-			if locationType, ok := ipLocationType.(types.String); ok {
-
-				ipLocationType, exist := RateLimitingRuleIpLocationTypeMap[locationType.ValueString()]
-				if !exist {
-					return nil, utils.NewInvalidError("sources ip_location_types", fmt.Sprintf("%s Invalid Ip location Type", locationType.ValueString()))
-				}
-				ipLocationTypes = append(ipLocationTypes, &ipLocationType)
-			}
-		}
-		exclude := false
-
-		var input = generated.InputRateLimitingRuleCondition{
-			LeafCondition: &generated.InputRateLimitingRuleLeafCondition{
-				ConditionType: generated.RateLimitingRuleLeafConditionTypeIpLocationType,
-				IpLocationTypeCondition: &generated.InputRateLimitingRuleIpLocationTypeCondition{
-					IpLocationTypes: ipLocationTypes,
-					Exclude:         &exclude,
-				},
-			},
-		}
-		conditions = append(conditions, &input)
-	}
 
 	if HasValue(data.Sources.IpAddress) {
 
