@@ -380,7 +380,7 @@ Required:
 
 Optional:
 
-- `dynamic_match` (Attributes) Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. Leave unset for a static condition. (see [below for nested schema](#nestedatt--sources--request_response--dynamic_match))
+- `dynamic_match` (Attributes) Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. The two sides must differ (the API rejects comparing a field with itself, e.g. Request Body with Request Body). Leave unset for a static condition. (see [below for nested schema](#nestedatt--sources--request_response--dynamic_match))
 - `key_operator` (String) UI **Key operator**. `EQUALS` (Matches exactly), `NOT_EQUAL` (Does not match exactly), `MATCHES_REGEX` (Matches pattern), `NOT_MATCH_REGEX` (Does not match pattern), `CONTAINS`, `NOT_CONTAIN`. `GREATER_THAN` and `LESS_THAN` are not valid key operators. Set together with `key_value`, and only for metadata types that have a name, such as headers, cookies, parameters and tags.
 - `key_value` (String) Key (for example the header, cookie, parameter or attribute name) to match. Set together with `key_operator`.
 - `value` (String) Value to match. Static conditions only: must not be set with `dynamic_match`.

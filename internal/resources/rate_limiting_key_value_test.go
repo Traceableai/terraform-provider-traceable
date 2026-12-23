@@ -73,10 +73,23 @@ func TestKeyValueConditionInvalid(t *testing.T) {
 	badOp := dynamicCondition()
 	badOp.DynamicMatch.MatchOperator = str("MATCHES_EXACTLY")
 
+	bodyVsBody := models.RateLimitingRequestResponseCondition{
+		MetadataType: str("REQUEST_BODY"), KeyOperator: types.StringNull(), KeyValue: types.StringNull(),
+		ValueOperator: types.StringNull(), Value: types.StringNull(),
+		DynamicMatch: &models.RateLimitingDynamicMatch{
+			MatchOperator: str("EQUALS"), MetadataType: str("REQUEST_BODY"),
+			KeyOperator: types.StringNull(), KeyValue: types.StringNull(),
+		},
+	}
+	sameKey := dynamicCondition()
+	sameKey.DynamicMatch.MetadataType, sameKey.DynamicMatch.KeyValue = str("TAG"), str("sdfsd")
+
 	for name, c := range map[string]models.RateLimitingRequestResponseCondition{
 		"value with dynamic_match":   withValue,
 		"key_operator without value": halfKey,
 		"unknown match_operator":     badOp,
+		"request body vs itself":     bodyVsBody,
+		"same type and key":          sameKey,
 	} {
 		if _, err := convertToRateLimitingKeyValueCondition(c); err == nil {
 			t.Errorf("%s: expected an error", name)

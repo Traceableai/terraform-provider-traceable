@@ -81,6 +81,12 @@ func convertToRateLimitingKeyValueCondition(rr models.RateLimitingRequestRespons
 	if err != nil {
 		return nil, err
 	}
+	// The API rejects ("Invalid input provided") comparing a field with
+	// itself, e.g. Request Body with Request Body.
+	if metadataType == rhsMetadataType && sameStringCondition(keyCondition, rhsKeyCondition) {
+		return nil, utils.NewInvalidError("sources request_response dynamic_match",
+			fmt.Sprintf("compares %s with itself; pick a different dynamic_match metadata_type or key", rr.MetadataType.ValueString()))
+	}
 	keyValueType := generated.RateLimitingRuleKeyValueConditionTypeLhsRhsKeys
 	return &generated.InputRateLimitingRuleKeyValueCondition{
 		KeyValueType: &keyValueType,
@@ -92,6 +98,13 @@ func convertToRateLimitingKeyValueCondition(rr models.RateLimitingRequestRespons
 			RhsKeyCondition:     rhsKeyCondition,
 		},
 	}, nil
+}
+
+func sameStringCondition(a, b *generated.InputRateLimitingRuleStringCondition) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return a.Operator == b.Operator && a.Value == b.Value
 }
 
 func rateLimitingMetadataType(field string, v types.String) (generated.RateLimitingRuleKeyValueConditionMetadataType, error) {

@@ -439,7 +439,7 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 									Optional:            true,
 								},
 								"dynamic_match": schema.SingleNestedAttribute{
-									MarkdownDescription: "Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. Leave unset for a static condition.",
+									MarkdownDescription: "Turns the condition into a **Dynamic** one (the UI toggle): instead of a fixed value, the value of the parent key is compared with the value of a second key. The two sides must differ (the API rejects comparing a field with itself, e.g. Request Body with Request Body). Leave unset for a static condition.",
 									Optional:            true,
 									Attributes: map[string]schema.Attribute{
 										"match_operator": schema.StringAttribute{
