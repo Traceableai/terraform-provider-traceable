@@ -492,8 +492,6 @@ var RateLimitingRuleIpReputationSeverityMap = map[string]generated.RateLimitingR
 }
 
 var RateLimitingRuleIpLocationTypeMap = map[string]generated.RateLimitingRuleIpLocationType{
-	"RESIDENTIAL":      generated.RateLimitingRuleIpLocationTypeResidential,
-	"ANONYMOUS":        generated.RateLimitingRuleIpLocationTypeAnonymous,
 	"ANONYMOUS_VPN":    generated.RateLimitingRuleIpLocationTypeAnonymousVpn,
 	"HOSTING_PROVIDER": generated.RateLimitingRuleIpLocationTypeHostingProvider,
 	"PUBLIC_PROXY":     generated.RateLimitingRuleIpLocationTypePublicProxy,

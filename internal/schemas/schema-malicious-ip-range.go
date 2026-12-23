@@ -34,11 +34,11 @@ func MaliciousIPRangeResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Malicious IP Range Rule",
+				MarkdownDescription: "Description of the Malicious IP Range Rule. Leave it out rather than setting `\"\"`: an empty value is read back as unset, so `\"\"` shows a change on every plan.",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Whether the Malicious IP Range Rule is enabled.",
+				MarkdownDescription: "Whether the Malicious IP Range Rule is enabled. Set it to `false` to create the rule disabled.",
 				Required:            true,
 			},
 

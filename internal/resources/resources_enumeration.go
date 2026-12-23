@@ -285,6 +285,9 @@ func convertEnumerationRateLimitingModelToCreateInput(ctx context.Context, enum 
 	if conditions, err = appendMinSensitivity(conditions, enum.Sources); err != nil {
 		return nil, err
 	}
+	if err := requireConditions(conditions); err != nil {
+		return nil, err
+	}
 	input.Conditions = conditions
 
 	if HasValue(data.Sources.EndpointLabels) && HasValue(data.Sources.Endpoints) {
@@ -346,6 +349,9 @@ func convertEnumerationRateLimitingModelToUpdateInput(ctx context.Context, enum 
 		return nil, err
 	}
 	if conditions, err = appendMinSensitivity(conditions, enum.Sources); err != nil {
+		return nil, err
+	}
+	if err := requireConditions(conditions); err != nil {
 		return nil, err
 	}
 	input.Conditions = conditions

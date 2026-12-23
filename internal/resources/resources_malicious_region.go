@@ -73,7 +73,22 @@ func (r *MaliciousRegionResource) Create(ctx context.Context, req resource.Creat
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	data.Id = types.StringValue(*&response.CreateRegionRule.Id)
+	data.Id = types.StringValue(response.CreateRegionRule.Id)
+
+	// The create input has no "disabled" field, so a rule always starts
+	// enabled; disable it with a follow-up update when enabled = false.
+	if HasValue(data.Enabled) && !data.Enabled.ValueBool() {
+		updateInput, err := convertMaliciousRegionModelToUpdateInput(ctx, data, data.Id.ValueString(), *r.client)
+		if err == nil {
+			_, err = generated.UpdateMaliciousRegionRule(ctx, *r.client, *updateInput)
+		}
+		if err != nil {
+			data.Enabled = types.BoolValue(true)
+			resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+			utils.AddError(ctx, &resp.Diagnostics, fmt.Errorf("rule created but could not be disabled: %w", err))
+			return
+		}
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -363,9 +378,7 @@ func convertMaliciousRegionFieldsToModel(ctx context.Context, data *generated.Ma
 	model := models.MaliciousRegionModel{}
 	model.Id = types.StringValue(data.Id)
 	model.Name = types.StringValue(data.Name)
-	if data.Description != nil {
-		model.Description = types.StringValue(*data.Description)
-	}
+	model.Description = optionalStringValue(data.Description)
 	model.Action = types.StringValue(string(data.Type))
 	if data.EventSeverity != nil {
 		model.EventSeverity = types.StringValue(string(*data.EventSeverity))

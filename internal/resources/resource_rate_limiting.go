@@ -103,8 +103,13 @@ func (r *RateLimitingResource) Read(ctx context.Context, req resource.ReadReques
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	if response == nil {
+		// Deleted outside Terraform: drop it so the next plan recreates it.
+		resp.State.RemoveResource(ctx)
+		return
+	}
 
-	updatedData, err := convertRateLimitingRuleFieldsToModel(ctx, &response)
+	updatedData, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
@@ -189,7 +194,11 @@ func (r *RateLimitingResource) ImportState(ctx context.Context, req resource.Imp
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	data, err := convertRateLimitingRuleFieldsToModel(ctx, &response)
+	if response == nil {
+		resp.Diagnostics.AddError("Resource Not Found", fmt.Sprintf("%s rule of this name not found", ruleName))
+		return
+	}
+	data, err := convertRateLimitingRuleFieldsToModel(ctx, response)
 
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
@@ -202,24 +211,24 @@ func (r *RateLimitingResource) ImportState(ctx context.Context, req resource.Imp
 
 }
 
-func getRateLimitingRule(id string, ctx context.Context, r graphql.Client) (generated.RateLimitingRuleFields, error) {
-	rateLimitingfields := generated.RateLimitingRuleFields{}
+// getRateLimitingRule returns nil when no rule has this id.
+func getRateLimitingRule(id string, ctx context.Context, r graphql.Client) (*generated.RateLimitingRuleFields, error) {
 	category := []*generated.RateLimitingRuleCategory{}
 	endpointRateLimiting := generated.RateLimitingRuleCategoryEndpointRateLimiting
 	category = append(category, &endpointRateLimiting)
 	response, err := generated.GetRateLimitingDetails(ctx, r, category, nil)
 	if err != nil {
-		return rateLimitingfields, err
+		return nil, err
 	}
 
 	for _, rule := range response.RateLimitingRules.Results {
 		if rule.Id == id {
-			rateLimitingfields = rule.RateLimitingRuleFields
-			return rateLimitingfields, nil
+			fields := rule.RateLimitingRuleFields
+			return &fields, nil
 		}
 	}
 
-	return rateLimitingfields, nil
+	return nil, nil
 }
 
 func getRateLimitingRuleId(ruleName string, ctx context.Context, r graphql.Client) (string, error) {
@@ -277,9 +286,11 @@ func convertRateLimitingModelToCreateInput(ctx context.Context, data *models.Rat
 	conditions, err := convertToRateLimitingRuleCondition(ctx, data, client)
 	if err != nil {
 		return nil, err
-	} else {
-		input.Conditions = conditions
 	}
+	if err := requireConditions(conditions); err != nil {
+		return nil, err
+	}
+	input.Conditions = conditions
 
 	if HasValue(data.Sources.DataSet) {
 		return nil, utils.NewInvalidError("sources.data_set", "data_set field must not be present")
@@ -343,9 +354,11 @@ func convertRateLimitingModelToUpdateInput(ctx context.Context, data *models.Rat
 	conditions, err := convertToRateLimitingRuleCondition(ctx, data, client)
 	if err != nil {
 		return nil, err
-	} else {
-		input.Conditions = conditions
 	}
+	if err := requireConditions(conditions); err != nil {
+		return nil, err
+	}
+	input.Conditions = conditions
 	if HasValue(data.Sources.DataSet) {
 		return nil, utils.NewInvalidError("sources.data_set", "data_set field must not be present")
 	}
@@ -481,6 +494,22 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 				sources.IpLocationType = &models.RateLimitingIpLocationTypeSource{
 					IpLocationTypes: iplocationtypes,
 					Exclude:         types.BoolValue(*leafCondition.IpLocationTypeCondition.GetExclude()),
+				}
+
+			case "REQUEST_SCANNER_TYPE":
+				if sc := leafCondition.RequestScannerTypeCondition; sc != nil {
+					scannerTypes, err := utils.ConvertStringPtrToTerraformSet(sc.GetScannerTypes())
+					if err != nil {
+						return nil, err
+					}
+					exclude := false
+					if sc.GetExclude() != nil {
+						exclude = *sc.GetExclude()
+					}
+					sources.Scanner = &models.RateLimitingScannerSource{
+						ScannerTypesList: scannerTypes,
+						Exclude:          types.BoolValue(exclude),
+					}
 				}
 
 			case "IP_REPUTATION":
@@ -670,8 +699,9 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 					actiontemp.ActionType = types.StringValue("BLOCK")
 					if action.Block != nil {
 						actiontemp.EventSeverity = types.StringValue(string(action.Block.GetEventSeverity()))
-						if action.Block.GetUseThresholdDuration() != nil {
-							actiontemp.Duration = types.StringValue(*action.Block.GetDuration())
+						// A block with no duration is "block indefinitely".
+						if d := action.Block.GetDuration(); d != nil && *d != "" {
+							actiontemp.Duration = types.StringValue(*d)
 						}
 					}
 
@@ -942,6 +972,11 @@ func convertToRateLimitingRuleThresholdActionConfigType(data *models.RateLimitin
 				if HasValue(config.RollingWindowCountAllowed) || HasValue(config.RollingWindowDuration) {
 					return nil, utils.NewInvalidError("threshold_configs ", " No rolling window fields required when threshold config type is DYNAMIC")
 				}
+				// The platform always evaluates a dynamic threshold per endpoint
+				// and per user, and ignores any other aggregate type it is sent.
+				if HasValue(config.ApiAggregateType) || HasValue(config.UserAggregateType) {
+					return nil, utils.NewInvalidError("threshold_configs api_aggregate_type / user_aggregate_type", "must not be set when threshold_config_type is DYNAMIC: a dynamic threshold is always evaluated per endpoint and per user")
+				}
 
 				percentageExceedingMeanAllowed := config.DynamicPercentageExceedingMeanAllowed.ValueInt64()
 				meanCalculationDuration := config.DynamicMeanCalculationDuration.ValueString()
@@ -1095,9 +1130,24 @@ func emptyAgentEffect() *generated.InputRateLimitingRuleAgentEffect {
 	}
 }
 
+// errNoSources: the platform rejects a rule without any condition.
+var errNoSources = utils.NewInvalidError("sources", "at least one source must be set; the platform rejects a rule with no conditions")
+
+// requireConditions rejects a rule whose sources produced no condition
+// (for example `sources = {}`), before it reaches the API.
+func requireConditions(conditions []*generated.InputRateLimitingRuleCondition) error {
+	if len(conditions) == 0 {
+		return errNoSources
+	}
+	return nil
+}
+
 func convertToRateLimitingRuleCondition(ctx context.Context, data *models.RateLimitingRuleModel, client *graphql.Client) ([]*generated.InputRateLimitingRuleCondition, error) {
 
 	conditions := []*generated.InputRateLimitingRuleCondition{}
+	if data.Sources == nil {
+		return nil, errNoSources
+	}
 
 	if HasValue(data.Sources) {
 
@@ -1404,7 +1454,7 @@ func convertToRateLimitingRuleCondition(ctx context.Context, data *models.RateLi
 				}
 
 				if !HasValue(data.Sources.IpAddress.Exclude) {
-					return nil, utils.NewInvalidError("sources ip_address exclude", " Must be present and not empty")
+					return nil, utils.NewInvalidError("sources ip_address exclude", " Must be set (true or false) when ip_address_list is set")
 				}
 				if HasValue(data.Sources.IpAddress.IpAddressType) {
 					return nil, utils.NewInvalidError("sources ip_address ip_address_type", " Must not be present when ip_address_list is present")

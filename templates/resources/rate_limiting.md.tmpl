@@ -60,7 +60,7 @@ Each **Static Condition** is one entry in `threshold_configs` with `threshold_co
 | Access Exceed | `rolling_window_count_allowed` |
 | Time Range | `rolling_window_duration` (ISO-8601, for example 1 minute = `PT1M`) |
 | Per User / By total requests across all users | `user_aggregate_type = "PER_USER"` / `"ACROSS_USERS"`  `ACROSS_USERS` disables Block in the UI, so the provider rejects it with `action_type = "BLOCK"`. |
-| Per Selected Endpoints / Across all selected endpoints | `api_aggregate_type = "PER_ENDPOINT"` / `"ACROSS_ENDPOINTS"` |
+| Per Selected Endpoints / Across all selected endpoints | `api_aggregate_type = "PER_ENDPOINT"` / `"ACROSS_ENDPOINTS"`  Leave both aggregate types out for a Dynamic threshold: it is always per endpoint and per user, and the provider rejects them. |
 
 ### Actions
 

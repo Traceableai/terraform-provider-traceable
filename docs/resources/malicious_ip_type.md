@@ -34,11 +34,11 @@ resource "traceable_malicious_ip_type" "sample"{
 - `enabled` (Boolean) Whether the Malicious IP Type Rule is enabled. Must be `true` when the rule is created; set it to `false` afterwards to disable the rule.
 - `environments` (Set of String) Environments the rule applies to, as plain strings (environment names, for example `["production", "staging"]`). Must not be empty.
 - `ip_type` (Set of String) Types of IP address the rule matches: `ANONYMOUS_VPN`, `BOT`, `PUBLIC_PROXY`, `TOR_EXIT_NODE`, `HOSTING_PROVIDER`.
-- `name` (String) Name of the Malicious IP Type Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
+- `name` (String) Name of the Malicious IP Type Rule. Must be unique across malicious IP type and email domain rules (the platform rejects a name used by either type); it is also the import ID. Changing it destroys the rule and creates a new one.
 
 ### Optional
 
-- `description` (String) Description of the Malicious IP Type Rule
+- `description` (String) Description of the Malicious IP Type Rule. Leave it out rather than setting `""`: an empty value is read back as unset, so `""` shows a change on every plan.
 - `duration` (String) How long the rule stays in effect. After this duration the rule stops taking effect. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S`, `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
 - `event_severity` (String) Event severity of the rule (LOW, MEDIUM, HIGH, CRITICAL)
 

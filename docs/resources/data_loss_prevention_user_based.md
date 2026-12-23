@@ -198,7 +198,7 @@ Each **Static Condition** is one entry in `threshold_configs` with `threshold_co
 | Access Exceed | `rolling_window_count_allowed` |
 | Time Range | `rolling_window_duration` (ISO-8601, for example 1 minute = `PT1M`) |
 | Per User / By total requests across all users | `user_aggregate_type = "PER_USER"` / `"ACROSS_USERS"`. `ACROSS_USERS` disables Block in the UI, so the provider rejects it with `action_type = "BLOCK"`. |
-| Per Selected Endpoints / Across all selected endpoints | `api_aggregate_type = "PER_ENDPOINT"` / `"ACROSS_ENDPOINTS"` |
+| Per Selected Endpoints / Across all selected endpoints | `api_aggregate_type = "PER_ENDPOINT"` / `"ACROSS_ENDPOINTS"`  Leave both aggregate types out for a Dynamic threshold: it is always per endpoint and per user, and the provider rejects them. |
 
 ### Actions
 
@@ -218,13 +218,13 @@ Each **Static Condition** is one entry in `threshold_configs` with `threshold_co
 - `action` (Attributes) (see [below for nested schema](#nestedatt--action))
 - `enabled` (Boolean) Enable the DLP User Based Rule
 - `name` (String) Name of the DLP User Based Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
+- `sources` (Attributes) Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`. (see [below for nested schema](#nestedatt--sources))
 - `threshold_configs` (Attributes Set) Threshold configs for the rule. At least one threshold config must be set. (see [below for nested schema](#nestedatt--threshold_configs))
 
 ### Optional
 
-- `description` (String) Description of the DLP User Based Rule
+- `description` (String) Description of the DLP User Based Rule. Leave it out rather than setting `""`: an empty value is read back as unset, so `""` shows a change on every plan.
 - `environments` (Set of String) Environments the rule is applicable to
-- `sources` (Attributes) Rule conditions. UI **Source**, **Payload** and **Target Scope**. The UI's required **Data Sets / Data Types** section needs at least one of `data_set`, `data_type` or `min_sensitivity`. (see [below for nested schema](#nestedatt--sources))
 
 ### Read-Only
 
@@ -239,31 +239,8 @@ Required:
 
 Optional:
 
-- `duration` (String) Duration for the action. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
+- `duration` (String) Duration for the action. Optional for `BLOCK`: leave it out to block with no expiry. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `event_severity` (String) One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.
-
-
-<a id="nestedatt--threshold_configs"></a>
-### Nested Schema for `threshold_configs`
-
-Required:
-
-- `threshold_config_type` (String) Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.
-
-Optional:
-
-- `api_aggregate_type` (String) UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated.
-- `duration` (String) Duration for the rule. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
-- `dynamic_duration` (String) Dynamic duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
-- `dynamic_mean_calculation_duration` (String) Dynamic mean calculation duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
-- `dynamic_percentage_exceding_mean_allowed` (Number, Deprecated) **Deprecated:** misspelled; use `dynamic_percentage_exceeding_mean_allowed`. Setting both is an error.
-- `dynamic_percentage_exceeding_mean_allowed` (Number) Percentage above the mean that is allowed before the rule triggers. Required when `threshold_config_type` is `DYNAMIC`.
-- `rolling_window_count_allowed` (Number) Rolling window count allowed
-- `rolling_window_duration` (String) Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
-- `sensitive_params_evaluation_type` (String) Sensitive params evaluation type (ALL/SELECTED_DATA_TYPES)
-- `unique_values_allowed` (Number) Unique values allowed
-- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = "BLOCK"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.
-- `value_type` (String) Value type (REQUEST_BODY/SENSITIVE_PARAMS/PATH_PARAMS)
 
 
 <a id="nestedatt--sources"></a>
@@ -443,6 +420,30 @@ Optional:
 
 - `user_id_regexes` (Set of String) List of user ID regexes.
 - `user_ids` (Set of String) List of user ids
+
+
+
+<a id="nestedatt--threshold_configs"></a>
+### Nested Schema for `threshold_configs`
+
+Required:
+
+- `threshold_config_type` (String) Threshold config type: `ROLLING_WINDOW`, `VALUE_BASED` or `DYNAMIC`.
+
+Optional:
+
+- `api_aggregate_type` (String) UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated. Must not be set for `DYNAMIC`, which is always per endpoint.
+- `duration` (String) Duration for the rule. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
+- `dynamic_duration` (String) Dynamic duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
+- `dynamic_mean_calculation_duration` (String) Dynamic mean calculation duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
+- `dynamic_percentage_exceding_mean_allowed` (Number, Deprecated) **Deprecated:** misspelled; use `dynamic_percentage_exceeding_mean_allowed`. Setting both is an error.
+- `dynamic_percentage_exceeding_mean_allowed` (Number) Percentage above the mean that is allowed before the rule triggers. Required when `threshold_config_type` is `DYNAMIC`.
+- `rolling_window_count_allowed` (Number) Rolling window count allowed
+- `rolling_window_duration` (String) Rolling window duration. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
+- `sensitive_params_evaluation_type` (String) Sensitive params evaluation type (ALL/SELECTED_DATA_TYPES)
+- `unique_values_allowed` (Number) Unique values allowed
+- `user_aggregate_type` (String) UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = "BLOCK"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated. Must not be set for `DYNAMIC`, which is always per user.
+- `value_type` (String) Value type (REQUEST_BODY/SENSITIVE_PARAMS/PATH_PARAMS)
 
 ## Import
 

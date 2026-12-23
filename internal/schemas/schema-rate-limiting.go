@@ -112,7 +112,8 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the " + l.RuleName,
+				MarkdownDescription: "Description of the " + l.RuleName + ". " +
+					"Leave it out rather than setting `\"\"`: an empty value is read back as unset, so `\"\"` shows a change on every plan.",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
@@ -125,11 +126,11 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"api_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated.",
+							MarkdownDescription: "UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated. Must not be set for `DYNAMIC`, which is always per endpoint.",
 							Optional:            true,
 						},
 						"user_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = \"BLOCK\"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.",
+							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = \"BLOCK\"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated. Must not be set for `DYNAMIC`, which is always per user.",
 							Optional:            true,
 						},
 						"rolling_window_count_allowed": schema.Int64Attribute{
@@ -215,7 +216,7 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						Required:            true,
 					},
 					"duration": schema.StringAttribute{
-						MarkdownDescription: "Duration for the action. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
+						MarkdownDescription: "Duration for the action. Optional for `BLOCK`: leave it out to block with no expiry. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 						Optional:            true,
 						Validators: []validator.String{
 							validators.ValidDurationFormat(),
@@ -231,7 +232,8 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				},
 			},
 			"sources": schema.SingleNestedAttribute{
-				Optional: true,
+				MarkdownDescription: "Conditions the rule applies to. At least one source must be set: the platform rejects a rule with no conditions.",
+				Required:            true,
 				Attributes: map[string]schema.Attribute{
 
 					"scanner": schema.SingleNestedAttribute{

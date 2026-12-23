@@ -59,13 +59,13 @@ func (r *MaliciousIpTypeResource) Create(ctx context.Context, req resource.Creat
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	id, err := getMaliciousIPTypeRuleId(input.RuleInfo.Name, ctx, *r.client)
+	taken, err := maliciousSourcesRuleNameTaken(input.RuleInfo.Name, ctx, *r.client)
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	if id != "" {
-		resp.Diagnostics.AddError("Resource already Exist ", fmt.Sprintf("%s malicious ip type rule already please try with different name or import it", input.RuleInfo.Name))
+	if taken {
+		resp.Diagnostics.AddError("Resource already Exist ", fmt.Sprintf("a malicious sources rule named %q already exists (names must be unique across malicious IP type and email domain rules); use a different name, or import it if it is a malicious ip type rule", input.RuleInfo.Name))
 		return
 	}
 	response, err := generated.CreateMaliciousIpTypeRule(ctx, *r.client, *input)
@@ -211,18 +211,27 @@ func (r *MaliciousIpTypeResource) Delete(ctx context.Context, req resource.Delet
 }
 
 func getMaliciousIPTypeRuleId(ruleName string, ctx context.Context, r graphql.Client) (string, error) {
-	input := &generated.InputMaliciousSourcesRulesFilter{}
-
-	response, err := generated.GetMaliciousIpTypeRulesName(ctx, r, input)
-	if err != nil {
+	rule, err := getMaliciousIPTypeRule(ruleName, ctx, r)
+	if err != nil || rule == nil {
 		return "", err
+	}
+	return rule.Id, nil
+}
+
+// maliciousSourcesRuleNameTaken reports whether any malicious-sources rule,
+// of any type, already uses the name: the platform rejects a duplicate name
+// across types with only "Invalid input provided".
+func maliciousSourcesRuleNameTaken(ruleName string, ctx context.Context, r graphql.Client) (bool, error) {
+	response, err := generated.GetMaliciousIpTypeRuleDetails(ctx, r, &generated.InputMaliciousSourcesRulesFilter{})
+	if err != nil {
+		return false, err
 	}
 	for _, rule := range response.MaliciousSourcesRules.Results {
 		if rule.Info.Name == ruleName {
-			return rule.Id, nil
+			return true, nil
 		}
 	}
-	return "", nil
+	return false, nil
 }
 
 func getMaliciousIPTypeRule(ruleName string, ctx context.Context, r graphql.Client) (*generated.MaliciousIpTypeRuleFields, error) {
@@ -232,9 +241,16 @@ func getMaliciousIPTypeRule(ruleName string, ctx context.Context, r graphql.Clie
 	if err != nil {
 		return nil, err
 	}
+	// Every malicious-sources rule type shares this list, so match the
+	// IP location type condition too: a same-named rule of another type is not ours.
 	for _, rule := range response.MaliciousSourcesRules.Results {
-		if rule.Info.Name == ruleName {
-			return &rule.MaliciousIpTypeRuleFields, nil
+		if rule.Info.Name != ruleName {
+			continue
+		}
+		for _, condition := range rule.Info.Conditions {
+			if condition != nil && condition.ConditionType == generated.MaliciousSourcesRuleConditionTypeIpLocationType {
+				return &rule.MaliciousIpTypeRuleFields, nil
+			}
 		}
 	}
 	return nil, nil
@@ -432,9 +448,7 @@ func convertMaliciousIpTypeFieldsToModel(ctx context.Context, rule *generated.Ma
 
 	data.Id = types.StringValue(rule.Id)
 	data.Name = types.StringValue(rule.Info.Name)
-	if rule.Info.Description != nil {
-		data.Description = types.StringValue(*rule.Info.Description)
-	}
+	data.Description = optionalStringValue(rule.Info.Description)
 	if rule.Info.Action.EventSeverity != nil {
 		data.EventSeverity = types.StringValue(string(*rule.Info.Action.EventSeverity))
 	}
