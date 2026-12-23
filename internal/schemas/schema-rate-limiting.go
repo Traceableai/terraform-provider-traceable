@@ -112,7 +112,8 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the " + l.RuleName,
+				MarkdownDescription: "Description of the " + l.RuleName + ". " +
+					"Leave it out rather than setting `\"\"`: an empty value is read back as unset, so `\"\"` shows a change on every plan.",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
@@ -215,7 +216,7 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 						Required:            true,
 					},
 					"duration": schema.StringAttribute{
-						MarkdownDescription: "Duration for the action. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
+						MarkdownDescription: "Duration for the action. Optional for `BLOCK`: leave it out to block with no expiry. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.",
 						Optional:            true,
 						Validators: []validator.String{
 							validators.ValidDurationFormat(),

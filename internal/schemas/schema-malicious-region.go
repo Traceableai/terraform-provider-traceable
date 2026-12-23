@@ -34,11 +34,11 @@ func MaliciousRegionResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Malicious Region Rule",
+				MarkdownDescription: "Description of the Malicious Region Rule. Leave it out rather than setting `\"\"`: an empty value is read back as unset, so `\"\"` shows a change on every plan.",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{
-				MarkdownDescription: "Whether the Malicious Region Rule is enabled.",
+				MarkdownDescription: "Whether the Malicious Region Rule is enabled. Set it to `false` to create the rule disabled.",
 				Required:            true,
 			},
 

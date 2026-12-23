@@ -29,8 +29,8 @@ resource "traceable_data_set" "test" {
 
 ### Optional
 
-- `description` (String) Description of the data set.
-- `icon_type` (String) Icon shown for the data set in the UI, for example `Protect`. The value is case-sensitive; an unknown value (such as `DATABASE`) is accepted but no icon is shown.
+- `description` (String) Description of the data set. Leave it out rather than setting `""`: an empty value is read back as unset, so `""` shows a change on every plan.
+- `icon_type` (String) Icon shown for the data set in the UI, for example `Protect`. The value is case-sensitive; an unknown value (such as `DATABASE`) is accepted but no icon is shown. Leave it out rather than setting `""`: an empty value is read back as unset.
 
 ### Read-Only
 

@@ -210,7 +210,7 @@ Enumeration supports only value-based conditions: each condition is one entry in
 
 ### Optional
 
-- `description` (String) Description of the Enumeration Rule
+- `description` (String) Description of the Enumeration Rule. Leave it out rather than setting `""`: an empty value is read back as unset, so `""` shows a change on every plan.
 - `environments` (Set of String) Environments the rule is applicable to
 
 ### Read-Only
@@ -226,7 +226,7 @@ Required:
 
 Optional:
 
-- `duration` (String) Duration for the action. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
+- `duration` (String) Duration for the action. Optional for `BLOCK`: leave it out to block with no expiry. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S` or `PT1M`); days are not supported.
 - `event_severity` (String) One of `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.
 
 

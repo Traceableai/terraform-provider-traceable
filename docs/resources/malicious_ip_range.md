@@ -31,13 +31,13 @@ resource "traceable_malicious_ip_range" "block_sample"{
 ### Required
 
 - `action` (String) Action to take when the rule is triggered: `ALERT`, `BLOCK`, `ALLOW` or `BLOCK_ALL_EXCEPT`. Values are case-sensitive.
-- `enabled` (Boolean) Whether the Malicious IP Range Rule is enabled.
+- `enabled` (Boolean) Whether the Malicious IP Range Rule is enabled. Set it to `false` to create the rule disabled.
 - `ip_range` (Set of String) IP addresses or CIDR ranges the rule matches, for example `1.2.3.4` or `10.0.0.0/24`.
 - `name` (String) Name of the Malicious IP Range Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.
 
 ### Optional
 
-- `description` (String) Description of the Malicious IP Range Rule
+- `description` (String) Description of the Malicious IP Range Rule. Leave it out rather than setting `""`: an empty value is read back as unset, so `""` shows a change on every plan.
 - `duration` (String) How long the rule stays in effect. After this duration the rule stops taking effect. Upper-case ISO-8601 duration using hours, minutes and seconds only (`PTnHnMnS`, for example `PT60S`, `PT1M` or `PT1H30M`). Days such as `P1D` are not supported.
 - `environments` (Set of String) Environments the rule applies to, as plain strings (environment names, for example `["production", "staging"]`).
 - `event_severity` (String) Event severity of the rule (LOW, MEDIUM, HIGH, CRITICAL)

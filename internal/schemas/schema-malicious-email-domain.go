@@ -25,7 +25,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the Malicious Email Domain Rule. Must be unique; it is also the import ID. Changing it destroys the rule and creates a new one.",
+				MarkdownDescription: "Name of the Malicious Email Domain Rule. Must be unique across malicious IP type and email domain rules (the platform rejects a name used by either type); it is also the import ID. Changing it destroys the rule and creates a new one.",
 				Required:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -37,7 +37,7 @@ func MaliciousEmailDomainResourceSchema() schema.Schema {
 				ElementType:         types.StringType,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the Malicious Email Domain Rule",
+				MarkdownDescription: "Description of the Malicious Email Domain Rule. Leave it out rather than setting `\"\"`: an empty value is read back as unset, so `\"\"` shows a change on every plan.",
 				Optional:            true,
 			},
 			"enabled": schema.BoolAttribute{

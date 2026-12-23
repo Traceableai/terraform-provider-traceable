@@ -49,11 +49,11 @@ func (r *DataSetResource) Schema(ctx context.Context, req resource.SchemaRequest
 				},
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the data set.",
+				MarkdownDescription: "Description of the data set. Leave it out rather than setting `\"\"`: an empty value is read back as unset, so `\"\"` shows a change on every plan.",
 				Optional:            true,
 			},
 			"icon_type": schema.StringAttribute{
-				MarkdownDescription: "Icon shown for the data set in the UI, for example `Protect`. The value is case-sensitive; an unknown value (such as `DATABASE`) is accepted but no icon is shown.",
+				MarkdownDescription: "Icon shown for the data set in the UI, for example `Protect`. The value is case-sensitive; an unknown value (such as `DATABASE`) is accepted but no icon is shown. Leave it out rather than setting `\"\"`: an empty value is read back as unset.",
 				Optional:            true,
 			},
 		},
