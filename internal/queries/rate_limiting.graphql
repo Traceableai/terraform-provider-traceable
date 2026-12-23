@@ -195,9 +195,6 @@ fragment TransactionActionConfigFields on RateLimitingTransactionActionConfig {
       duration
       eventSeverity
     }
-    markForTesting {
-      eventSeverity
-    }
   }
   expirationTimestamp
 }

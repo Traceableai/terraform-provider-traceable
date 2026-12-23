@@ -47,7 +47,7 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 				Required: true,
 				Attributes: map[string]schema.Attribute{
 					"action_type": schema.StringAttribute{
-						MarkdownDescription: "UI **Define action to be taken for this rule**: `MARK_FOR_TESTING` (Mark for testing), `ALERT` (Monitor only) or `BLOCK` (Monitor and block; omit `duration` for Block indefinitely, set it for Block user for a period of time). `ALLOW` is accepted by the API but not offered by the UI.",
+						MarkdownDescription: "UI **Define action to be taken for this rule**: `ALERT` (Monitor only) or `BLOCK` (Monitor and block; omit `duration` for Block indefinitely, set it for Block user for a period of time). `ALLOW` is accepted by the API but not offered by the UI.",
 						Required:            true,
 					},
 					"duration": schema.StringAttribute{
@@ -61,7 +61,7 @@ func DataLossPreventionRequestBasedResourceSchema() schema.Schema {
 						},
 					},
 					"event_severity": schema.StringAttribute{
-						MarkdownDescription: "UI **What is the severity of the generated event**: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`. Required with `MARK_FOR_TESTING`, `ALERT` and `BLOCK`; not allowed with `ALLOW`.",
+						MarkdownDescription: "UI **What is the severity of the generated event**: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`. Required with `ALERT` and `BLOCK`; not allowed with `ALLOW`.",
 						Optional:            true,
 					},
 				},

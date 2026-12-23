@@ -5,7 +5,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/traceableai/terraform-provider-traceable/internal/generated"
 	"github.com/traceableai/terraform-provider-traceable/internal/models"
 	"github.com/traceableai/terraform-provider-traceable/internal/schemas"
 )
@@ -24,21 +23,9 @@ func dlpRequestBasedWithAction(actionType, duration, severity string) *models.Da
 	return m
 }
 
-func TestDlpRequestBasedMarkForTesting(t *testing.T) {
-	cfg, err := convertToDlpRequestBasedTransactionActionConfigType(dlpRequestBasedWithAction("MARK_FOR_TESTING", "", "HIGH"))
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	a := cfg.Action
-	if a.ActionType != generated.RateLimitingRuleActionTypeMarkForTesting || a.MarkForTesting == nil || a.MarkForTesting.EventSeverity != generated.RateLimitingRuleEventSeverityHigh {
-		t.Fatalf("unexpected action: %+v", a)
-	}
-
-	if _, err := convertToDlpRequestBasedTransactionActionConfigType(dlpRequestBasedWithAction("MARK_FOR_TESTING", "PT1H", "HIGH")); err == nil {
-		t.Fatal("expected error for duration with MARK_FOR_TESTING")
-	}
-	if _, err := convertToDlpRequestBasedTransactionActionConfigType(dlpRequestBasedWithAction("MARK_FOR_TESTING", "", "")); err == nil {
-		t.Fatal("expected error for missing event_severity with MARK_FOR_TESTING")
+func TestDlpRequestBasedRejectsMarkForTesting(t *testing.T) {
+	if _, err := convertToDlpRequestBasedTransactionActionConfigType(dlpRequestBasedWithAction("MARK_FOR_TESTING", "", "HIGH")); err == nil {
+		t.Fatal("expected MARK_FOR_TESTING to be rejected")
 	}
 }
 

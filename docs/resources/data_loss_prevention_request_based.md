@@ -84,7 +84,6 @@ Each step of the **Create Rule: Data Loss Prevention** dialog with **Rule Type: 
 |----|-----------|
 | Rule Name, Description (Optional) | `name`, `description` |
 | Environments | `environments` (leave unset for All Environments) |
-| Define action: Mark for testing | `action.action_type = "MARK_FOR_TESTING"` |
 | Define action: Monitor only | `action.action_type = "ALERT"` |
 | Define action: Monitor and block > Block indefinitely | `action.action_type = "BLOCK"`, no `duration` |
 | Define action: Monitor and block > Block user for a period of time | `action.action_type = "BLOCK"`, `action.duration` (for example `PT1H` for 1 Hours) |
@@ -127,12 +126,12 @@ Each step of the **Create Rule: Data Loss Prevention** dialog with **Rule Type: 
 
 Required:
 
-- `action_type` (String) UI **Define action to be taken for this rule**: `MARK_FOR_TESTING` (Mark for testing), `ALERT` (Monitor only) or `BLOCK` (Monitor and block; omit `duration` for Block indefinitely, set it for Block user for a period of time). `ALLOW` is accepted by the API but not offered by the UI.
+- `action_type` (String) UI **Define action to be taken for this rule**: `ALERT` (Monitor only) or `BLOCK` (Monitor and block; omit `duration` for Block indefinitely, set it for Block user for a period of time). `ALLOW` is accepted by the API but not offered by the UI.
 
 Optional:
 
 - `duration` (String) How long the action applies, as an upper-case ISO-8601 duration (`PTnHnMnS`, for example `PT1H`). Only allowed with `BLOCK` (Block user for a period of time) and `ALLOW`.
-- `event_severity` (String) UI **What is the severity of the generated event**: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`. Required with `MARK_FOR_TESTING`, `ALERT` and `BLOCK`; not allowed with `ALLOW`.
+- `event_severity` (String) UI **What is the severity of the generated event**: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`. Required with `ALERT` and `BLOCK`; not allowed with `ALLOW`.
 
 
 <a id="nestedatt--sources"></a>

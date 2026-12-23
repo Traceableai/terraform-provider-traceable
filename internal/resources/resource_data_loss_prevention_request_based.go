@@ -378,11 +378,6 @@ func convertDLPRequestBasedRuleFieldsToModel(ctx context.Context, data *generate
 				actions.EventSeverity = types.StringValue(string(config.Action.Alert.GetEventSeverity()))
 			}
 		
-		case "MARK_FOR_TESTING":
-			actions.ActionType = types.StringValue("MARK_FOR_TESTING")
-			if mft := config.Action.GetMarkForTesting(); mft != nil && mft.GetEventSeverity() != "" {
-				actions.EventSeverity = types.StringValue(string(mft.GetEventSeverity()))
-			}
 
 		case "BLOCK":
 			actions.ActionType = types.StringValue("BLOCK")
@@ -429,23 +424,6 @@ func convertToDlpRequestBasedTransactionActionConfigType(data *models.DataLossPr
 				actions = generated.InputRateLimitingRuleAction{
 					ActionType: generated.RateLimitingRuleActionTypeAlert,
 					Alert: &generated.InputRateLimitingRuleAlertAction{
-						EventSeverity: eventSeverity,
-					},
-				}
-			case "MARK_FOR_TESTING":
-				if HasValue(data.Action.Duration) {
-					return nil, utils.NewInvalidError("action duration", "duration not allowed with action_type MARK_FOR_TESTING")
-				}
-				if !HasValue(data.Action.EventSeverity) {
-					return nil, utils.NewInvalidError("action event_severity", "event_severity must present and must not be empty")
-				}
-				eventSeverity, ok := RateLimitingRuleEventSeverityMap[data.Action.EventSeverity.ValueString()]
-				if !ok {
-					return nil, utils.NewInvalidError("action event_severity", fmt.Sprintf("%s, is not a valid type of event_severity", data.Action.EventSeverity.ValueString()))
-				}
-				actions = generated.InputRateLimitingRuleAction{
-					ActionType: generated.RateLimitingRuleActionTypeMarkForTesting,
-					MarkForTesting: &generated.InputRateLimitingRuleMarkForTestingAction{
 						EventSeverity: eventSeverity,
 					},
 				}

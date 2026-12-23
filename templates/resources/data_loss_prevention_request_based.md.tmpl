@@ -26,7 +26,6 @@ Each step of the **Create Rule: Data Loss Prevention** dialog with **Rule Type: 
 |----|-----------|
 | Rule Name, Description (Optional) | `name`, `description` |
 | Environments | `environments` (leave unset for All Environments) |
-| Define action: Mark for testing | `action.action_type = "MARK_FOR_TESTING"` |
 | Define action: Monitor only | `action.action_type = "ALERT"` |
 | Define action: Monitor and block > Block indefinitely | `action.action_type = "BLOCK"`, no `duration` |
 | Define action: Monitor and block > Block user for a period of time | `action.action_type = "BLOCK"`, `action.duration` (for example `PT1H` for 1 Hours) |
