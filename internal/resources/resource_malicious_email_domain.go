@@ -62,13 +62,13 @@ func (r *MaliciousEmailDomainResource) Create(ctx context.Context, req resource.
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	id, err := getMaliciousEmailDomainRuleId(input.RuleInfo.Name, ctx, *r.client)
+	taken, err := maliciousSourcesRuleNameTaken(input.RuleInfo.Name, ctx, *r.client)
 	if err != nil {
 		utils.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
-	if id != "" {
-		resp.Diagnostics.AddError("Resource already Exist ", fmt.Sprintf("%s malicious email domain rule already exists please try with different name or import it", input.RuleInfo.Name))
+	if taken {
+		resp.Diagnostics.AddError("Resource already Exist ", fmt.Sprintf("a malicious sources rule named %q already exists (names must be unique across malicious IP type and email domain rules); use a different name, or import it if it is a malicious email domain rule", input.RuleInfo.Name))
 		return
 	}
 	response, err := generated.CreateMaliciousEmailDomainRule(ctx, *r.client, *input)
@@ -216,18 +216,11 @@ func (r *MaliciousEmailDomainResource) Delete(ctx context.Context, req resource.
 }
 
 func getMaliciousEmailDomainRuleId(ruleName string, ctx context.Context, r graphql.Client) (string, error) {
-	input := &generated.InputMaliciousSourcesRulesFilter{}
-
-	response, err := generated.GetMaliciousEmailDomainRulesName(ctx, r, input)
-	if err != nil {
+	rule, err := getMaliciousEmailDomainRule(ruleName, ctx, r)
+	if err != nil || rule == nil {
 		return "", err
 	}
-	for _, rule := range response.MaliciousSourcesRules.Results {
-		if rule.Info.Name == ruleName {
-			return rule.Id, nil
-		}
-	}
-	return "", nil
+	return rule.Id, nil
 }
 
 func getMaliciousEmailDomainRule(ruleName string, ctx context.Context, r graphql.Client) (*generated.MaliciousEmailDomainRuleFields, error) {
@@ -237,9 +230,16 @@ func getMaliciousEmailDomainRule(ruleName string, ctx context.Context, r graphql
 	if err != nil {
 		return nil, err
 	}
+	// Every malicious-sources rule type shares this list, so match the
+	// email domain condition too: a same-named rule of another type is not ours.
 	for _, rule := range response.MaliciousSourcesRules.Results {
-		if rule.Info.Name == ruleName {
-			return &rule.MaliciousEmailDomainRuleFields, nil
+		if rule.Info.Name != ruleName {
+			continue
+		}
+		for _, condition := range rule.Info.Conditions {
+			if condition != nil && condition.ConditionType == generated.MaliciousSourcesRuleConditionTypeEmailDomain {
+				return &rule.MaliciousEmailDomainRuleFields, nil
+			}
 		}
 	}
 	return nil, nil
@@ -493,9 +493,7 @@ func convertMaliciousEmailDomainFieldsToModel(ctx context.Context, rule *generat
 
 	data.Id = types.StringValue(rule.Id)
 	data.Name = types.StringValue(rule.Info.Name)
-	if rule.Info.Description != nil {
-		data.Description = types.StringValue(*rule.Info.Description)
-	}
+	data.Description = optionalStringValue(rule.Info.Description)
 	if rule.Info.Action.EventSeverity != nil {
 		data.EventSeverity = types.StringValue(string(*rule.Info.Action.EventSeverity))
 	}

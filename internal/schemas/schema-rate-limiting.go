@@ -125,11 +125,11 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"api_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated.",
+							MarkdownDescription: "UI **Compute Condition**, endpoint side: `PER_ENDPOINT` (Per Selected Endpoints) or `ACROSS_ENDPOINTS` (Across all selected endpoints). The old spelling `ACROSS_ENDPOINT` is still accepted but deprecated. Must not be set for `DYNAMIC`, which is always per endpoint.",
 							Optional:            true,
 						},
 						"user_aggregate_type": schema.StringAttribute{
-							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = \"BLOCK\"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated.",
+							MarkdownDescription: "UI **Compute Condition**, user side: `PER_USER` (Per User) or `ACROSS_USERS` (By total requests across all users). `ACROSS_USERS` cannot be combined with `action_type = \"BLOCK\"` (the UI disables Block for it). The old spelling `ACROSS_USER` is still accepted but deprecated. Must not be set for `DYNAMIC`, which is always per user.",
 							Optional:            true,
 						},
 						"rolling_window_count_allowed": schema.Int64Attribute{
@@ -231,7 +231,8 @@ func ruleResourceSchema(l RuleSchemaLabels) schema.Schema {
 				},
 			},
 			"sources": schema.SingleNestedAttribute{
-				Optional: true,
+				MarkdownDescription: "Conditions the rule applies to. At least one source must be set: the platform rejects a rule with no conditions.",
+				Required:            true,
 				Attributes: map[string]schema.Attribute{
 
 					"scanner": schema.SingleNestedAttribute{

@@ -146,18 +146,20 @@ func (r *DataSetResource) Read(ctx context.Context, req resource.ReadRequest, re
 	}
 
 	dataSet, err := getDataSet(ctx, data.Name.ValueString(), r.client)
-
-	if err == nil {
-
+	if err != nil {
+		resp.Diagnostics.AddError("Failed to read data set", err.Error())
+		return
 	}
 	if dataSet == nil {
-
+		// Deleted outside Terraform: drop it so the next plan recreates it.
+		resp.State.RemoveResource(ctx)
+		return
 	}
 
 	data.Id = types.StringValue(dataSet.Id)
 	data.Name = types.StringValue(dataSet.Name)
-	data.IconType = types.StringValue(*(dataSet.IconType))
-	data.Description = types.StringValue(*(dataSet.Description))
+	data.IconType = optionalStringValue(dataSet.IconType)
+	data.Description = optionalStringValue(dataSet.Description)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 
 }
@@ -199,8 +201,8 @@ func (r *DataSetResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	data.Description = types.StringValue(*(updateDataSetResponse.UpdateDataSet.Description))
-	data.IconType = types.StringValue(*(updateDataSetResponse.UpdateDataSet.IconType))
+	data.Description = optionalStringValue(updateDataSetResponse.UpdateDataSet.Description)
+	data.IconType = optionalStringValue(updateDataSetResponse.UpdateDataSet.IconType)
 	data.Name = types.StringValue(updateDataSetResponse.UpdateDataSet.Name)
 	data.Id = types.StringValue(updateDataSetResponse.UpdateDataSet.Id)
 
@@ -239,16 +241,14 @@ func (r *DataSetResource) ImportState(ctx context.Context, req resource.ImportSt
 	}
 
 	if dataSet == nil {
-		resp.Diagnostics.AddError("Failed to Connect to Platform",
-			fmt.Sprintf("Some internal error occurs %s check your token and url once and retry", err.Error()),
-		)
+		resp.Diagnostics.AddError("Data set not found", fmt.Sprintf("No data set named %q exists.", dataSetName))
 		return
 	}
 
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), types.StringValue(dataSet.Id))...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), types.StringValue(dataSet.Name))...)
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("description"), types.StringValue(*(dataSet.Description)))...)
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("icon_type"), types.StringValue(*(dataSet.IconType)))...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("description"), optionalStringValue(dataSet.Description))...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("icon_type"), optionalStringValue(dataSet.IconType))...)
 }
 
 func getDataSet(ctx context.Context, dataSetName string, client *graphql.Client) (*generated.DataSetsDataSetsDataSetResultSetResultsDataSet, error) {
@@ -269,4 +269,13 @@ func getDataSet(ctx context.Context, dataSetName string, client *graphql.Client)
 	}
 	tflog.Trace(ctx, "Exist from function")
 	return nil, nil
+}
+
+// optionalStringValue reads an optional API string as null when it is missing
+// or empty, so an omitted optional attribute does not drift to "".
+func optionalStringValue(v *string) types.String {
+	if v == nil || *v == "" {
+		return types.StringNull()
+	}
+	return types.StringValue(*v)
 }

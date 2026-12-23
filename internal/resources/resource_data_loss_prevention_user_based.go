@@ -288,6 +288,9 @@ func convertDataLossPreventionRateLimitingModelToCreateInput(ctx context.Context
 	if conditions, err = appendMinSensitivity(conditions, dlp.Sources); err != nil {
 		return nil, err
 	}
+	if err := requireConditions(conditions); err != nil {
+		return nil, err
+	}
 	input.Conditions = conditions
 
 	if HasValue(data.Sources.EndpointLabels) && HasValue(data.Sources.Endpoints) {
@@ -348,6 +351,9 @@ func convertDataLossPreventionRateLimitingModelToUpdateInput(ctx context.Context
 		return nil, err
 	}
 	if conditions, err = appendMinSensitivity(conditions, dlp.Sources); err != nil {
+		return nil, err
+	}
+	if err := requireConditions(conditions); err != nil {
 		return nil, err
 	}
 	input.Conditions = conditions

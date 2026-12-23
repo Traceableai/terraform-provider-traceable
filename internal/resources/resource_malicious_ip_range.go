@@ -77,6 +77,21 @@ func (r *MaliciousIpRangeResource) Create(ctx context.Context, req resource.Crea
 	}
 
 	data.Id = types.StringValue(*response.CreateIpRangeRule.Id)
+
+	// The create input has no "disabled" field, so a rule always starts
+	// enabled; disable it with a follow-up update when enabled = false.
+	if HasValue(data.Enabled) && !data.Enabled.ValueBool() {
+		updateInput, err := convertMaliciousIpRangeModelToUpdateInput(ctx, data, data.Id.ValueString())
+		if err == nil {
+			_, err = generated.UpdateMaliciousIpRangeRule(ctx, *r.client, *updateInput)
+		}
+		if err != nil {
+			data.Enabled = types.BoolValue(true)
+			resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+			utils.AddError(ctx, &resp.Diagnostics, fmt.Errorf("rule created but could not be disabled: %w", err))
+			return
+		}
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -366,9 +381,7 @@ func convertMaliciousIpRangeFieldsToModel(ctx context.Context, data *generated.M
 	model.Enabled = types.BoolValue(!data.Disabled)
 
 	model.Name = types.StringValue(data.RuleDetails.Name)
-	if data.RuleDetails.Description != nil {
-		model.Description = types.StringValue(*data.RuleDetails.Description)
-	}
+	model.Description = optionalStringValue(data.RuleDetails.Description)
 
 	if data.RuleDetails.EventSeverity != nil {
 		model.EventSeverity = types.StringValue(string(*data.RuleDetails.EventSeverity))
