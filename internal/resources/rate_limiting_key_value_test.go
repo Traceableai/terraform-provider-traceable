@@ -120,16 +120,16 @@ func TestKeyValueConditionRoundTrip(t *testing.T) {
 	}
 
 	// The model must fit the set element type used by Read.
-	if _, diags := types.SetValueFrom(context.Background(), requestResponseObjectType, []models.RateLimitingRequestResponseCondition{got}); diags.HasError() {
-		t.Fatalf("model does not match requestResponseObjectType: %v", diags)
+	if _, diags := types.SetValueFrom(context.Background(), rateLimitingRequestResponseObjectType, []models.RateLimitingRequestResponseCondition{got}); diags.HasError() {
+		t.Fatalf("model does not match rateLimitingRequestResponseObjectType: %v", diags)
 	}
 }
 
 func TestRequestResponseObjectTypeMatchesSchema(t *testing.T) {
 	sources := schemas.RateLimitingResourceSchema().Attributes["sources"].(schema.SingleNestedAttribute)
 	rr := sources.Attributes["request_response"].(schema.SetNestedAttribute)
-	if got := rr.NestedObject.Type(); !got.Equal(requestResponseObjectType) {
-		t.Errorf("requestResponseObjectType out of sync with schema:\n schema %s\n   code %s", got, requestResponseObjectType)
+	if got := rr.NestedObject.Type(); !got.Equal(rateLimitingRequestResponseObjectType) {
+		t.Errorf("rateLimitingRequestResponseObjectType out of sync with schema:\n schema %s\n   code %s", got, rateLimitingRequestResponseObjectType)
 	}
 }
 
@@ -242,7 +242,7 @@ func TestRateLimitingOnlyModelMatchesSchema(t *testing.T) {
 		Sources: &models.RateLimitingSources{RateLimitingCommonSources: models.RateLimitingCommonSources{
 			EndpointLabels: types.SetNull(types.StringType), Endpoints: types.SetNull(types.StringType),
 			IpReputation: types.StringNull(), IpAbuseVelocity: types.StringNull(),
-			RequestResponse: types.SetNull(requestResponseObjectType),
+			RequestResponse: types.SetNull(rateLimitingRequestResponseObjectType),
 		}},
 	}
 	state := tfsdk.State{Schema: sch, Raw: tftypes.NewValue(sch.Type().TerraformType(ctx), nil)}

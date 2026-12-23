@@ -10,9 +10,9 @@ import (
 	"github.com/traceableai/terraform-provider-traceable/internal/utils"
 )
 
-// requestResponseObjectType is the element type of sources.request_response.
+// rateLimitingRequestResponseObjectType is the element type of sources.request_response.
 // It must match the schema in schemas.RuleResourceSchema.
-var requestResponseObjectType = types.ObjectType{
+var rateLimitingRequestResponseObjectType = types.ObjectType{
 	AttrTypes: map[string]attr.Type{
 		"metadata_type":  types.StringType,
 		"value":          types.StringType,

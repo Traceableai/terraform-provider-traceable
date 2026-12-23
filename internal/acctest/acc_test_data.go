@@ -490,3 +490,312 @@ const API_NAMING=`resource "traceable_api_naming" "test" {
   values=["someval"]
   regexes=["namedep"]
 }`
+// CUSTOM_SIGNATURE_REQUEST_RESPONSE_RESOURCE is a minimal rule with one
+// request_response entry, used for validation-error tests. Args: name, request_response body.
+const CUSTOM_SIGNATURE_REQUEST_RESPONSE_RESOURCE = `resource "traceable_custom_signature" "test" {
+  name         = "%s"
+  disabled     = false
+  description  = "custom signature validation"
+  environments = ["1260"]
+
+  payload_criteria = {
+    %s
+  }
+
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "LOW"
+  }
+}`
+
+// CUSTOM_SIGNATURE_ALL_CLAUSES_RESOURCE uses every clause type that has no
+// dedicated test, plus labels, header injection, evaluation points and a
+// nested OR group. Args: name, top-level clause_operator, label value.
+const CUSTOM_SIGNATURE_ALL_CLAUSES_RESOURCE = `resource "traceable_custom_signature" "test" {
+  name         = "%s"
+  disabled     = false
+  description  = "custom signature all clauses"
+  environments = ["1260"]
+
+  labels = [
+    { key = "team", value = "%s" }
+  ]
+
+  payload_criteria = {
+    clause_operator = "%s"
+
+    ip_address           = [{ ip_addresses = ["1.2.3.4"], cidr_ip_ranges = ["10.0.0.0/8"] }]
+    ip_type              = [{ values = ["BOT", "TOR_EXIT_NODE"], exclude = true }]
+    ip_reputation        = [{ min_severity = "HIGH" }]
+    ip_connection_type   = [{ values = ["DATA_CENTER"] }]
+    ip_organisation      = [{ regexes = ["^Example.*"] }]
+    ip_asn               = [{ regexes = ["AS13335"] }]
+    ip_abuse_velocity    = [{ min_severity = "MEDIUM" }]
+    user_id              = [{ values = ["blocked-user"] }]
+    email_domain         = [{ regexes = [".*\\.example$"] }]
+    user_agent           = [{ values = ["curl/8.0"], regexes = ["^python-requests.*"] }]
+    request_scanner_type = [{ values = ["nikto"] }]
+    scope                = [{ url_regexes = ["/admin/.*"] }]
+
+    clause_groups = [
+      {
+        clause_operator = "OR"
+        request_response = [
+          {
+            match_category       = "REQUEST"
+            match_key            = "URL"
+            value_match_operator = "CONTAINS"
+            match_value          = "/debug"
+          }
+        ]
+        region_conditions = [
+          { identifiers = [{ type = "COUNTRY", country_iso_code = "KP" }] }
+        ]
+      }
+    ]
+  }
+
+  action = {
+    action_type       = "NORMAL_DETECTION"
+    event_severity    = "LOW"
+    evaluation_points = ["PLATFORM"]
+    header_injections = [
+      { key = "x-traceable-match", value = "custom-signature", header_category = "REQUEST" }
+    ]
+  }
+}`
+
+// CUSTOM_SIGNATURE_SCENARIOS are the working scenarios from
+// examples/custom_signature_scenarios. Each body goes inside a
+// traceable_custom_signature block after name/disabled/environments.
+// Scenarios 02 (key_value_tag headers), 03 (new match keys), 09 (ALLOW with
+// ALL_INTERNAL + exclude) and 15 (MODSEC event condition) are left out
+// because the API currently rejects them.
+var CUSTOM_SIGNATURE_SCENARIOS = map[string]string{
+	"01_basic_block": `
+  payload_criteria = {
+    request_response = [
+      { match_category = "REQUEST", match_key = "URL", value_match_operator = "EQUALS", match_value = "/api/secret" }
+    ]
+  }
+  action = {
+    action_type    = "DETECTION_AND_BLOCKING"
+    event_severity = "HIGH"
+    duration       = "PT5M"
+  }`,
+	"04_response": `
+  payload_criteria = {
+    request_response = [
+      { match_category = "RESPONSE", match_key = "STATUS_CODE", value_match_operator = "EQUALS", match_value = "500" },
+      { match_category = "RESPONSE", match_key = "BODY_SIZE", value_match_operator = "GREATER_THAN", match_value = "100000" }
+    ]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "LOW"
+  }`,
+	"05_attributes": `
+  payload_criteria = {
+    attributes = [
+      {
+        key_condition_operator   = "EQUALS"
+        key_condition_value      = "http.request.header.x-tenant"
+        value_condition_operator = "EQUALS"
+        value_condition_value    = "blocked-tenant"
+      }
+    ]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "MEDIUM"
+  }`,
+	"06_sec_rule": `
+  payload_criteria = {
+    custom_sec_rule = <<EOT
+    SecRule REQUEST_HEADERS:x-scan "@rx sqlmap" \
+    "id:92100199,\
+    phase:2,\
+    block,\
+    msg:'Scanner header',\
+    tag:'traceable/severity/HIGH',\
+    tag:'traceable/type/safe,block',\
+    severity:'CRITICAL'"
+    EOT
+  }
+  action = {
+    action_type    = "DETECTION_AND_BLOCKING"
+    event_severity = "CRITICAL"
+  }`,
+	"07_ip": `
+  payload_criteria = {
+    ip_address    = [{ ip_addresses = ["203.0.113.10"], cidr_ip_ranges = ["198.51.100.0/24"] }]
+    ip_type       = [{ values = ["TOR_EXIT_NODE", "BOT"] }]
+    ip_reputation = [{ min_severity = "HIGH" }]
+  }
+  action = {
+    action_type    = "DETECTION_AND_BLOCKING"
+    event_severity = "HIGH"
+    duration       = "PT1H"
+  }`,
+	"08_ip_network": `
+  payload_criteria = {
+    clause_operator    = "OR"
+    ip_address         = [{ ip_address_type = "ALL_EXTERNAL" }]
+    ip_connection_type = [{ values = ["DATA_CENTER"] }]
+    ip_organisation    = [{ regexes = ["^Example Hosting.*"] }]
+    ip_asn             = [{ regexes = ["AS64500"] }]
+    ip_abuse_velocity  = [{ min_severity = "HIGH" }]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "MEDIUM"
+  }`,
+	"10_region": `
+  payload_criteria = {
+    region_conditions = [
+      {
+        identifiers = [
+          { type = "COUNTRY", country_iso_code = "KP" },
+          { type = "STATE", country_iso_code = "US", state_name = "Nevada" },
+          { type = "CITY", country_iso_code = "IN", state_name = "Karnataka", city_name = "Bengaluru" }
+        ]
+      }
+    ]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "LOW"
+  }`,
+	"11_region_exclude": `
+  payload_criteria = {
+    region_conditions = [
+      {
+        exclude = true
+        identifiers = [
+          { type = "COUNTRY", country_iso_code = "US" },
+          { type = "COUNTRY", country_iso_code = "IN" }
+        ]
+      }
+    ]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "LOW"
+  }`,
+	"12_user": `
+  payload_criteria = {
+    clause_operator      = "OR"
+    user_id              = [{ values = ["blocked-user-1"], regexes = ["^bot-.*"] }]
+    email_domain         = [{ values = ["mailinator.com"], regexes = [".*\\.example$"] }]
+    user_agent           = [{ values = ["curl/8.0"], regexes = ["^python-requests.*"] }]
+    request_scanner_type = [{ values = ["nikto"] }]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "MEDIUM"
+  }`,
+	"13_scope_url": `
+  payload_criteria = {
+    scope      = [{ url_regexes = ["^/admin/.*", "^/internal/.*"] }]
+    user_agent = [{ regexes = ["^Mozilla.*"], exclude = true }]
+  }
+  action = {
+    action_type    = "DETECTION_AND_BLOCKING"
+    event_severity = "HIGH"
+  }`,
+	"14_lhs_rhs": `
+  payload_criteria = {
+    lhs_rhs_keys = [
+      {
+        match_operator = "NOT_EQUAL"
+        key_lhs        = { match_category = "REQUEST", match_key = "HEADER", match_operator = "EQUALS", match_value = "x-user" }
+        key_rhs        = { match_category = "REQUEST", match_key = "COOKIE", match_operator = "EQUALS", match_value = "user" }
+      }
+    ]
+  }
+  action = {
+    action_type    = "NORMAL_DETECTION"
+    event_severity = "HIGH"
+  }`,
+	"16_nested_groups": `
+  payload_criteria = {
+    clause_operator = "AND"
+    request_response = [
+      { match_category = "REQUEST", match_key = "URL", value_match_operator = "CONTAINS", match_value = "/login" }
+    ]
+    clause_groups = [
+      {
+        clause_operator   = "OR"
+        ip_type           = [{ values = ["TOR_EXIT_NODE"] }]
+        region_conditions = [{ identifiers = [{ type = "COUNTRY", country_iso_code = "KP" }] }]
+      }
+    ]
+  }
+  action = {
+    action_type    = "DETECTION_AND_BLOCKING"
+    event_severity = "CRITICAL"
+    duration       = "PT10M"
+  }`,
+	"17_labels_effects": `
+  labels = [
+    { key = "team", value = "security" },
+    { key = "ticket", value = "SEC-123" }
+  ]
+  payload_criteria = {
+    request_response = [
+      { match_category = "REQUEST", match_key = "HTTP_METHOD", value_match_operator = "EQUALS", match_value = "DELETE" }
+    ]
+  }
+  action = {
+    action_type       = "NORMAL_DETECTION"
+    event_severity    = "LOW"
+    evaluation_points = ["PLATFORM"]
+    header_injections = [
+      { key = "x-traceable-flag", value = "delete-call", header_category = "REQUEST" }
+    ]
+  }`,
+	"18_disabled": `
+  payload_criteria = {
+    request_response = [
+      { match_category = "REQUEST", match_key = "HOST", value_match_operator = "EQUALS", match_value = "staging.example.com" }
+    ]
+  }
+  action = {
+    action_type = "TESTING_DETECTION"
+  }`,
+	"19_kitchen_sink": `
+  labels = [{ key = "suite", value = "kitchen-sink" }]
+  payload_criteria = {
+    clause_operator = "AND"
+    request_response = [
+      { match_category = "REQUEST", match_key = "HTTP_METHOD", value_match_operator = "EQUALS", match_value = "POST" }
+    ]
+    ip_reputation = [{ min_severity = "MEDIUM" }]
+    user_agent    = [{ regexes = ["^Mozilla.*"], exclude = true }]
+    scope         = [{ url_regexes = ["^/api/.*"] }]
+    clause_groups = [
+      {
+        clause_operator = "OR"
+        ip_type         = [{ values = ["ANONYMOUS_VPN", "PUBLIC_PROXY"] }]
+        email_domain    = [{ values = ["mailinator.com"] }]
+        request_response = [
+          { match_category = "REQUEST", match_key = "QUERY_PARAMETER_NAME", value_match_operator = "EQUALS", match_value = "debug" }
+        ]
+      }
+    ]
+  }
+  action = {
+    action_type       = "NORMAL_DETECTION"
+    event_severity    = "HIGH"
+    header_injections = [{ key = "x-risk", value = "high", header_category = "REQUEST" }]
+  }`,
+}
+
+// CUSTOM_SIGNATURE_SCENARIO_RESOURCE wraps a scenario body. Args: name, disabled, body.
+const CUSTOM_SIGNATURE_SCENARIO_RESOURCE = `resource "traceable_custom_signature" "test" {
+  name         = "%s"
+  description  = "terraform acceptance scenario"
+  disabled     = %t
+  environments = ["1260"]
+%s
+}`

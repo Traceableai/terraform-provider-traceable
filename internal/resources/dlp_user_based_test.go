@@ -53,7 +53,7 @@ func sharedRule(t *testing.T) *models.RateLimitingRuleModel {
 			RateLimitingCommonSources: models.RateLimitingCommonSources{
 				EndpointLabels: types.SetNull(types.StringType), Endpoints: types.SetNull(types.StringType),
 				IpReputation: types.StringNull(), IpAbuseVelocity: types.StringNull(),
-				RequestResponse: types.SetNull(requestResponseObjectType),
+				RequestResponse: types.SetNull(rateLimitingRequestResponseObjectType),
 			},
 			DataSet:  types.SetNull(dataSetObjectType),
 			DataType: types.SetNull(dataTypeObjectType),

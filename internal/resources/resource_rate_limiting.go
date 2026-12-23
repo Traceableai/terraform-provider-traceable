@@ -591,7 +591,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 		if len(reqresarr) > 0 {
 			reqresset, diags := types.SetValueFrom(
 				ctx,
-				requestResponseObjectType,
+				rateLimitingRequestResponseObjectType,
 				reqresarr,
 			)
 			if diags.HasError() {
@@ -599,7 +599,7 @@ func convertRateLimitingRuleFieldsToModel(ctx context.Context, data *generated.R
 			}
 			sources.RequestResponse = reqresset
 		} else {
-			sources.RequestResponse = types.SetNull(requestResponseObjectType)
+			sources.RequestResponse = types.SetNull(rateLimitingRequestResponseObjectType)
 		}
 
 		dataSetObjectType := types.ObjectType{
