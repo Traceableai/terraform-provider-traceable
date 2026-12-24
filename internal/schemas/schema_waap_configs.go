@@ -22,7 +22,7 @@ func WaapConfigResourceSchema() schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"rule_name": schema.StringAttribute{
-							MarkdownDescription: "Name of the WAAP rule group (case-sensitive). One of `contentSize`, `contentType`, `httpStatus`, `contentExplosion`, `unexpectedUserAgent`, `invalidEnumerations`, `unknownParam`, `missingParam`, `specialCharacter`, `typeAnomaly`, `valueOutofRange`, `ssrf`, `bola`, `userIdBola`, `bfla`, `volumetric`, `AccountTakeOver`, `sessionViolation`, `jwt`, `XSS`, `HTTPProtocolAttack`, `LFI`, `RFI`, `NodeJsInjection`, `SQLInjection`, `XMLInjection`, `JavaAppAttack`, `RCE`, `SessionFixation`, `SSRF`, `BasicAuthenticationViolation`, `ScannerDetection`, `GraphQLAttacks`. `sesionVoilation` is still accepted as the old spelling of `sessionViolation`.",
+							MarkdownDescription: "Name of the WAAP rule group (case-sensitive). One of `contentSize`, `contentType`, `httpStatus`, `contentExplosion`, `unexpectedUserAgent`, `invalidEnumerations`, `unknownParam`, `missingParam`, `specialCharacter`, `typeAnomaly`, `valueOutofRange`, `ssrf`, `bola`, `userIdBola`, `bfla`, `volumetric`, `AccountTakeOver`, `sessionViolation`, `jwt`, `XSS`, `HTTPProtocolAttack`, `LFI`, `RFI`, `NodeJsInjection`, `SQLInjection`, `XMLInjection`, `JavaAppAttack`, `RCE`, `SessionFixation`, `SSRF`, `BasicAuthenticationViolation`, `ScannerDetection`, `GraphQLAttacks`. `sesionVoilation` is still accepted as the old spelling of `sessionViolation`. See [Supported rule names](#supported-rule-names) for which groups have subrules.",
 							Required:            true,
 						},
 						"enabled": schema.BoolAttribute{
@@ -35,7 +35,7 @@ func WaapConfigResourceSchema() schema.Schema {
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"name": schema.StringAttribute{
-										MarkdownDescription: "Name of the subrule as shown in the Traceable UI (case-sensitive), for example `IE XSS Filters - Attack (Base href)`. Only valid for rule groups that have subrules.",
+										MarkdownDescription: "Name of the subrule as shown in the Traceable UI (case-sensitive), for example `IE XSS Filters - Attack (Base href)`. Only valid for rule groups that have subrules; see [Supported subrule names](#supported-subrule-names) for the full list per group.",
 										Required:            true,
 									},
 									"action": schema.StringAttribute{
